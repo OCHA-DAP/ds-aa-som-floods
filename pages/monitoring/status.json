@@ -1,5 +1,5 @@
 {
- "monitoring_date": "2026-11-29",
+ "monitoring_date": "2026-11-30",
  "open_windows": [
   "juba_deyr",
   "shabelle_deyr"
@@ -11,9 +11,9 @@
  "status": "TRIGGER NOT REACHED",
  "glofas_version": "glofas_v4 (gpi5/bp21)",
  "glofas_issue": "2026-11-29",
- "google_issue": "2026-11-29 00:22 UTC",
+ "google_issue": null,
  "n_glofas_points": 7,
- "n_google_gauges": 7,
+ "n_google_gauges": 0,
  "windows": {
   "juba_gu": {
    "river": "juba",
@@ -28,7 +28,7 @@
     "max_votes": 0,
     "max_votes_date": null,
     "activated": false,
-    "n_reporting": 4,
+    "n_reporting": 0,
     "stations": {
      "dollow": {
       "threshold": 508.1,
@@ -36,7 +36,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      },
      "luuq": {
       "threshold": 433.1,
@@ -44,7 +44,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      },
      "bardheere": {
       "threshold": 377.0,
@@ -52,7 +52,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      },
      "bualle": {
       "threshold": 390.5,
@@ -60,7 +60,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      }
     },
     "source": "google",
@@ -252,7 +252,7 @@
     "max_votes": 0,
     "max_votes_date": null,
     "activated": false,
-    "n_reporting": 3,
+    "n_reporting": 0,
     "stations": {
      "belet_weyne": {
       "threshold": 346.4,
@@ -260,7 +260,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      },
      "bulo_burti": {
       "threshold": 361.7,
@@ -268,7 +268,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      },
      "jowhar": {
       "threshold": 361.4,
@@ -276,7 +276,7 @@
       "max_date": null,
       "pct_of_threshold": null,
       "exceeds": false,
-      "reporting": true
+      "reporting": false
      }
     },
     "source": "google",
@@ -440,7 +440,7 @@
    "action": "2026-10-15"
   }
  },
- "generated_at": "2026-11-29T10:10:08.164254+00:00",
+ "generated_at": "2026-11-30T15:57:31.196635+00:00",
  "chart": "latest.png",
  "chart_stale": false,
  "glofas_operational": "glofas_v4",
@@ -543,7 +543,7 @@
    "glofas_v4": {
     "ewds_version": "version_4_0",
     "product": "intermediate",
-    "last_date": "2026-11-27",
+    "last_date": "2026-11-28",
     "series": {
      "dollow": {
       "dates": [
@@ -634,7 +634,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        546.7,
@@ -724,7 +725,8 @@
        683.3,
        650.0,
        617.8,
-       587.4
+       587.4,
+       559.5
       ]
      },
      "luuq": {
@@ -816,7 +818,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        556.6,
@@ -906,7 +909,8 @@
        697.9,
        664.1,
        631.7,
-       600.7
+       600.7,
+       571.9
       ]
      },
      "bardheere": {
@@ -998,7 +1002,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        575.4,
@@ -1088,7 +1093,8 @@
        727.6,
        691.7,
        658.6,
-       627.0
+       627.0,
+       596.8
       ]
      },
      "bualle": {
@@ -1180,7 +1186,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        589.1,
@@ -1270,7 +1277,8 @@
        763.3,
        724.1,
        689.0,
-       656.6
+       656.6,
+       625.5
       ]
      },
      "belet_weyne": {
@@ -1362,7 +1370,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        417.3,
@@ -1452,7 +1461,8 @@
        212.7,
        208.8,
        205.0,
-       201.2
+       201.2,
+       197.7
       ]
      },
      "bulo_burti": {
@@ -1544,7 +1554,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        421.5,
@@ -1634,7 +1645,8 @@
        215.8,
        211.8,
        207.9,
-       204.1
+       204.1,
+       200.4
       ]
      },
      "jowhar": {
@@ -1726,7 +1738,8 @@
        "2026-11-24",
        "2026-11-25",
        "2026-11-26",
-       "2026-11-27"
+       "2026-11-27",
+       "2026-11-28"
       ],
       "value": [
        425.2,
@@ -1816,7 +1829,8 @@
        217.7,
        213.3,
        209.5,
-       205.9
+       205.9,
+       201.9
       ]
      }
     }
@@ -1828,8 +1842,8 @@
   },
   "season": "deyr_2026",
   "season_start": "2026-09-01",
-  "monitoring_date": "2026-11-29",
-  "fetched_at": "2026-11-29T10:08:40.333445+00:00",
+  "monitoring_date": "2026-11-30",
+  "fetched_at": "2026-11-30T15:56:45.209429+00:00",
   "product": "intermediate"
  },
  "reanalysis_levels": {
@@ -2393,379 +2407,6 @@
      404.0,
      407.2,
      407.1
-    ]
-   }
-  },
-  "google": {
-   "bardheere": {
-    "issued": "2026-11-29T00:19Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     66.8,
-     64.2,
-     64.0,
-     63.9,
-     62.4,
-     61.3,
-     64.3,
-     68.0
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "belet_weyne": {
-    "issued": "2026-11-29T00:20Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     75.1,
-     72.5,
-     71.7,
-     71.8,
-     70.8,
-     70.1,
-     75.5,
-     79.9
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "bualle": {
-    "issued": "2026-11-29T00:19Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     73.8,
-     70.9,
-     71.1,
-     70.8,
-     69.5,
-     68.9,
-     72.8,
-     73.6
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "bulo_burti": {
-    "issued": "2026-11-29T00:19Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     73.7,
-     73.2,
-     74.8,
-     74.2,
-     73.9,
-     75.3,
-     78.7,
-     85.8
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "dollow": {
-    "issued": "2026-11-29T00:19Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     81.3,
-     79.4,
-     77.7,
-     76.2,
-     74.2,
-     71.9,
-     72.2,
-     78.3
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "jowhar": {
-    "issued": "2026-11-29T00:22Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     71.7,
-     71.7,
-     73.7,
-     74.7,
-     74.4,
-     76.0,
-     79.5,
-     86.8
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "luuq": {
-    "issued": "2026-11-29T00:21Z",
-    "dates": [
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04"
-    ],
-    "leads": [
-     -2,
-     -1,
-     0,
-     1,
-     2,
-     3,
-     4,
-     5
-    ],
-    "value": [
-     77.7,
-     73.9,
-     73.5,
-     71.5,
-     68.9,
-     66.4,
-     66.3,
-     69.0
-    ],
-    "p25": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "p75": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
     ]
    }
   }
