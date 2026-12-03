@@ -48,6 +48,14 @@ GLOFAS_ENSEMBLE_MEMBERS_MIN = 40  # 51 expected; fewer means a truncated downloa
 # API serves; the design's Dawa-branch gauge hybas_1121038740 returned 404.
 GOOGLE_NOT_SERVED = []
 
+# Google Flood Hub is not fetched while this is True. On 2026-11-30 Google moved the Flood
+# Forecasting API to a new hydrological model: the hybas_ gauge ids return 404 (the same basins
+# are served as subhybas_<number>) and the flows differ from the model the google_grrr levels in
+# thresholds.json were fitted on. Until those levels are refitted the daily run reads GloFAS
+# only, and check_forecasts.py stops with an error on any day a window that uses Google is open
+# (the Gu windows, from February).
+GOOGLE_PAUSED = True
+
 # ------------------------------------------------------------- lead bands
 # GloFAS "day n" describes calendar day issue+(n-1); Google lead n describes
 # issue+n. Both are filtered on each product's own leadtime_days labelling,

@@ -66,6 +66,8 @@ jobs:
       DRY_RUN: ${{ inputs.dry_run || vars.DRY_RUN || 'true' }}
       SIMULATE_TRIGGER: ${{ inputs.simulate_trigger || 'false' }}
     steps:
+      - name: Note the start time
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -87,7 +89,15 @@ jobs:
         # about 2 minutes (EWDS queue); never blocks the run or the publish step for long
         continue-on-error: true
         timeout-minutes: 15
-        run: python pipelines/fetch_recent_reanalysis.py
+        # skipped once the job is past 335 of its 355 minutes (a day the fetch waited to the
+        # deadline), so the status page step below always has time to run
+        run: |
+          elapsed=$(( ($(date +%s) - JOB_START) / 60 ))
+          if [ "$elapsed" -gt 335 ]; then
+            echo "job at ${elapsed} min: skipping the informational reanalysis fetch so the status page is published"
+          else
+            python pipelines/fetch_recent_reanalysis.py
+          fi
       - name: Publish monitoring status
         if: env.DRY_RUN != 'true'
         run: |
