@@ -113,6 +113,9 @@ def render(result, template_name, chart_url):
         readiness_titles=[result["windows"][k]["title"] for k in result["readiness_windows"]],
         source_title=cfg.SOURCE_TITLE, river_title=cfg.RIVER_TITLE, station_title=cfg.STATION_TITLE,
         open_sources=open_sources, source_url=SOURCE_URL,
+        no_data_titles=[result["windows"][k]["title"] for k in result.get("no_data_windows", [])],
+        no_data_sources=sorted({cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]] for k in result.get("no_data_windows", [])}),
+        evaluated_titles=[result["windows"][k]["title"] for k in result["open_windows"] if k not in result.get("no_data_windows", [])],
         open_season=" and ".join(sorted({result["windows"][k]["season"].capitalize() for k in result["open_windows"]})) or "no season",
         contact_name=cfg.CONTACT_NAME, contact_email=cfg.CONTACT_EMAIL,
         dashboard_url=DASHBOARD_URL, repo_url=cfg.REPO_URL, design_url=DESIGN_URL,
@@ -169,11 +172,25 @@ def main():
     if not result["open_windows"]:
         print("no window open: no email")
         return
+    notice_error = None
     if result["no_data_windows"]:
-        send_nodata(result, flags, monitoring_date)
+        try:
+            send_nodata(result, flags, monitoring_date)
+        except Exception as exc:  # reported at the end: a trigger email below must still go out
+            notice_error = exc
+            print(f"WARNING: the no-data notice failed ({type(exc).__name__})")
         if not (result["action"] or result["readiness"]):
+            if notice_error:
+                raise notice_error
             print(f"no data for {result['no_data_windows']}: owner notified, no other email today")
             return
+    send_regular(flags, monitoring_date, result)
+    if notice_error:
+        raise notice_error
+
+
+def send_regular(flags, monitoring_date, result):
+    """The activation, readiness and Monday informational emails."""
     is_monday = monitoring_date.weekday() == 0
 
     # each trigger is announced once per season. Readiness is also skipped when activation has

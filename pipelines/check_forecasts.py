@@ -75,7 +75,16 @@ def fetch_todays_forecasts(monitoring_date):
                         glofas = etl.fetch_glofas(monitoring_date, max_days_back=1, attempt=attempt + 1)
             attempt += 1
         if google is None:
-            df_g, gmeta = etl.fetch_google(monitoring_date)
+            try:
+                df_g, gmeta = etl.fetch_google(monitoring_date)
+            except Exception as exc:  # a Google outage must not stop the GloFAS reading
+                # the request URL carries the API key, so a connection error is named by type only
+                detail = f": {str(exc)[:80]}" if type(exc).__name__ in ("HTTPError", "RuntimeError") else ""
+                print(f"  Google Flood Hub request failed ({type(exc).__name__}{detail}); "
+                      + ("checked again at the next wait" if waiting else "taking no Google data"))
+                df_g = pd.DataFrame()
+                gmeta = {"n_gauges": 0, "missing": list(etl.ALL_TRIGGER_STATIONS), "not_served": [],
+                         "error": type(exc).__name__}
             latest = pd.to_datetime(df_g.issued_time).max().date() if len(df_g) else None
             if latest is not None and latest >= monitoring_date or not waiting:
                 if latest is not None and latest < monitoring_date:

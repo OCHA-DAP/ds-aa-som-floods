@@ -118,9 +118,10 @@ def build():
 
 def save(df, path=JSON_PATH):
     recs = df.replace({np.nan: None}).to_dict(orient="records")
+    notes = json.loads(path.read_text()).get("notes", []) if path.exists() else []
     path.write_text(json.dumps({"generated": pd.Timestamp.today().strftime("%Y-%m-%d"),
                                 "estimator": "Weibull plotting position, log-log interpolation, seasonal annual maxima",
-                                "rows": recs}, indent=1) + "\n")
+                                "rows": recs, "notes": notes}, indent=1) + "\n")
 
 
 def load(path=JSON_PATH):
