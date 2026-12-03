@@ -224,7 +224,7 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
   const cards = Object.entries(s.windows).sort(([, a], [, b]) => (b.open - a.open) || (order.indexOf(a.river) - order.indexOf(b.river)));
   document.getElementById("windows").innerHTML = cards.map(([k, w]) => windowCard(k, w)).join("");
   const notes = [];
-  document.getElementById("nodata").innerHTML = !s.no_data ? "" : `<div class="callout warn">No data from ${s.no_data.sources.join(" and ")} on <b>${fmtDate(s.no_data.date)}</b> for ${s.no_data.windows.join(" and ")}. ${s.no_data.kept_last_evaluation ? `This page shows the last evaluation, of <b>${fmtDate(s.monitoring_date)}</b>.` : "Those windows were not evaluated."}</div>`;
+  document.getElementById("nodata").innerHTML = !s.no_data ? "" : `<div class="callout warn">${s.no_data.none_reporting ? "No data" : "Missing station data"} from ${s.no_data.sources.join(" and ")} on <b>${fmtDate(s.no_data.date)}</b> for ${s.no_data.windows.join(" and ")}: the trigger cannot be evaluated.${s.no_data.kept_last_evaluation ? ` This page shows the last evaluation, of <b>${fmtDate(s.monitoring_date)}</b>.` : ""}</div>`;
   if (s.chart_stale) notes.push(`<div class="callout warn">The chart is from the last available run; today's is not published yet.</div>`);
   notes.push(`<div class="callout">${s.swalim_note} <a href="https://frrims.faoswalim.org/rivers/levels">SWALIM river levels</a>.</div>`);
   document.getElementById("notes").innerHTML = notes.join("");
@@ -250,7 +250,7 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
               SO2001: "shabelle", SO2002: "shabelle", SO2003: "shabelle", SO2101: "shabelle", SO2103: "shabelle", SO2302: "shabelle", SO2305: "shabelle", SO2301: "shabelle"};
   const HAS_POINT = new Set(["SO2605", "SO2606", "SO2602", "SO2701", "SO2001", "SO2002", "SO2101"]);
   const RIVER_TITLE = {juba: "Juba", shabelle: "Shabelle"};
-  const STATE_TEXT = {reached: "activation trigger reached", ready: "readiness trigger reached", clear: "trigger not reached", nodata: "no data, not evaluated", off: "no window open"};
+  const STATE_TEXT = {reached: "activation trigger reached", ready: "readiness trigger reached", clear: "trigger not reached", nodata: "missing data, trigger cannot be evaluated", off: "no window open"};
   const LON0 = 41.0, LON1 = 46.4, LAT0 = -0.9, LAT1 = 5.5, W = 700, PAD = 16;
   const K = (W - 2 * PAD) / (LON1 - LON0), H = Math.round((LAT1 - LAT0) * K + 2 * PAD);
   const X = lon => PAD + (lon - LON0) * K, Y = lat => PAD + (LAT1 - lat) * K;

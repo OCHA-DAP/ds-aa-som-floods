@@ -10,7 +10,7 @@
     return level thresholds from {{ w.readiness.max_votes_date|longdate }}, {{ w.readiness.leads[0] }} days or more ahead.
     {% endfor %}
   </p>
-  <p>{% if not no_data_titles %}The activation trigger has not been reached.{% else %}{% if evaluated_titles %}The activation trigger has not been reached for {{ evaluated_titles|join(' and ') }}. {% endif %}The activation rule for {{ no_data_titles|join(' and ') }} was not evaluated today: no data from {{ no_data_sources|join(' and ') }}.{% endif %} We will continue monitoring for the activation trigger daily.</p>
+  <p>{% if not no_data_titles %}The activation trigger has not been reached.{% else %}{% if evaluated_titles %}The activation trigger has not been reached for {{ evaluated_titles|join(' and ') }}. {% endif %}The activation trigger for {{ no_data_titles|join(' and ') }} cannot be evaluated today: {{ no_data_lead|lower }} from {{ no_data_sources|join(' and ') }}.{% endif %} We will continue monitoring for the activation trigger daily.</p>
   {% with leg_name = 'readiness', hit_windows = readiness_windows %}{% include "_stations.html" %}{% endwith %}
   <p style="font-size:12px;color:#555;margin:8px 0 16px;">The framework also allows the readiness trigger to be reached on a <b>SWALIM moderate flood risk alert</b> for either river. SWALIM bulletins are not read by this pipeline. Check the <a href="https://frrims.faoswalim.org/rivers/levels">SWALIM river levels</a> alongside this email.</p>
   <img src="{{ chart_url }}" width="640" style="max-width:100%;height:auto;"/>

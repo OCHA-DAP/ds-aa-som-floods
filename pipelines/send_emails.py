@@ -114,6 +114,7 @@ def render(result, template_name, chart_url):
         source_title=cfg.SOURCE_TITLE, river_title=cfg.RIVER_TITLE, station_title=cfg.STATION_TITLE,
         open_sources=open_sources, source_url=SOURCE_URL,
         no_data_titles=[result["windows"][k]["title"] for k in result.get("no_data_windows", [])],
+        no_data_lead=missing_lead(result) if result.get("no_data_windows") else None,
         no_data_sources=sorted({cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]] for k in result.get("no_data_windows", [])}),
         evaluated_titles=[result["windows"][k]["title"] for k in result["open_windows"] if k not in result.get("no_data_windows", [])],
         open_season=" and ".join(sorted({result["windows"][k]["season"].capitalize() for k in result["open_windows"]})) or "no season",
@@ -123,26 +124,36 @@ def render(result, template_name, chart_url):
     return env.get_template(f"{template_name}.html").render(**ctx)
 
 
+def missing_lead(result):
+    """"No data" when none of the windows' stations has data, otherwise "Missing station data"."""
+    none = all(result["windows"][k]["n_with_data"] == 0 for k in result["no_data_windows"])
+    return "No data" if none else "Missing station data"
+
+
 def render_nodata(result):
     """The owner's notice for a day an open window's activation source reported too few stations."""
     env = Environment(loader=FileSystemLoader(TEMPLATES))
     env.filters["longdate"] = _long_date
-    rows = [{"title": result["windows"][k]["title"], "source": cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]],
-             "n_reporting": result["windows"][k]["action"]["n_reporting"], "n_of": result["windows"][k]["action"]["n_of"],
-             "n_req": result["windows"][k]["action"]["n_req"]} for k in result["no_data_windows"]]
+    rows = []
+    for k in result["no_data_windows"]:
+        w, a = result["windows"][k], result["windows"][k]["action"]
+        rows.append({"title": w["title"], "source": cfg.SOURCE_TITLE[a["source"]], "n_with_data": w["n_with_data"],
+                     "n_of": a["n_of"], "n_req": a["n_req"], "votes": a["max_votes"], "reason": w["no_data_reason"],
+                     "missing": [cfg.STATION_TITLE[s] for s in a["missing_stations"]] if w["n_with_data"] else []})
     sources = " and ".join(sorted({r["source"] for r in rows}))
+    lead = missing_lead(result)
     return env.get_template("nodata.html").render(
-        pub_date=result["monitoring_date"], rows=rows, sources=sources,
+        pub_date=result["monitoring_date"], rows=rows, sources=sources, lead=lead,
         titles=" and ".join(r["title"] for r in rows), dashboard_url=DASHBOARD_URL,
-        kept=result["status"] == "NO DATA"), sources
+        kept=result["status"] == "NO DATA"), f"{lead} from {sources}"
 
 
 def send_nodata(result, flags, monitoring_date):
     """No data is not "trigger not reached": tell the framework owner (the test list holds only
     the owner) and send nothing that reports a reading for those windows."""
-    body, sources = render_nodata(result)
+    body, what = render_nodata(result)
     tags = ("[TEST] " if flags["TEST_EMAIL"] else "") + ("[SIM] " if flags["SIMULATE_TRIGGER"] else "")
-    subject = f"{tags}{cfg.EMAIL_SUBJECT_PREFIX} - No data from {sources} | {_long_date(datetime.now(timezone.utc).date())}"
+    subject = f"{tags}{cfg.EMAIL_SUBJECT_PREFIX} - {what} | {_long_date(datetime.now(timezone.utc).date())}"
     if flags["DRY_RUN"]:
         out = Path("temp"); out.mkdir(exist_ok=True)
         (out / f"email_nodata_{monitoring_date}.html").write_text(body, encoding="utf-8")

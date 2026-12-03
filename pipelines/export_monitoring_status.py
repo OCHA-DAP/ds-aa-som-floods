@@ -77,6 +77,7 @@ def no_data_note(result, day, kept):
     """What the page says about windows whose activation source did not report enough stations."""
     keys = result["no_data_windows"]
     return {"date": str(day), "kept_last_evaluation": kept,
+            "none_reporting": all(result["windows"][k]["n_with_data"] == 0 for k in keys),
             "windows": [result["windows"][k]["title"] for k in keys],
             "sources": sorted({cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]] for k in keys})}
 

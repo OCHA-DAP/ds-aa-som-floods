@@ -256,7 +256,7 @@ fetch("../monitoring/status.json?v=" + Date.now(), {cache: "no-store"}).then(r =
     <span class="meta">${noG ? "No Google Flood Hub forecast received" : `Google Flood Hub forecast issued <b>${fmtDate(gi)}</b> · ${s.n_google_gauges} of 7 gauges`} · checked ${fmtDate(s.monitoring_date)}<br>
     Trigger status on the monitoring page: <b>${s.status}</b>${s.open_windows.length ? ` (read on ${trigSrc})` : ""}</span>`;
   document.getElementById("windows").innerHTML = reads.map(card).join("");
-  document.getElementById("notes").innerHTML = (s.no_data ? `<div class="callout warn">No data from ${s.no_data.sources.join(" and ")} on <b>${fmtDate(s.no_data.date)}</b> for ${s.no_data.windows.join(" and ")}. ${s.no_data.kept_last_evaluation ? `This page shows the last reading, of <b>${fmtDate(s.monitoring_date)}</b>.` : "Those windows were not evaluated."}</div>` : "")
+  document.getElementById("notes").innerHTML = (s.no_data ? `<div class="callout warn">${s.no_data.none_reporting ? "No data" : "Missing station data"} from ${s.no_data.sources.join(" and ")} on <b>${fmtDate(s.no_data.date)}</b> for ${s.no_data.windows.join(" and ")}: the trigger cannot be evaluated.${s.no_data.kept_last_evaluation ? ` This page shows the last reading, of <b>${fmtDate(s.monitoring_date)}</b>.` : ""}</div>` : "")
     + (onGoogle
       ? `<div class="callout warn">The trigger for ${seasonNow} is read on Google Flood Hub. The trigger status and the emails come from the <a href="../monitoring/">live monitoring page</a>; this page sends no email.</div>`
       : `<div class="callout warn">Informational only. The trigger for Deyr is read on GloFAS; a station count on this page does not reach any trigger and sends no email.</div>`);
