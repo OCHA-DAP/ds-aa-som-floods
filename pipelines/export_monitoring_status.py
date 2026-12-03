@@ -73,6 +73,22 @@ def load_recent_reanalysis():
     return store.get("seasons", {}).get(cur) if cur else None
 
 
+def load_google_hindsight():
+    """The current season's entry of the Google hindsight store (pipelines/fetch_google_hindsight.py),
+    for the model the pipeline reads now."""
+    from azure.core.exceptions import ResourceNotFoundError
+    local = os.environ.get("GOOGLE_HINDSIGHT_STORE_FILE")
+    if local:
+        store = json.loads(Path(local).read_text(encoding="utf-8")) if Path(local).exists() else {}
+    else:
+        try:
+            store = json.loads(etl._container().get_blob_client(f"{cfg.PROJECT_PREFIX}/monitoring/google_hindsight_season.json").download_blob().readall())
+        except ResourceNotFoundError:
+            return None
+    entry = store.get("seasons", {}).get(store.get("current"))
+    return entry if entry and entry.get("model") == etl.GOOGLE_MODEL_LABEL else None
+
+
 def no_data_note(result, day, kept):
     """What the page says about windows whose activation source did not report enough stations."""
     keys = result["no_data_windows"]
@@ -135,6 +151,9 @@ def main():
         # window (config.glofas_rp); informational,
         # read by /monitoring-google/. Absent when the fetch has never succeeded.
         "reanalysis_recent": load_recent_reanalysis(),
+        # the days behind each Google forecast this season (pipelines/fetch_google_hindsight.py);
+        # informational, read by /monitoring-google/ against google_levels. Absent until first stored.
+        "google_hindsight": load_google_hindsight(),
         "reanalysis_levels": {v: {cfg.WINDOW_KEY[w]: thr.lookup(levels_df, v, w[1], cfg.glofas_rp(w), TRIGGER_STATIONS[w[0]])
                                   for w in cfg.WINDOWS} for v in ("glofas_v4", "glofas_v5")},
         "series": series_for_page(df),

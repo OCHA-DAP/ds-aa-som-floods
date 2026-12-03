@@ -266,14 +266,39 @@ def live_gauge_id(gauge_id):
     return "sub" + gauge_id if gauge_id.startswith("hybas_") else gauge_id
 
 
-def _google_query(gauge_ids):
+def _google_query(gauge_ids, extra=()):
     """One queryGaugeForecasts call; errors never echo the key (it sits in the URL)."""
-    params = [("gaugeIds", g) for g in gauge_ids] + [("key", _google_key())]
+    params = [("gaugeIds", g) for g in gauge_ids] + list(extra) + [("key", _google_key())]
     r = requests.get(f"{GOOGLE_API}/gauges:queryGaugeForecasts", params=params, timeout=GOOGLE_TIMEOUT)
     if not r.ok:
         raise requests.HTTPError(f"Google Flood Forecasting API {r.status_code} for {gauge_ids}: "
                                  f"{r.text[:200]}")
     return r.json().get("forecasts", {})
+
+
+def fetch_google_issues(issued_start, stations=ALL_TRIGGER_STATIONS):
+    """Every issue the API still serves from `issued_start` (it keeps about ten), per station:
+    {station: [(issue day, day, value), ...]} with days as YYYY-MM-DD. A gauge the API does not
+    answer for is left out. Used by pipelines/fetch_google_hindsight.py."""
+    by_gauge = {live_gauge_id(STATIONS[s].grrr_gauge_id): s for s in stations}
+    extra = [("issuedTimeStart", str(issued_start))]
+    try:
+        forecasts = _google_query(list(by_gauge), extra)
+    except requests.HTTPError:
+        forecasts = {}
+        for g in by_gauge:
+            try:
+                forecasts.update(_google_query([g], extra))
+            except requests.HTTPError as exc:
+                if " 404 " not in str(exc):
+                    raise
+    out = {}
+    for gid, block in forecasts.items():
+        rows = [(f["issuedTime"][:10], r["forecastStartTime"][:10], float(r["value"]))
+                for f in block.get("forecasts", []) for r in f["forecastRanges"]]
+        if rows and gid in by_gauge:
+            out[by_gauge[gid]] = rows
+    return out
 
 
 def fetch_google(monitoring_date, stations=ALL_TRIGGER_STATIONS, keep_raw=True):

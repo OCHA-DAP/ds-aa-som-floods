@@ -98,6 +98,17 @@ jobs:
           else
             python pipelines/fetch_recent_reanalysis.py
           fi
+      - name: Google Flood Hub, days behind each forecast (informational, for /monitoring-google/)
+        # a few seconds; never blocks the run, and skipped on a late day like the step above
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          elapsed=$(( ($(date +%s) - JOB_START) / 60 ))
+          if [ "$elapsed" -gt 335 ]; then
+            echo "job at ${elapsed} min: skipping the informational Google step so the status page is published"
+          else
+            python pipelines/fetch_google_hindsight.py
+          fi
       - name: Publish monitoring status
         if: env.DRY_RUN != 'true'
         run: |
