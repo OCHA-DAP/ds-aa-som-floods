@@ -7,7 +7,9 @@
   forecast would be wrong, so failing loudly is the safe default.
 - Google Flood Hub at the seven trigger points (Dollow reads the Juba
   main-stem gauge hybas_1121039440 since 2026-09-15; the design's Dawa-branch
-  gauge is not in the operational feed).
+  gauge is not in the operational feed). Paused since Google's model change
+  of 2026-11-30 (config.GOOGLE_PAUSED): not fetched, and the run stops with an
+  error on a day a window that reads Google is open.
 
 Rows are written to blob as monitoring/forecasts/<date>.parquet (dev), the store the later steps read.
 MONITORING_DATE (YYYY-MM-DD) overrides today for re-runs; Google always
@@ -50,6 +52,9 @@ def fetch_todays_forecasts(monitoring_date):
     Runs for a past date do not wait."""
     deadline = _deadline(monitoring_date)
     glofas = google = None
+    if cfg.GOOGLE_PAUSED:
+        print("  Google Flood Hub is paused (config.GOOGLE_PAUSED): not fetched")
+        google = (pd.DataFrame(), {"n_gauges": 0, "missing": list(etl.ALL_TRIGGER_STATIONS), "not_served": []})
     attempt = 0   # each retry asks EWDS with a slightly different area, so a cached partial product is not served again
     while True:
         now = datetime.now(timezone.utc)
@@ -77,14 +82,25 @@ def fetch_todays_forecasts(monitoring_date):
         if glofas is not None and google is not None:
             return glofas, google
         missing = " and ".join(n for n, v in (("GloFAS", glofas), ("Google", google)) if v is None)
-        print(f"  {now:%H:%M} UTC: today's {missing} issue not out yet; retrying in 15 min, until {deadline:%H:%M} UTC")
-        time.sleep(900)
+        # the last wait ends at the deadline: a full 15 minutes from 15:44 UTC would run into the job limit
+        pause = min(900, max(1, (deadline - datetime.now(timezone.utc)).total_seconds() + 1))
+        print(f"  {now:%H:%M} UTC: today's {missing} issue not out yet; retrying in {pause / 60:.0f} min, until {deadline:%H:%M} UTC")
+        time.sleep(pause)
 
 
 def main():
     monitoring_date = etl.monitoring_date_from_env()
     dry_run = env_flag("DRY_RUN", True)
     print(f"monitoring date {monitoring_date}; operational GloFAS assumed {cfg.GLOFAS_OPERATIONAL}")
+
+    if cfg.GOOGLE_PAUSED:
+        blind = [cfg.WINDOW_TITLE[w] for w in cfg.WINDOWS
+                 if cfg.ACTION_RULES[w]["source"] == "google"
+                 and monitoring_date.month in cfg.MONITORING_OPEN_MONTHS[w[1]]]
+        if blind:
+            raise SystemExit("ERROR: Google Flood Hub is paused (config.GOOGLE_PAUSED) and the open window(s) "
+                             f"{', '.join(blind)} read Google. Refit the Google levels on the model the API "
+                             "now serves and switch the gauge ids before these windows are monitored.")
 
     version = etl.check_glofas_version()
     print(f"EWDS legacy versions: {version['legacy_versions']}")

@@ -89,6 +89,12 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
 
 ### Live-feed caveats
 
+- **Google Flood Hub is paused** (`GOOGLE_PAUSED` in `src/monitoring/config.py`). On 2026-11-30 Google
+  moved the Flood Forecasting API to a new model: the `hybas_` ids return 404, the same basins are
+  served as `subhybas_<number>`, and the flows differ from the model the `google_grrr` levels were
+  fitted on. The daily run reads GloFAS only and stops with an error on a day a window that reads
+  Google is open (Gu, from February). To resume: refit the Google levels on the new model, switch the
+  ids (local branch `feat/google-subhybas-ids` has the id mapping), then set the flag to False.
 - Dollow's Google point is the Juba main-stem gauge `hybas_1121039440` (since 2026-09-15). The
   design's gauge `hybas_1121038740` is the Dawa branch and is **not in the Flood Hub API** (404).
   The Gu levels for Dollow in `src/monitoring/thresholds.json` are fitted on the main-stem gauge's
