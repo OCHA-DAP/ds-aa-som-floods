@@ -7,9 +7,11 @@
   forecast would be wrong, so failing loudly is the safe default.
 - Google Flood Hub at the seven trigger points (Dollow reads the Juba
   main-stem gauge hybas_1121039440 since 2026-09-15; the design's Dawa-branch
-  gauge is not in the operational feed). Paused since Google's model change
-  of 2026-11-30 (config.GOOGLE_PAUSED): not fetched, and the run stops with an
-  error on a day a window that reads Google is open.
+  gauge is not in the operational feed). Since Google's model change of
+  2026-11-30 the gauges are read as subhybas_<number> (etl.live_gauge_id)
+  against levels fitted on the new model. config.GOOGLE_PAUSED stops the
+  fetch; the run then stops with an error on a day a window that reads Google
+  is open.
 
 Rows are written to blob as monitoring/forecasts/<date>.parquet (dev), the store the later steps read.
 MONITORING_DATE (YYYY-MM-DD) overrides today for re-runs; Google always
@@ -73,7 +75,16 @@ def fetch_todays_forecasts(monitoring_date):
                         glofas = etl.fetch_glofas(monitoring_date, max_days_back=1, attempt=attempt + 1)
             attempt += 1
         if google is None:
-            df_g, gmeta = etl.fetch_google(monitoring_date)
+            try:
+                df_g, gmeta = etl.fetch_google(monitoring_date)
+            except Exception as exc:  # a Google outage must not stop the GloFAS reading
+                # the request URL carries the API key, so a connection error is named by type only
+                detail = f": {str(exc)[:80]}" if type(exc).__name__ in ("HTTPError", "RuntimeError") else ""
+                print(f"  Google Flood Hub request failed ({type(exc).__name__}{detail}); "
+                      + ("checked again at the next wait" if waiting else "taking no Google data"))
+                df_g = pd.DataFrame()
+                gmeta = {"n_gauges": 0, "missing": list(etl.ALL_TRIGGER_STATIONS), "not_served": [],
+                         "error": type(exc).__name__}
             latest = pd.to_datetime(df_g.issued_time).max().date() if len(df_g) else None
             if latest is not None and latest >= monitoring_date or not waiting:
                 if latest is not None and latest < monitoring_date:
@@ -99,8 +110,7 @@ def main():
                  and monitoring_date.month in cfg.MONITORING_OPEN_MONTHS[w[1]]]
         if blind:
             raise SystemExit("ERROR: Google Flood Hub is paused (config.GOOGLE_PAUSED) and the open window(s) "
-                             f"{', '.join(blind)} read Google. Refit the Google levels on the model the API "
-                             "now serves and switch the gauge ids before these windows are monitored.")
+                             f"{', '.join(blind)} read Google. Set GOOGLE_PAUSED to False to monitor them.")
 
     version = etl.check_glofas_version()
     print(f"EWDS legacy versions: {version['legacy_versions']}")

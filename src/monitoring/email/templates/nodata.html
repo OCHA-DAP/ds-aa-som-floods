@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div>
+  <p>The daily run of {{ pub_date|longdate }} could not evaluate the activation rule for {{ titles }}: {{ lead|lower }} from {{ sources }}.</p>
+  <ul>
+  {% for w in rows %}<li><b>{{ w.title }}</b>: {{ w.n_with_data }} of {{ w.n_of }} stations with data on {{ w.source }}{% if w.missing %} (missing: {{ w.missing|join(', ') }}){% endif %}. {% if w.reason == 'could_change' %}{{ w.votes }} of them {{ 'is' if w.votes == 1 else 'are' }} over the level and the rule needs {{ w.n_req }}. Missing station data means the trigger cannot be evaluated.{% else %}The rule needs {{ w.n_req }}, so it was not evaluated.{% endif %}</li>
+  {% endfor %}</ul>
+  <p>This is not a "trigger not reached" reading, and no such email was sent.</p>
+  <p>{% if kept %}The <a href="{{ dashboard_url }}">live status page</a> keeps the last evaluation and states the date of the missing data.{% else %}The <a href="{{ dashboard_url }}">live status page</a> shows today's reading of the other rules and states which windows could not be evaluated.{% endif %}</p>
+</div>
+{% endblock content %}

@@ -1,7 +1,7 @@
 {# Per-river station tables for one leg: leg_name is 'readiness' or 'action', hit_windows the windows where that leg is reached #}
 {% set ordered = hit_windows + (open_windows|reject('in', hit_windows)|list) %}
 {% for key in ordered %}{% set w = windows[key] %}{% set leg = w[leg_name] %}
-<h3 style="font-weight:normal;font-size:15px;margin:24px 0 6px;">{{ river_title[w.river] }}: {{ leg_name if leg_name == 'readiness' else 'activation' }} trigger {% if key in hit_windows %}reached{% else %}not reached{% endif %}</h3>
+<h3 style="font-weight:normal;font-size:15px;margin:24px 0 6px;">{{ river_title[w.river] }}: {{ leg_name if leg_name == 'readiness' else 'activation' }} {% if key in hit_windows %}trigger reached{% elif leg_name != 'readiness' and w.no_data %}trigger cannot be evaluated ({{ 'no data' if w.n_with_data == 0 else 'missing station data' }} from {{ source_title[leg.source] }}){% else %}trigger not reached{% endif %}</h3>
 <p style="margin:0 0 8px;font-size:13px;color:#555;">{{ source_title[leg.source] }}, {{ leg.leads[0] }} to {{ leg.leads[1] }} days ahead, rule {{ leg.n_req }} of {{ leg.n_of }} stations over their discharge return level thresholds.</p>
 <table width="90%" align="center" style="border:1px solid #000;border-collapse:collapse;font-size:0.9em;margin-left:auto;margin-right:auto;margin:0 0 8px;">
   <tr style="background-color:#1e795f;color:white;">

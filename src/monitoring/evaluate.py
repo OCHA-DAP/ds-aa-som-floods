@@ -15,6 +15,14 @@ months are a surveillance buffer.
 The result is a plain dict of scalars, lists and dicts so the same object
 feeds the email template, the chart header and status.json; the status page
 therefore cannot disagree with the last email.
+
+Missing station data (_missing_data): a window with fewer stations than its
+rule needs is not evaluated; with enough stations the rule is checked, and if
+it is not reached but the missing stations could have completed it, the trigger
+cannot be evaluated either. Such windows are listed in no_data_windows and the
+day's status is NO DATA (unless another window or the readiness leg is
+reached): the owner is emailed and the status page keeps the last evaluation
+(pipelines/send_emails.py, pipelines/export_monitoring_status.py).
 """
 
 
@@ -63,8 +71,31 @@ def _leg(df, source, stations, levels, leads, months, n_req):
         "max_votes_date": votes.idxmax().strftime("%Y-%m-%d") if max_votes else None,
         "activated": bool(max_votes >= n_req),
         "n_reporting": int(sum(1 for v in per_station.values() if v["reporting"])),
+        # stations with no value on the days the rule reads: they cannot count towards it
+        "missing_stations": [st for st, v in per_station.items() if v["max_value"] is None],
         "stations": per_station,
     }
+
+
+def _missing_data(action):
+    """Whether missing station data leaves the activation rule unevaluated, which is not the same
+    as "not reached".
+
+    - too_few: fewer stations with data than the rule needs. Not evaluated.
+    - could_change: enough stations and the rule is not reached, but the stations over their level
+      plus the missing ones would reach it. Missing station data means the trigger cannot be evaluated.
+    A reached rule is reached, and a rule that the missing stations could not complete is not reached."""
+    n_missing = len(action["missing_stations"])
+    n_data = action["n_of"] - n_missing
+    if action["activated"] or not n_missing:
+        reason = None
+    elif n_data < action["n_req"]:
+        reason = "too_few"
+    elif action["max_votes"] + n_missing >= action["n_req"]:
+        reason = "could_change"
+    else:
+        reason = None
+    return {"no_data": reason is not None, "no_data_reason": reason, "n_with_data": n_data}
 
 
 def evaluate(df, monitoring_date=None, levels_df=None):
@@ -90,10 +121,12 @@ def evaluate(df, monitoring_date=None, levels_df=None):
             "river": river, "season": season, "title": cfg.WINDOW_TITLE[w],
             "open": is_open, "in_season": monitoring_date.month in SEASONS[season],
             "action": action, "readiness": ready,
+            **_missing_data(action),
         }
     open_w = [k for k, v in windows.items() if v["open"]]
     action_hit = [k for k in open_w if windows[k]["action"]["activated"]]
     ready_hit = [k for k in open_w if windows[k]["readiness"]["activated"]]
+    no_data = [k for k in open_w if windows[k]["no_data"]]
     glofas = df[df.source == "glofas"]
     google = df[df.source == "google"]
     return {
@@ -103,7 +136,10 @@ def evaluate(df, monitoring_date=None, levels_df=None):
         "readiness": bool(ready_hit), "readiness_windows": ready_hit,
         "status": ("ACTIVATION TRIGGER REACHED" if action_hit else
                    "READINESS TRIGGER REACHED" if ready_hit else
+                   "NO DATA" if no_data else
                    "TRIGGER NOT REACHED" if open_w else "NO WINDOW OPEN"),
+        # open windows whose activation source did not report enough stations today
+        "no_data_windows": no_data,
         "glofas_version": glofas.model_version.iloc[0] if len(glofas) else None,
         "glofas_issue": (pd.Timestamp(glofas.issued_time.iloc[0]).strftime("%Y-%m-%d")
                          if len(glofas) else None),

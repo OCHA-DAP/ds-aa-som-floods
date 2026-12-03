@@ -7,7 +7,7 @@ Two products, one long table per day on blob (monitoring/forecasts/<date>.parque
   in glofas_cells.json. Stored per (station, valid day) as the ensemble
   median plus spread; the median is what the trigger reads.
 - Google Flood Hub (Flood Forecasting API, gauges:queryGaugeForecasts) at the
-  seven HYBAS gauges; deterministic daily values, latest issue per gauge.
+  seven HYBAS gauges (subhybas_ ids since 2026-11-30); deterministic daily values, latest issue per gauge.
 
 Lead labelling follows each product's own convention, exactly as the
 backtest did: GloFAS "day n" (leadtime_days = n) describes calendar day
@@ -39,6 +39,10 @@ from src.monitoring import config as cfg
 HERE = Path(__file__).resolve().parent
 CELLS = json.loads((HERE / "glofas_cells.json").read_text())["cells"]
 GOOGLE_API = "https://floodforecasting.googleapis.com/v1"
+# Since Google's model upgrade of 2026-11-30 the API serves the same HydroBASINS basins under
+# "subhybas_<number>"; the "hybas_<number>" ids return 404. src/constants.py keeps the hybas_ ids,
+# which the analysis code uses to read the earlier reanalysis and reforecast stores.
+GOOGLE_MODEL_LABEL = "google 2026-11 model (Flood Hub API)"
 GOOGLE_TIMEOUT = 90
 
 # One box covering the seven cells (N, W, S, E); EWDS cost depends on the
@@ -257,6 +261,11 @@ def _google_key():
     return key
 
 
+def live_gauge_id(gauge_id):
+    """The id the live API serves for a station's gauge: hybas_<n> -> subhybas_<n>."""
+    return "sub" + gauge_id if gauge_id.startswith("hybas_") else gauge_id
+
+
 def _google_query(gauge_ids):
     """One queryGaugeForecasts call; errors never echo the key (it sits in the URL)."""
     params = [("gaugeIds", g) for g in gauge_ids] + [("key", _google_key())]
@@ -274,10 +283,10 @@ def fetch_google(monitoring_date, stations=ALL_TRIGGER_STATIONS, keep_raw=True):
     whole request when any id is unknown, as for Dollow), fall back to one
     call per gauge and skip the ids it does not serve.
     """
-    by_gauge = {STATIONS[s].grrr_gauge_id: s for s in stations}
+    by_gauge = {live_gauge_id(STATIONS[s].grrr_gauge_id): s for s in stations}
     # gauges known to be absent from the live API are probed one by one so the
     # batch does not fail on them, and so they are picked up if they appear
-    known_absent = [STATIONS[s].grrr_gauge_id for s in stations if s in cfg.GOOGLE_NOT_SERVED]
+    known_absent = [live_gauge_id(STATIONS[s].grrr_gauge_id) for s in stations if s in cfg.GOOGLE_NOT_SERVED]
     gauge_ids = [g for g in by_gauge if g not in known_absent]
     not_served = []
     for g in known_absent:
@@ -323,7 +332,7 @@ def fetch_google(monitoring_date, stations=ALL_TRIGGER_STATIONS, keep_raw=True):
                 "leadtime_days": (valid - issued.date()).days,
                 "value": float(rg["value"]), "value_min": None, "value_p25": None,
                 "value_p75": None, "value_max": None, "n_members": 1,
-                "model_version": "google_grrr (Flood Hub API)",
+                "model_version": GOOGLE_MODEL_LABEL,
             })
     df = pd.DataFrame(rows)
     missing = sorted(set(stations) - set(df.station)) if len(df) else list(stations)

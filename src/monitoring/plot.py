@@ -31,7 +31,7 @@ STATION_COLORS = {
     "belet_weyne": "#065A82", "bulo_burti": "#0E8A7B", "jowhar": "#EB6834",
 }
 STATUS_COLORS = {"ACTIVATION TRIGGER REACHED": "#B34036", "READINESS TRIGGER REACHED": "#D48F2A",
-                 "TRIGGER NOT REACHED": "#2F9E6F", "NO WINDOW OPEN": FAINT}
+                 "TRIGGER NOT REACHED": "#2F9E6F", "NO WINDOW OPEN": FAINT, "NO DATA": FAINT}
 PRODUCT_COLORS = {"google": C_GOOGLE, "glofas": C_GLOFAS4}
 
 plt.rcParams.update({
@@ -165,7 +165,7 @@ def monitoring_chart(df, result, levels_df=None):
         r = cfg.READINESS_RULES[w]
         col = 0
         if a["source"] == "google":
-            g_levels = thr.lookup(levels_df, "google_grrr", season, a["rp"], stations)
+            g_levels = thr.lookup(levels_df, cfg.threshold_source("google"), season, a["rp"], stations)
             _panel(ax_of(i, 0), df, "google", river, season, g_levels, result["windows"][key], "activation")
             col = 1
         if a["source"] == "glofas":
