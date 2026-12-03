@@ -69,6 +69,9 @@ table.data td.over { color:#B34036; font-weight:600; } table.data td.none { colo
   <div id="notes"></div>
   <h2>Forecast against Google's own levels</h2>
   <div id="charts" class="grid2"></div>
+  <h2>The days behind the forecast, this season</h2>
+  <p id="hind-intro"></p>
+  <div id="hind-charts" class="grid2"></div>
   <h2>GloFAS reanalysis, this season</h2>
   <p id="rean-intro"></p>
   <div id="rean-cards" class="grid2"></div>
@@ -174,7 +177,19 @@ function table(r, titles) {
 }
 
 const VCOL = {glofas_v4: "#1C7293", glofas_v5: "#8E5FA8"};
-const VLAB = {glofas_v4: "GloFAS v4", glofas_v5: "GloFAS v5"};
+const VLAB = {glofas_v4: "GloFAS v4", glofas_v5: "GloFAS v5", google: "Google"};
+
+// the days behind each Google forecast, in the shape reanChart draws
+function hindRead(s, key) {
+  const gh = s.google_hindsight; if (!gh || !gh.series) return null;
+  const w = s.windows[key], levels = s.google_levels[key], per = {};
+  for (const st of s.stations[w.river]) {
+    const ser = gh.series[st], lvl = levels[st]; if (!ser || !lvl || !ser.dates.length) continue;
+    const pts = ser.dates.map((d, i) => ({d, v: ser.value[i], pct: 100 * ser.value[i] / lvl}));
+    per[st] = {pts, last: pts[pts.length - 1], level: lvl};
+  }
+  return Object.keys(per).length ? {vkey: "google", key, w, per, name: "Google Flood Hub", what: "the days behind each forecast"} : null;
+}
 
 function reanRead(s, key, vkey) {
   const w = s.windows[key], stations = s.stations[w.river], nReq = w.action.n_req;
@@ -217,7 +232,7 @@ function reanChart(r, titles) {
   }
   g += "</svg>";
   const legend = Object.keys(r.per).map(st => `<span style="display:inline-block;margin:0 14px 4px 0;font-size:12px;color:var(--n8)"><span style="display:inline-block;width:18px;height:3px;background:${COL[st]};vertical-align:middle;margin-right:6px"></span>${titles.station[st]}</span>`).join("");
-  return `<figure>${g}<div style="margin:6px 0 0">${legend}</div><figcaption><b>${r.w.title}, ${VLAB[r.vkey]}</b>: reanalysis at each station as % of its own ${VLAB[r.vkey]} level, from ${fmtDate(dates[0])} to ${fmtDate(dates[dates.length - 1])}.</figcaption></figure>`;
+  return `<figure>${g}<div style="margin:6px 0 0">${legend}</div><figcaption><b>${r.w.title}, ${r.name || VLAB[r.vkey]}</b>: ${r.what || "reanalysis"} at each station as % of its own ${VLAB[r.vkey]} level, from ${fmtDate(dates[0])} to ${fmtDate(dates[dates.length - 1])}.</figcaption></figure>`;
 }
 
 function reanTable(s, keys, vs, titles) {
@@ -263,6 +278,11 @@ fetch("../monitoring/status.json?v=" + Date.now(), {cache: "no-store"}).then(r =
   document.getElementById("charts").innerHTML = reads.map(r => chart(r, s.titles)).join("");
   document.getElementById("tables-intro").textContent = "For each window, Google Flood Hub's peak at each station within 1 to 7 days ahead and inside the window months, against the station's Google level. The last column repeats the trigger's own GloFAS reading from the monitoring page.";
   document.getElementById("tables").innerHTML = reads.map(r => table(r, s.titles)).join("");
+  const hinds = keys.map(k => hindRead(s, k)).filter(r => r), gh = s.google_hindsight;
+  document.getElementById("hind-intro").textContent = hinds.length
+    ? `Google publishes no reanalysis for the current year. Each daily forecast also carries the model's values for the two days before it was issued. This block joins those days from ${fmtDate(gh.first_date)} to ${fmtDate(gh.last_date)}: for each day, the value in the last forecast that carried it, as a share of the station's Google level for the window.${gh.first_date > gh.season_start ? " The line starts on the first day Google's feed holds for its current model." : ""}`
+    : "Not collected yet. The daily run adds these days once Google's forecasts have been read.";
+  document.getElementById("hind-charts").innerHTML = hinds.map(r => reanChart(r, s.titles)).join("");
   const rr = s.reanalysis_recent;
   const vs = rr && rr.versions ? Object.keys(rr.versions).filter(v => rr.versions[v].series) : [];
   if (vs.length) {
