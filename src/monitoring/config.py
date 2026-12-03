@@ -137,6 +137,14 @@ ACTION_RULES = {
 }
 
 
+def glofas_rp(w):
+    """The return period at which the trigger reads GloFAS for a window: the activation rule's where
+    GloFAS is the activation source, otherwise the readiness rule's (capped at READINESS_RP_CAP).
+    GloFAS levels are fitted at 1-in-3 to 1-in-6 only, so a Google window's own return period
+    (Juba Gu, 1-in-7) has no GloFAS level."""
+    return ACTION_RULES[w]["rp"] if ACTION_RULES[w]["source"] == "glofas" else READINESS_RULES[w]["rp"]
+
+
 def season_of(month):
     for season, months in SEASONS.items():
         if month in months:

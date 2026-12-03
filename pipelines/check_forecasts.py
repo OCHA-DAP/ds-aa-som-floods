@@ -101,8 +101,7 @@ def main():
                  and monitoring_date.month in cfg.MONITORING_OPEN_MONTHS[w[1]]]
         if blind:
             raise SystemExit("ERROR: Google Flood Hub is paused (config.GOOGLE_PAUSED) and the open window(s) "
-                             f"{', '.join(blind)} read Google. Refit the Google levels on the model the API "
-                             "now serves and switch the gauge ids before these windows are monitored.")
+                             f"{', '.join(blind)} read Google. Set GOOGLE_PAUSED to False to monitor them.")
 
     version = etl.check_glofas_version()
     print(f"EWDS legacy versions: {version['legacy_versions']}")

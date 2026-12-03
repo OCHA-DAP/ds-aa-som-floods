@@ -120,6 +120,41 @@ def render(result, template_name, chart_url):
     return env.get_template(f"{template_name}.html").render(**ctx)
 
 
+def render_nodata(result):
+    """The owner's notice for a day an open window's activation source reported too few stations."""
+    env = Environment(loader=FileSystemLoader(TEMPLATES))
+    env.filters["longdate"] = _long_date
+    rows = [{"title": result["windows"][k]["title"], "source": cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]],
+             "n_reporting": result["windows"][k]["action"]["n_reporting"], "n_of": result["windows"][k]["action"]["n_of"],
+             "n_req": result["windows"][k]["action"]["n_req"]} for k in result["no_data_windows"]]
+    sources = " and ".join(sorted({r["source"] for r in rows}))
+    return env.get_template("nodata.html").render(
+        pub_date=result["monitoring_date"], rows=rows, sources=sources,
+        titles=" and ".join(r["title"] for r in rows), dashboard_url=DASHBOARD_URL,
+        kept=result["status"] == "NO DATA"), sources
+
+
+def send_nodata(result, flags, monitoring_date):
+    """No data is not "trigger not reached": tell the framework owner (the test list holds only
+    the owner) and send nothing that reports a reading for those windows."""
+    body, sources = render_nodata(result)
+    tags = ("[TEST] " if flags["TEST_EMAIL"] else "") + ("[SIM] " if flags["SIMULATE_TRIGGER"] else "")
+    subject = f"{tags}{cfg.EMAIL_SUBJECT_PREFIX} - No data from {sources} | {_long_date(datetime.now(timezone.utc).date())}"
+    if flags["DRY_RUN"]:
+        out = Path("temp"); out.mkdir(exist_ok=True)
+        (out / f"email_nodata_{monitoring_date}.html").write_text(body, encoding="utf-8")
+        print(f"DRY_RUN: no-data notice rendered to temp/, subject {subject!r}; not sent")
+        return
+    client = ListmonkClient.from_env()
+    list_id = resolve_list_id(client, "test")
+    if list_id in cfg.LIVE_LIST_IDS:
+        raise SystemExit(f"Refusing to send the no-data notice to live list {list_id}")
+    name = f"{cfg.LISTMONK_PROJECT_TAG} nodata {monitoring_date} {datetime.now(timezone.utc):%Y%m%dT%H%M}"
+    campaign_id = client.create_campaign(name=name, subject=subject, body=body, list_ids=[list_id])
+    client.send_campaign(campaign_id, skip_confirmation=True)
+    print(f"sent no-data notice, campaign {campaign_id} ({name}), to list {list_id}")
+
+
 def main():
     flags = mode()
     monitoring_date = etl.monitoring_date_from_env()
@@ -134,6 +169,11 @@ def main():
     if not result["open_windows"]:
         print("no window open: no email")
         return
+    if result["no_data_windows"]:
+        send_nodata(result, flags, monitoring_date)
+        if not (result["action"] or result["readiness"]):
+            print(f"no data for {result['no_data_windows']}: owner notified, no other email today")
+            return
     is_monday = monitoring_date.weekday() == 0
 
     # each trigger is announced once per season. Readiness is also skipped when activation has

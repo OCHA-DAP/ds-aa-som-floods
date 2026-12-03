@@ -73,12 +73,30 @@ def load_recent_reanalysis():
     return store.get("seasons", {}).get(cur) if cur else None
 
 
+def no_data_note(result, day, kept):
+    """What the page says about windows whose activation source did not report enough stations."""
+    keys = result["no_data_windows"]
+    return {"date": str(day), "kept_last_evaluation": kept,
+            "windows": [result["windows"][k]["title"] for k in keys],
+            "sources": sorted({cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]] for k in keys})}
+
+
 def main():
     latest = etl.latest_monitoring_date()
     df = etl.load_day(latest)
     levels_df = thr.load()
     result = evaluate.evaluate(df, latest, levels_df)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # A day an open window's activation source reported too few stations (result["no_data_windows"])
+    # does not replace the page: the last evaluation stays, with a note of the day and the windows.
+    prev_path = OUT_DIR / "status.json"
+    if result["status"] == "NO DATA" and prev_path.exists():
+        prev = json.loads(prev_path.read_text(encoding="utf-8"))
+        if prev.get("status") != "NO DATA":
+            prev["no_data"] = no_data_note(result, latest, kept=True)
+            prev_path.write_text(json.dumps(prev, indent=1, default=str) + chr(10), encoding="utf-8")
+            print(f"no data on {latest} for {result['no_data_windows']}: kept the evaluation of {prev['monitoring_date']} on the page")
+            return
     chart = plot.load_chart(latest)
     chart_stale = chart is None
     if chart is not None:
@@ -95,6 +113,8 @@ def main():
         season = {"name": name, "year": year, "title": cfg.SEASON_TITLE[name], "announced": etl.load_notified(name, year)}
     status = {
         **result,
+        # a reached trigger (or a first run) is published even on a day a window had no data
+        **({"no_data": no_data_note(result, latest, kept=False)} if result["no_data_windows"] else {}),
         "season": season,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "chart": "latest.png", "chart_stale": chart_stale,
@@ -110,10 +130,11 @@ def main():
                           for w in cfg.WINDOWS},
         "google_view_rp": {cfg.WINDOW_KEY[w]: GOOGLE_VIEW_RP.get(w[1], cfg.ACTION_RULES[w]["rp"]) for w in cfg.WINDOWS},
         # the season's GloFAS v4 and v5 reanalysis so far (pipelines/fetch_recent_reanalysis.py),
-        # with each version's own levels at the window's configured return period; informational,
+        # with each version's own levels at the return period the trigger reads GloFAS at for the
+        # window (config.glofas_rp); informational,
         # read by /monitoring-google/. Absent when the fetch has never succeeded.
         "reanalysis_recent": load_recent_reanalysis(),
-        "reanalysis_levels": {v: {cfg.WINDOW_KEY[w]: thr.lookup(levels_df, v, w[1], cfg.ACTION_RULES[w]["rp"], TRIGGER_STATIONS[w[0]])
+        "reanalysis_levels": {v: {cfg.WINDOW_KEY[w]: thr.lookup(levels_df, v, w[1], cfg.glofas_rp(w), TRIGGER_STATIONS[w[0]])
                                   for w in cfg.WINDOWS} for v in ("glofas_v4", "glofas_v5")},
         "series": series_for_page(df),
         "stations": {r: list(s) for r, s in TRIGGER_STATIONS.items()},

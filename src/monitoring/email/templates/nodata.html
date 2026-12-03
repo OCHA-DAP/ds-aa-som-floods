@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div>
+  <p>The daily run of {{ pub_date|longdate }} received no usable data from {{ sources }} for {{ titles }}.</p>
+  <ul>
+  {% for w in rows %}<li><b>{{ w.title }}</b>: {{ w.n_reporting }} of {{ w.n_of }} stations reporting on {{ w.source }}; the rule needs {{ w.n_req }}.</li>
+  {% endfor %}</ul>
+  <p>The activation rule for {{ titles }} was not evaluated today. This is not a "trigger not reached" reading, and no such email was sent.</p>
+  <p>{% if kept %}The <a href="{{ dashboard_url }}">live status page</a> keeps the last evaluation and states the date of the missing data.{% else %}The <a href="{{ dashboard_url }}">live status page</a> shows today's reading of the other rules and states which windows had no data.{% endif %}</p>
+</div>
+{% endblock content %}

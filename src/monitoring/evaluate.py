@@ -15,6 +15,12 @@ months are a surveillance buffer.
 The result is a plain dict of scalars, lists and dicts so the same object
 feeds the email template, the chart header and status.json; the status page
 therefore cannot disagree with the last email.
+
+A window whose activation source reports fewer stations than its rule needs is
+listed in no_data_windows and the day's status is NO DATA (unless another
+window or the readiness leg is reached): the owner is emailed and the status
+page keeps the last evaluation (pipelines/send_emails.py,
+pipelines/export_monitoring_status.py).
 """
 
 
@@ -90,10 +96,14 @@ def evaluate(df, monitoring_date=None, levels_df=None):
             "river": river, "season": season, "title": cfg.WINDOW_TITLE[w],
             "open": is_open, "in_season": monitoring_date.month in SEASONS[season],
             "action": action, "readiness": ready,
+            # fewer stations of the activation source reporting than the rule needs: the rule
+            # was not evaluated, which is not the same as "not reached"
+            "no_data": bool(action["n_reporting"] < a["n_req"]),
         }
     open_w = [k for k, v in windows.items() if v["open"]]
     action_hit = [k for k in open_w if windows[k]["action"]["activated"]]
     ready_hit = [k for k in open_w if windows[k]["readiness"]["activated"]]
+    no_data = [k for k in open_w if windows[k]["no_data"]]
     glofas = df[df.source == "glofas"]
     google = df[df.source == "google"]
     return {
@@ -103,7 +113,10 @@ def evaluate(df, monitoring_date=None, levels_df=None):
         "readiness": bool(ready_hit), "readiness_windows": ready_hit,
         "status": ("ACTIVATION TRIGGER REACHED" if action_hit else
                    "READINESS TRIGGER REACHED" if ready_hit else
+                   "NO DATA" if no_data else
                    "TRIGGER NOT REACHED" if open_w else "NO WINDOW OPEN"),
+        # open windows whose activation source did not report enough stations today
+        "no_data_windows": no_data,
         "glofas_version": glofas.model_version.iloc[0] if len(glofas) else None,
         "glofas_issue": (pd.Timestamp(glofas.issued_time.iloc[0]).strftime("%Y-%m-%d")
                          if len(glofas) else None),

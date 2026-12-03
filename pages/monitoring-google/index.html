@@ -80,11 +80,11 @@ table.data td.over { color:#B34036; font-weight:600; } table.data td.none { colo
   <h2>About this reading</h2>
   <ul>
     <li><strong>What is shown.</strong> Google Flood Hub's forecast at each station as a share of that station's Google level for the window, counted with the trigger's own rule: a number of stations over their level on one forecast day. The monitoring page reads the Deyr windows on GloFAS; this page applies the same rule to Google.</li>
-    <li><strong>Levels at 1-in-6.</strong> In Deyr the Google levels are set at a 1-in-6 return period on both rivers, not the trigger's 1-in-4 and 1-in-5. On the 1999 to 2023 record that makes Google's Shabelle Deyr activation years the same four as the GloFAS v5 design: 2006, 2014, 2019 and 2023. On the Juba the same setting gives 2006, 2008, 2019 and 2023.</li>
-    <li><strong>Why it is informational.</strong> The endorsed framework runs Deyr on GloFAS. In the <a href="../trigger-single-model/">trigger design</a>, Google on Deyr catches the same four severe Shabelle years as GloFAS v5 and adds 2008, a flood year; on the Juba it activates in three years outside the gauge benchmark (2013, 2015, 2019) and its peaks run 8 to 10 days ahead of the gauges. The <a href="../glofas-version/">GloFAS version page</a> describes the gap in the version 4 record on the Shabelle.</li>
+    <li><strong>Levels at 1-in-6.</strong> In Deyr the Google levels are set at a 1-in-6 return period on both rivers, not the trigger's 1-in-4 and 1-in-5. On the 1999 to 2023 record the station rule is met at these levels in 2014, 2019, 2020 and 2023 on the Shabelle and in 2008, 2019 and 2023 on the Juba.</li>
+    <li><strong>Why it is informational.</strong> The endorsed framework runs Deyr on GloFAS. The <a href="../google-model-review/">review of Google's new model</a> sets it against the gauges. The <a href="../glofas-version/">GloFAS version page</a> describes the gap in the version 4 record on the Shabelle.</li>
     <li><strong>Lead days.</strong> The live Google feed returns about five to six days ahead of the issue, so the 1 to 7 day band is read as far as the feed goes. A readiness band (8 to 12 days) is not available on Google.</li>
-    <li><strong>Reanalysis block.</strong> GloFAS also publishes a near-real-time reanalysis, a day or two behind. The block logs the season so far, from 1 September for Deyr and 1 February for Gu, at each station as a share of that version's own level for the window, at the trigger's return period. It is the model's account of what the river has been doing, not a forecast. Version 5's reanalysis is a fixed release to 2025 with no near-real-time stream yet; it joins the block the day EWDS extends it. The versions differ: on the 1999 to 2023 record version 4 does not reach its Shabelle level in Deyr 2006 or 2023, while version 5 does.</li>
-    <li><strong>Record.</strong> Levels are fitted on Google's own retrospective record, 1999 to 2023, with the same estimator as the trigger levels. Dollow reads the Juba main-stem gauge, the only one Google serves there.</li>
+    <li><strong>Reanalysis block.</strong> GloFAS also publishes a near-real-time reanalysis, a day or two behind. The block logs the season so far, from 1 September for Deyr and 1 February for Gu, at each station as a share of that version's own level for the window, at the return period at which the trigger reads GloFAS for that window. It is the model's account of what the river has been doing, not a forecast. Version 5's reanalysis is a fixed release to 2025 with no near-real-time stream yet; it joins the block the day EWDS extends it. The versions differ: on the 1999 to 2023 record version 4 does not reach its Shabelle level in Deyr 2006 or 2023, while version 5 does.</li>
+    <li><strong>Record.</strong> Since 30 November 2026 Google Flood Hub runs a new model. Levels are fitted on that model's own retrospective record, 1999 to 2023, by season, with the same estimator as the trigger levels. Dollow reads the Juba main-stem gauge.</li>
   </ul>
   <h2 id="contact">Contact</h2>
   <div class="contact">
@@ -248,8 +248,9 @@ fetch("../monitoring/status.json?v=" + Date.now(), {cache: "no-store"}).then(r =
   const b = document.getElementById("banner");
   b.className = "banner " + (anyHit ? "over" : "");
   const gi = (s.google_issue || "").slice(0, 10);
-  b.innerHTML = `<span class="status">${anyHit ? "Google reading: station rule met" : "Google reading: station rule not met"}</span>
-    <span class="meta">Google Flood Hub forecast issued <b>${fmtDate(gi)}</b> · ${s.n_google_gauges} of 7 gauges · checked ${fmtDate(s.monitoring_date)}<br>
+  const noG = !s.n_google_gauges;
+  b.innerHTML = `<span class="status">${noG ? "Google reading: no data" : anyHit ? "Google reading: station rule met" : "Google reading: station rule not met"}</span>
+    <span class="meta">${noG ? "No Google Flood Hub forecast received" : `Google Flood Hub forecast issued <b>${fmtDate(gi)}</b> · ${s.n_google_gauges} of 7 gauges`} · checked ${fmtDate(s.monitoring_date)}<br>
     Trigger status on the monitoring page: <b>${s.status}</b>${s.open_windows.length ? " (read on GloFAS)" : ""}</span>`;
   document.getElementById("windows").innerHTML = reads.map(card).join("");
   document.getElementById("notes").innerHTML = `<div class="callout warn">Informational only. The trigger for Deyr is read on GloFAS; a station count on this page does not reach any trigger and sends no email.</div>`;
