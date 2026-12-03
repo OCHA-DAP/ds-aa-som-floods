@@ -165,7 +165,7 @@ def monitoring_chart(df, result, levels_df=None):
         r = cfg.READINESS_RULES[w]
         col = 0
         if a["source"] == "google":
-            g_levels = thr.lookup(levels_df, "google_grrr", season, a["rp"], stations)
+            g_levels = thr.lookup(levels_df, cfg.threshold_source("google"), season, a["rp"], stations)
             _panel(ax_of(i, 0), df, "google", river, season, g_levels, result["windows"][key], "activation")
             col = 1
         if a["source"] == "glofas":

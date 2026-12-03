@@ -89,12 +89,19 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
 
 ### Live-feed caveats
 
-- **Google Flood Hub is paused** (`GOOGLE_PAUSED` in `src/monitoring/config.py`). On 2026-11-30 Google
-  moved the Flood Forecasting API to a new model: the `hybas_` ids return 404, the same basins are
-  served as `subhybas_<number>`, and the flows differ from the model the `google_grrr` levels were
-  fitted on. The daily run reads GloFAS only and stops with an error on a day a window that reads
-  Google is open (Gu, from February). To resume: refit the Google levels on the new model, switch the
-  ids (local branch `feat/google-subhybas-ids` has the id mapping), then set the flag to False.
+- **Google's model change of 2026-11-30.** The Flood Forecasting API moved to a new model: the `hybas_`
+  ids return 404, the same basins are served as `subhybas_<number>` (`etl.live_gauge_id`; `src/constants.py`
+  keeps the `hybas_` ids for the earlier stores). The pipeline reads Google against the
+  `google_grrr_2026_11` rows of `thresholds.json`: the new model's own reanalysis at those ids, seasonal
+  maxima 1999 to 2023 (Gu March to May, Deyr October to December), refit with
+  `scripts/build_monitoring_thresholds.py --source google_grrr_2026_11` after
+  `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-7 and Shabelle 1-in-6: reached in 2016,
+  2018, 2020 and 2023 in 1999 to 2023 (4 of 25, return period 6.5 years, as the earlier model gave with
+  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger and
+  monitoring-replay pages still state the Gu Juba rule at 1-in-5 on the earlier model
+  (`scripts/check_pages_match_config.py` lists them) until they are rebuilt. `GOOGLE_PAUSED` in
+  `src/monitoring/config.py` stops the Google fetch; the run then stops with an error on a day a window
+  that reads Google is open.
 - Dollow's Google point is the Juba main-stem gauge `hybas_1121039440` (since 2026-09-15). The
   design's gauge `hybas_1121038740` is the Dawa branch and is **not in the Flood Hub API** (404).
   The Gu levels for Dollow in `src/monitoring/thresholds.json` are fitted on the main-stem gauge's

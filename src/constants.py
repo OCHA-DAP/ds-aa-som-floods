@@ -185,6 +185,7 @@ SOURCE_COLORS = {
     "geoglows_sfdc": C_GEOGLOWS_SFDC,
     "google": C_GOOGLE,
     "google_grrr": C_GOOGLE,
+    "google_grrr_2026_11": C_GOOGLE,
     "glofas": C_GLOFAS4,
     "glofas_v4": C_GLOFAS4,
     "glofas_v5": C_GLOFAS5,
@@ -276,10 +277,16 @@ READINESS_MODEL = "glofas_v4"
 # seasons, its thresholds come from the v5 reanalysis that matches the
 # operational v5 forecast, and the v4 reforecast supplies the lead-time
 # evidence.
+# Gu, from 2026-12: Google moved its live forecasts to a new model on 2026-11-30, so the Gu windows
+# read that model (google_grrr_2026_11, the November 2026 reanalysis and reforecast) with levels
+# refitted on its Gu maxima, 1999 to 2023. Juba 1-in-7 and Shabelle 1-in-6 reach the threshold in
+# 2016, 2018, 2020 (both rivers) and 2023 (Shabelle): four Gu seasons in 25, a return period of 6.5
+# years, as the earlier model gave at Juba 1-in-5 and Shabelle 1-in-6 (2013, 2016, 2018, 2020).
+# After the fit years the Juba also reaches it in Gu 2024.
 TRIGGER_CONFIG = {
-    ("juba", "gu"): {"source": "google_grrr", "rp": 5, "n_req": 3},
+    ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 7, "n_req": 3},
     ("juba", "deyr"): {"source": "glofas_v5", "rp": 4, "n_req": 3},
-    ("shabelle", "gu"): {"source": "google_grrr", "rp": 6, "n_req": 2},
+    ("shabelle", "gu"): {"source": "google_grrr_2026_11", "rp": 6, "n_req": 2},
     ("shabelle", "deyr"): {"source": "glofas_v5", "rp": 5, "n_req": 2},
 }
 # The operative source per window, which is what the trigger, the envelope

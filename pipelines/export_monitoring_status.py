@@ -106,7 +106,7 @@ def main():
         # 2026-10-07: at 1-in-6 Google's Shabelle Deyr activation years match GloFAS v5's,
         # 2006, 2014, 2019, 2023); Gu keeps the configured return period, where Google is
         # the trigger source anyway.
-        "google_levels": {cfg.WINDOW_KEY[w]: thr.lookup(levels_df, "google_grrr", w[1], GOOGLE_VIEW_RP.get(w[1], cfg.ACTION_RULES[w]["rp"]), TRIGGER_STATIONS[w[0]])
+        "google_levels": {cfg.WINDOW_KEY[w]: thr.lookup(levels_df, cfg.threshold_source("google"), w[1], GOOGLE_VIEW_RP.get(w[1], cfg.ACTION_RULES[w]["rp"]), TRIGGER_STATIONS[w[0]])
                           for w in cfg.WINDOWS},
         "google_view_rp": {cfg.WINDOW_KEY[w]: GOOGLE_VIEW_RP.get(w[1], cfg.ACTION_RULES[w]["rp"]) for w in cfg.WINDOWS},
         # the season's GloFAS v4 and v5 reanalysis so far (pipelines/fetch_recent_reanalysis.py),

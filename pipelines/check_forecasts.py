@@ -7,9 +7,11 @@
   forecast would be wrong, so failing loudly is the safe default.
 - Google Flood Hub at the seven trigger points (Dollow reads the Juba
   main-stem gauge hybas_1121039440 since 2026-09-15; the design's Dawa-branch
-  gauge is not in the operational feed). Paused since Google's model change
-  of 2026-11-30 (config.GOOGLE_PAUSED): not fetched, and the run stops with an
-  error on a day a window that reads Google is open.
+  gauge is not in the operational feed). Since Google's model change of
+  2026-11-30 the gauges are read as subhybas_<number> (etl.live_gauge_id)
+  against levels fitted on the new model. config.GOOGLE_PAUSED stops the
+  fetch; the run then stops with an error on a day a window that reads Google
+  is open.
 
 Rows are written to blob as monitoring/forecasts/<date>.parquet (dev), the store the later steps read.
 MONITORING_DATE (YYYY-MM-DD) overrides today for re-runs; Google always

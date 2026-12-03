@@ -48,13 +48,14 @@ GLOFAS_ENSEMBLE_MEMBERS_MIN = 40  # 51 expected; fewer means a truncated downloa
 # API serves; the design's Dawa-branch gauge hybas_1121038740 returned 404.
 GOOGLE_NOT_SERVED = []
 
-# Google Flood Hub is not fetched while this is True. On 2026-11-30 Google moved the Flood
-# Forecasting API to a new hydrological model: the hybas_ gauge ids return 404 (the same basins
-# are served as subhybas_<number>) and the flows differ from the model the google_grrr levels in
-# thresholds.json were fitted on. Until those levels are refitted the daily run reads GloFAS
-# only, and check_forecasts.py stops with an error on any day a window that uses Google is open
-# (the Gu windows, from February).
-GOOGLE_PAUSED = True
+# On 2026-11-30 Google moved the Flood Forecasting API to a new hydrological model: the hybas_
+# gauge ids return 404, the same basins are served as subhybas_<number> (etl.live_gauge_id), and
+# the flows differ from the earlier model's. The Google levels the pipeline reads are those of
+# GOOGLE_LEVELS_SOURCE in thresholds.json, fitted on the new model's own reanalysis.
+# Set GOOGLE_PAUSED to True to stop fetching Google (the run then reads GloFAS only and stops
+# with an error on a day a window that reads Google is open).
+GOOGLE_PAUSED = False
+GOOGLE_LEVELS_SOURCE = "google_grrr_2026_11"
 
 # ------------------------------------------------------------- lead bands
 # GloFAS "day n" describes calendar day issue+(n-1); Google lead n describes
@@ -107,7 +108,7 @@ def operational_source(analysis_source):
 
 def threshold_source(product):
     """The climatology a live product's thresholds are fitted on."""
-    return {"glofas": GLOFAS_OPERATIONAL, "google": "google_grrr"}[product]
+    return {"glofas": GLOFAS_OPERATIONAL, "google": GOOGLE_LEVELS_SOURCE}[product]
 
 
 # The readiness leg carries each window's own votes and return period, but

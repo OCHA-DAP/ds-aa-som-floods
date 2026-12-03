@@ -29,8 +29,11 @@ HERE = Path(__file__).resolve().parent
 JSON_PATH = HERE / "thresholds.json"
 PROCESSED = HERE.parents[1] / "data" / "processed"
 
-REANALYSIS_SOURCES = ["google_grrr", "glofas_v4", "glofas_v5"]
+REANALYSIS_SOURCES = ["google_grrr", "google_grrr_2026_11", "glofas_v4", "glofas_v5"]
 RPS = [3, 4, 5, 6]
+# google_grrr_2026_11 (the model Google's API serves since 2026-11-30; processed table written by
+# scripts/google_model_update.py fetch) also carries 1-in-7, the Juba Gu setting.
+SOURCE_RPS = {"google_grrr_2026_11": [3, 4, 5, 6, 7]}
 READINESS_BAND = (8, 12)  # the archived band is 8-12 (reforecast_glofas_v4_lead8_12)
 
 
@@ -66,19 +69,38 @@ def readiness_series(source="glofas_v4", band=READINESS_BAND):
     return med
 
 
+def build_source(source):
+    """Reanalysis rows of one source: every trigger station, both seasons, its return periods."""
+    rows = []
+    d = _daily(source)
+    for st in ALL_TRIGGER_STATIONS:
+        s = d[d.station == st].set_index("date")["discharge"].sort_index()
+        for season in SEASONS:
+            am = _season_annual_max(s, season)
+            for rp in SOURCE_RPS.get(source, RPS):
+                rows.append({"basis": "reanalysis", "source": source, "station": st,
+                             "river": STATIONS[st].river, "season": season, "rp": rp,
+                             "threshold": fit(s, season, rp), "n_years": int(len(am)),
+                             "years": f"{TRIGGER_YEARS[0]}-{TRIGGER_YEARS[1]}"})
+    return rows
+
+
+def refit_source(source, note=None, path=JSON_PATH):
+    """Replace one source's reanalysis rows in thresholds.json; every other row stays as frozen."""
+    doc = json.loads(path.read_text())
+    keep = [r for r in doc["rows"] if not (r["basis"] == "reanalysis" and r["source"] == source)]
+    new = pd.DataFrame(build_source(source)).replace({np.nan: None}).to_dict(orient="records")
+    doc["rows"] = keep + new
+    if note:
+        doc.setdefault("notes", []).append(note)
+    path.write_text(json.dumps(doc, indent=1) + chr(10))
+    return len(new)
+
+
 def build():
     rows = []
     for source in REANALYSIS_SOURCES:
-        d = _daily(source)
-        for st in ALL_TRIGGER_STATIONS:
-            s = d[d.station == st].set_index("date")["discharge"].sort_index()
-            for season in SEASONS:
-                am = _season_annual_max(s, season)
-                for rp in RPS:
-                    rows.append({"basis": "reanalysis", "source": source, "station": st,
-                                 "river": STATIONS[st].river, "season": season, "rp": rp,
-                                 "threshold": fit(s, season, rp), "n_years": int(len(am)),
-                                 "years": f"{TRIGGER_YEARS[0]}-{TRIGGER_YEARS[1]}"})
+        rows += build_source(source)
     # readiness band, GloFAS v4 reforecast (the only archive at leads 8-12)
     med = readiness_series("glofas_v4")
     y0, y1 = int(med.date.dt.year.min()), int(med.date.dt.year.max())
