@@ -202,7 +202,8 @@ def send_regular(flags, monitoring_date, result):
     if result["action"] and not notified.get("action"):
         template, email_type, leg = "action", "trigger", "action"
     elif result["readiness"] and not (notified.get("readiness") or notified.get("action") or result["action"]):
-        template, email_type, leg = "readiness", "info", "readiness"
+        # readiness goes to the live consolidated list, like activation (decision 2026-09-28)
+        template, email_type, leg = "readiness", "trigger", "readiness"
     elif is_monday:
         template, email_type = "informational", "info"
     else:
