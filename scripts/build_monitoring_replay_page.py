@@ -16,6 +16,11 @@ The seasons replayed are the ones in which the mechanism is reached on its own r
   reforecast_google_grrr_2026_11.parquet, written by scripts/google_model_update.py fetch),
   shaped as the live feed serves them: the day before the issue to 5 days after it.
 
+The page has a second source beside the archived forecasts: the reanalysis, the record the
+trigger was set on (GloFAS v5 in Deyr and for readiness, Google's current model in Gu). Every
+third day of the season is given the reanalysis of the days that follow as if it were that day's
+forecast, and the evaluation runs against the GloFAS v5 levels.
+
 `fetch` and `process` keep the daily operational GloFAS archive of Deyr 2023 on disk; the
 eight-season build does not read it.
 
@@ -75,6 +80,9 @@ DAYS = [d.date() for d in pd.date_range("2023-10-01", "2023-11-30")]  # the whol
 SEASON_DAYS = {"deyr": ("10-01", "11-30"), "gu": ("04-01", "05-31")}
 GOOGLE_ARCHIVE = "reforecast_google_grrr_2026_11"
 GOOGLE_FROM = 2016                                                     # first year of Google's forecast archive
+REANALYSIS_VERSION = "glofas_v5"                                       # the GloFAS record the Deyr levels were set on
+REANALYSIS_STEP = 3                                                    # days between the days replayed on the reanalysis
+KEY = {"reanalysis": "r", "reforecast": ""}                            # prefix of a replayed day's key, per source
 # The archived forecasts are GloFAS version 4, so the replay only holds while the
 # thresholds are fitted on the version 4 record (build() refuses otherwise).
 ARCHIVE_VERSION = "glofas_v4"
@@ -221,6 +229,43 @@ def reforecast_frames(season, year):
     return by_issue(out)
 
 
+def reanalysis_frames(season, year):
+    """Every third day of the season as an "issue" whose forecast is the reanalysis of the days that
+    follow: GloFAS v5 for days 1 to 12, and in Gu Google's current model for the day before to 5 days
+    after, the days its live feed serves. One value per day, so the spread equals the value."""
+    from src.monitoring import etl
+
+    first, last = season_days(season, year)
+
+    def daily(name):
+        d = pd.read_parquet(DATA / "processed" / f"discharge_daily_{name}.parquet")
+        d["date"] = pd.to_datetime(d["date"])
+        d = d[d.station.isin(ALL_TRIGGER_STATIONS) & d.date.between(first - pd.Timedelta(days=2), last + pd.Timedelta(days=13))]
+        return d[["station", "date", "discharge"]]
+
+    def rows(d, source, leads, label):
+        parts = []
+        for issue in pd.date_range(first, last, freq=f"{REANALYSIS_STEP}D"):
+            for lead in leads:
+                x = d[d.date == issue + pd.Timedelta(days=lead)]
+                parts.append(pd.DataFrame({
+                    "monitoring_date": issue, "source": source, "station": x["station"].values,
+                    "valid_date": x["date"].values, "river": [STATIONS[st].river for st in x["station"]],
+                    "issued_time": issue, "leadtime_days": lead, "value": x["discharge"].astype(float).values,
+                    "value_min": x["discharge"].astype(float).values, "value_p25": x["discharge"].astype(float).values,
+                    "value_p75": x["discharge"].astype(float).values, "value_max": x["discharge"].astype(float).values,
+                    "n_members": 1, "model_version": label}))
+        return pd.concat(parts, ignore_index=True)
+
+    out = rows(daily(REANALYSIS_VERSION), "glofas", range(1, 13), f"{REANALYSIS_VERSION} reanalysis")
+    if season == "gu":
+        goo = rows(daily("google_grrr_2026_11"), "google", range(-1, 6), "google 2026-11 model, reanalysis")
+        for col in ("value_min", "value_p25", "value_p75", "value_max"):
+            goo[col] = None
+        out = pd.concat([out, goo], ignore_index=True)
+    return by_issue(out[etl.COLUMNS])
+
+
 SOURCES = {
     "operational": {
         "frames": operational_frames,
@@ -229,16 +274,28 @@ SOURCES = {
         "about": ("The GloFAS operational ensemble as it was issued each day ({n} members, days 1 to 12), "
                   "retrieved from the Copernicus archive. This is the product the live pipeline reads."),
     },
+    "reanalysis": {
+        "frames": reanalysis_frames,
+        "title": "Reanalysis",
+        "banner": "reanalysis, read as a forecast",
+        "about": ("The record the trigger's levels and return periods were set on: the GloFAS version 5 reanalysis "
+                  "in Deyr and for readiness, and the reanalysis of Google's current model in Gu. Every third day of "
+                  "the season is replayed. Each day is given the reanalysis of the days that follow as if it were that "
+                  "day's forecast: 12 days for GloFAS and 5 for Google, as the live feeds serve. This is a forecast "
+                  "with perfect foresight. It shows the day the page turns on the record, not what a forecast "
+                  "issued that day said."),
+    },
     "reforecast": {
         "frames": reforecast_frames,
+        "title": "Archived forecasts",
         "hero": "each archived GloFAS reforecast issue",
         "banner": "reforecast archive",
         "about": ("The GloFAS version 4 reforecast archive the trigger was tested on: {n} ensemble members, two "
                   "issues a week. The live pipeline reads the full operational ensemble every day, so the first "
                   "day on which a trigger is reached is only known to within the gap between two issues. In Gu, "
-                  "where activation reads Google Flood Hub, the replay adds Google's archived forecast of the same "
-                  "issue day (its current model, archived from 2016), read as the live feed serves it: up to 5 "
-                  "days after the day of issue."),
+                  "activation reads Google Flood Hub. The replay adds Google's archived forecast for the same issue day "
+                  "(its current model, archived from 2016) and reads it as the live feed serves it, up to 5 days after "
+                  "the day of issue."),
     },
 }
 
@@ -256,7 +313,7 @@ def save_chart(fig, path):
     img.save(path, format="PNG", optimize=True)
 
 
-def evaluate_days(frames, out_dir):
+def evaluate_days(frames, out_dir, prefix=""):
     """Issue date -> the status.json the live export would have written that day."""
     from pipelines.export_monitoring_status import levels_for_page, series_for_page
     from src.monitoring import evaluate, plot
@@ -269,12 +326,12 @@ def evaluate_days(frames, out_dir):
     for d in sorted(frames):
         df = frames[d]
         result = evaluate.evaluate(df, d, levels_df)
-        save_chart(plot.monitoring_chart(df, result, levels_df), out_dir / "charts" / f"{d}.png")
+        save_chart(plot.monitoring_chart(df, result, levels_df), out_dir / "charts" / f"{prefix}{d}.png")
         # the same fields, in the same order, as pipelines/export_monitoring_status.main
         status = {
             **result,
             "generated_at": generated,
-            "chart": f"charts/{d}.png", "chart_stale": False,
+            "chart": f"charts/{prefix}{d}.png", "chart_stale": False,
             "glofas_operational": cfg.GLOFAS_OPERATIONAL,
             "lead_bands": {"action": list(cfg.ACTION_LEADS), "readiness": list(cfg.READINESS_LEADS)},
             "levels": levels_for_page(levels_df),
@@ -355,31 +412,46 @@ def issue_notes(days, onsets, season, year):
 
 
 def about_html(seasons, n_members):
-    """The note under the bar: what is replayed, and per season the first issue on each leg."""
+    """The note under the bar: what is replayed, and per source and season the first day on each leg."""
 
     def first_cell(days, key):
         first = first_reached(days, key)
         return f"{day_month(first)} ({rivers_of(days[first], key)})" if first else "not reached"
 
-    rows = []
-    for sn in seasons:
-        season, year, days, onsets = sn["season"], sn["year"], sn["days"], sn["onsets"]
-        gauges = "; ".join(f"{cfg.RIVER_TITLE[r]} {day_month(d)}" for r, d in onsets.items()) or "none"
-        rows.append(f"<tr><td><a href=\"#{min(days)}\" data-season=\"{sn['key']}\">{season.title()} {year}</a></td>"
-                    f"<td>{'Google Flood Hub' if sn['google'] else 'GloFAS'}</td>"
-                    f"<td>{first_cell(days, 'readiness')}</td><td>{first_cell(days, 'action')}</td><td>{gauges}</td>"
-                    f"<td><a href=\"../activation-timing/#{season}{year}\">season chart</a></td></tr>")
-    no_google = [f"{sn['season'].title()} {sn['year']}" for sn in seasons if sn["season"] == "gu" and not sn["google"]]
+    def table(source):
+        rows = []
+        for sn in (x for x in seasons if x["source"] == source):
+            season, year, days, onsets = sn["season"], sn["year"], sn["days"], sn["onsets"]
+            gauges = "; ".join(f"{cfg.RIVER_TITLE[r]} {day_month(d)}" for r, d in onsets.items()) or "none"
+            rows.append(f"<tr><td><a href=\"#{sn['dates'][0]}\">{season.title()} {year}</a></td>"
+                        f"<td>{'Google Flood Hub' if sn['google'] else 'GloFAS'}</td>"
+                        f"<td>{first_cell(days, 'readiness')}</td><td>{first_cell(days, 'action')}</td><td>{gauges}</td>"
+                        f"<td><a href=\"../activation-timing/#{season}{year}\">season chart</a></td></tr>")
+        return f"""
+      <h3>{SOURCES[source]['title']}</h3>
+      <table class="rb-table">
+        <thead><tr><th>season</th><th>activation reads</th><th>readiness first reached, day of</th>
+          <th>activation first reached, day of</th><th>second gauge over its own 1-in-{BENCHMARK_RP}</th><th></th></tr></thead>
+        <tbody>{''.join(rows)}</tbody>
+      </table>"""
+
+    n = len({(x["season"], x["year"]) for x in seasons})
+    no_google = [f"{sn['season'].title()} {sn['year']}" for sn in seasons
+                 if sn["source"] == "reforecast" and sn["season"] == "gu" and not sn["google"]]
     items = [
         "<strong>What is replayed.</strong> The seasons in which the trigger is reached on its own record, "
-        f"{TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}: {len(seasons)} seasons. Everything below the bar is the monitoring "
-        "page's own code, fed with the pipeline's own evaluation and chart of the forecast issue selected.",
-        f"<strong>Forecasts.</strong> {SOURCES['reforecast']['about'].format(n=n_members)}"
+        f"{TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}: {n} seasons. Everything below the bar is the monitoring "
+        "page's own code, fed with the pipeline's own evaluation and chart of the day selected. The bar switches "
+        "between two sources.",
+        f"<strong>Reanalysis.</strong> {SOURCES['reanalysis']['about']}",
+        f"<strong>Archived forecasts.</strong> {SOURCES['reforecast']['about'].format(n=n_members)}"
         + (f" Google's archive does not cover {', '.join(no_google)}." if no_google else ""),
-        f"<strong>Thresholds are today's.</strong> They are fitted on the GloFAS version {VERSION_WORD} record and on the "
-        f"record of Google's current model, {TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}, so each season replayed is part of "
-        "the record it is judged against. The trigger's Deyr levels were set on the GloFAS version 5 record, which has "
-        "no forecast archive; the live pipeline reads version 4, as this replay does.",
+        "<strong>Thresholds are today's.</strong> On the reanalysis they are the GloFAS version "
+        f"{REANALYSIS_VERSION.rsplit('_v', 1)[1]} levels the Deyr windows were set on. On the archived forecasts they "
+        f"are the GloFAS version {VERSION_WORD} levels the live pipeline reads, because GloFAS version "
+        f"{REANALYSIS_VERSION.rsplit('_v', 1)[1]} has no forecast archive. Google's levels are those of its current model "
+        f"in both. All are fitted on {TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}, so each season replayed is part of the "
+        "record it is judged against.",
         f"<strong>The Somalia Humanitarian Fund allocation, Deyr {YEAR}.</strong> The Fund announced a $15 million "
         f"allocation for early action and response on {day_month(SHF_DATE)} {SHF_DATE.year}, on the seasonal El Ni&ntilde;o "
         f'outlook (<a href="{SHF_URL}">OCHA, {day_month(SHF_DATE)} {SHF_DATE.year}</a>). This trigger did not '
@@ -391,12 +463,7 @@ def about_html(seasons, n_members):
       <h2>About this replay</h2>
       <ul>
 {lis}
-      </ul>
-      <table class="rb-table">
-        <thead><tr><th>season</th><th>activation reads</th><th>readiness first reached, issue of</th>
-          <th>activation first reached, issue of</th><th>second gauge over its own 1-in-{BENCHMARK_RP}</th><th></th></tr></thead>
-        <tbody>{''.join(rows)}</tbody>
-      </table>
+      </ul>{table('reanalysis')}{table('reforecast')}
     </div>"""
 
 
@@ -425,6 +492,10 @@ REPLAY_CSS = """
 .replay-about h2 { margin:0 0 6px; font-size:16px; }
 .replay-about ul { margin:6px 0 0; padding-left:20px; }
 .replay-about li { font-size:13.5px; margin:3px 0; }
+.replay-about h3 { margin:14px 0 0; font-size:14px; }
+#replaybar .rb-sources { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; }
+#replaybar .source { background:none; border:1px solid #6b7577; color:#fff; border-radius:4px; height:24px; padding:0 10px; font-size:12px; }
+#replaybar .source.cur { background:#f2c94c; border-color:#f2c94c; color:#1f2324; font-weight:700; }
 .replay-about .rb-table { border-collapse:collapse; width:100%; margin:10px 0 2px; font-size:13px; }
 .replay-about .rb-table th { text-align:left; font-weight:600; color:#5e6a6b; border-bottom:2px solid #e3d9a6; padding:5px 8px 5px 0; font-size:12px; }
 .replay-about .rb-table td { border-bottom:1px solid #efe6bd; padding:5px 8px 5px 0; }
@@ -457,29 +528,33 @@ REPLAY_JS = r"""
     return realFetch(url, opts);
   };
   const bar = document.getElementById("replaybar");
-  const dm = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
+  const iso = k => k.replace(/^[a-z]+/, "");   // a replayed day's key is its date, with a letter in front on the reanalysis
+  const dm = s => new Date(iso(s) + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
   const cls = s => s.action ? "act" : s.readiness ? "ready" : "";
   function drawDays() {
     let h = "", month = "";
     const marks = S.marks.slice();
     const flag = m => `<span class="mark ${m.cls}" title="${m.label}">${m.short}</span>`;
     S.dates.forEach(d => {
-      if (d.slice(0, 7) !== month) { h += (month ? '<span class="brk"></span>' : "") + `<span class="mon">${dm(d).split(" ")[1]}</span>`; month = d.slice(0, 7); }
-      while (marks.length && marks[0].date <= d) h += flag(marks.shift());
+      if (iso(d).slice(0, 7) !== month) { h += (month ? '<span class="brk"></span>' : "") + `<span class="mon">${dm(d).split(" ")[1]}</span>`; month = iso(d).slice(0, 7); }
+      while (marks.length && marks[0].date <= iso(d)) h += flag(marks.shift());
       const s = R.status[d], label = `${dm(d)}: ${s.status.toLowerCase()}`;
-      h += `<button class="day ${cls(s)}" data-d="${d}" title="${label}" aria-label="${label}">${+d.slice(8)}</button>`;
+      h += `<button class="day ${cls(s)}" data-d="${d}" title="${label}" aria-label="${label}">${+iso(d).slice(8)}</button>`;
     });
     marks.forEach(m => { h += flag(m); });
     document.getElementById("rb-days").innerHTML = h;
   }
   function drawSeasons() {
-    document.getElementById("rb-seasons").innerHTML = R.seasons.map(x =>
-      `<button class="season${x.reached ? " reached" : ""}${x === S ? " cur" : ""}" data-s="${x.key}" title="${x.title}: ${x.reached ? "activation trigger reached" : "activation trigger not reached"} on the archived forecasts">${x.title}</button>`).join("");
+    document.getElementById("rb-sources").innerHTML = R.sources.map(x =>
+      `<button class="source${x.key === S.source ? " cur" : ""}" data-src="${x.key}">${x.title}</button>`).join("");
+    document.getElementById("rb-seasons").innerHTML = R.seasons.filter(x => x.source === S.source).map(x =>
+      `<button class="season${x.reached ? " reached" : ""}${x === S ? " cur" : ""}" data-s="${x.key}" title="${x.title}: ${x.reached ? "activation trigger reached" : "activation trigger not reached"}">${x.title}</button>`).join("");
   }
   function pick(key, d) {
     S = R.seasons.find(x => x.key === key) || R.seasons[0];
     document.getElementById("rb-season").textContent = S.title;
     document.getElementById("rb-key-marks").textContent = S.key_marks;
+    window.__replayBanner = R.sources.find(x => x.key === S.source).banner;
     drawSeasons(); drawDays(); show(d && S.dates.includes(d) ? d : S.start);
   }
   function show(d) {
@@ -492,8 +567,9 @@ REPLAY_JS = r"""
     const i = S.dates.indexOf(d);
     document.getElementById("rb-prev").disabled = i === 0;
     document.getElementById("rb-next").disabled = i === S.dates.length - 1;
-    document.getElementById("rb-cur").textContent = `forecast issued ${dm(d)} ${d.slice(0, 4)}`;
-    document.getElementById("rb-note").innerHTML = `<b>Forecast issued ${dm(d)} ${d.slice(0, 4)}.</b> ` + (S.notes[d] || "");
+    const what = S.source === "reanalysis" ? "reanalysis read from" : "forecast issued";
+    document.getElementById("rb-cur").textContent = `${what} ${dm(d)} ${iso(d).slice(0, 4)}`;
+    document.getElementById("rb-note").innerHTML = `<b>${what[0].toUpperCase() + what.slice(1)} ${dm(d)} ${iso(d).slice(0, 4)}.</b> ` + (S.notes[d] || "");
     window.__renderStatus(); window.__renderMap();
   }
   const step = k => { const i = S.dates.indexOf(cur) + k; if (i >= 0 && i < S.dates.length) show(S.dates[i]); };
@@ -504,6 +580,7 @@ REPLAY_JS = r"""
     bar.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "rb-prev") step(-1); else if (b.id === "rb-next") step(1); else if (b.dataset.s) pick(b.dataset.s);
+      else if (b.dataset.src) pick((R.seasons.find(x => x.source === b.dataset.src && x.title === S.title) || R.seasons.find(x => x.source === b.dataset.src)).key);
       else if (b.dataset.d) show(b.dataset.d);
     });
     document.addEventListener("keydown", e => {
@@ -540,18 +617,18 @@ def build_index(seasons, source, n_members):
                              f"found {html.count(old)}")
         html = html.replace(old, new)
 
-    n = len(seasons)
+    n = len({(x["season"], x["year"]) for x in seasons})
     sub(r"<title>.*?</title>",
         "<title>Monitoring replay &middot; Somalia Riverine Flood Trigger</title>")
     sub(r'<meta name="description" content="[^"]*">',
-        f'<meta name="description" content="The Somalia riverine flood monitoring page re-run on archived forecasts '
-        f'for the {n} seasons in which the trigger is reached on its record, with today\'s trigger rules and thresholds.">')
+        f'<meta name="description" content="The Somalia riverine flood monitoring page re-run on the reanalysis and on archived '
+        f'forecasts for the {n} seasons in which the trigger is reached on its record.">')
     swap("/ live monitoring</p>", "/ monitoring replay</p>")
     swap("<h1>Live monitoring</h1>", "<h1>Monitoring replay</h1>")
     sub(r"<p>Daily status of the anticipatory action trigger.*?</p>",
-        f"<p>The <a href=\"../monitoring/\" style=\"color:#fff\">live monitoring page</a>, re-run on archived "
-        f"forecasts for the {n} seasons in which the trigger is reached on its record, {TRIGGER_YEARS[0]} to "
-        f"{TRIGGER_YEARS[1]}, with today's trigger rules and thresholds. This is a reconstruction of past seasons, "
+        f"<p>The <a href=\"../monitoring/\" style=\"color:#fff\">live monitoring page</a>, re-run for the {n} "
+        f"seasons in which the trigger is reached on its record, {TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}: on the "
+        "reanalysis the trigger was set on, and on the archived forecasts. This is a reconstruction of past seasons, "
         "not a status.</p>", flags=re.S)
     # wording that only fits a live status
     swap("<h2>Latest forecasts against the trigger thresholds</h2>",
@@ -559,11 +636,12 @@ def build_index(seasons, source, n_members):
     swap(" In July and August the pipeline still runs and this page still updates, but no email is sent.", "")
     swap("· currently monitoring <b>${seasonNow}</b>", "· monitoring <b>${seasonNow}</b>")
     swap("(operational), ${s.n_glofas_points} stations · checked ${fmtDate(s.monitoring_date)}",
-         f"({SOURCES[source]['banner']}), ${{s.n_glofas_points}} stations · "
+         "(${window.__replayBanner || ''}), ${s.n_glofas_points} stations · "
          "replayed for ${fmtDate(s.monitoring_date)}", count=2)
     bar = """
   <div id="replaybar">
-    <div class="rb-top"><span class="rb-tag">Replay &middot; not live</span><span><b id="rb-season"></b> &middot; <span id="rb-cur"></span></span><button class="nav" id="rb-prev" aria-label="Previous issue">&#9664;</button><button class="nav" id="rb-next" aria-label="Next issue">&#9654;</button><span style="color:#aab3b5;font-size:12px">pick a season and a day, or use the arrow keys</span></div>
+    <div class="rb-top"><span class="rb-tag">Replay &middot; not live</span><span><b id="rb-season"></b> &middot; <span id="rb-cur"></span></span><button class="nav" id="rb-prev" aria-label="Previous issue">&#9664;</button><button class="nav" id="rb-next" aria-label="Next issue">&#9654;</button><span style="color:#aab3b5;font-size:12px">pick a source, a season and a day, or use the arrow keys</span></div>
+    <div class="rb-sources" id="rb-sources"></div>
     <div class="rb-seasons" id="rb-seasons"></div>
     <div class="rb-days" id="rb-days"></div>
   </div>
@@ -584,9 +662,49 @@ def build_index(seasons, source, n_members):
     return html
 
 
-def build(source="reforecast"):
-    if source != "reforecast":
-        raise SystemExit("the eight-season replay is built from the reforecast archives only")
+def season_entry(source, season, year, frames, out_dir):
+    """Evaluate one season on one source: its entry for replay.json plus its statuses by key."""
+    prefix = KEY[source]
+    onsets = gauge_onsets(season, year)
+    days = evaluate_days(frames, out_dir, prefix)
+    dates = sorted(days)
+    k = lambda d: f"{prefix}{d}"
+    shf = SHF_DATE if (season, year) == (SEASON, YEAR) else None
+    marks = ([{"date": str(shf), "cls": "", "short": "SHF",
+               "label": f"Somalia Humanitarian Fund allocation announced, {day_month(shf)}"}] if shf else [])
+    marks += [{"date": str(d), "cls": "obs", "short": f"{cfg.RIVER_TITLE[r]} gauges",
+               "label": f"Second {cfg.RIVER_TITLE[r]} gauge over its own 1-in-{BENCHMARK_RP} level, {day_month(d)}"}
+              for r, d in onsets.items()]
+    reached = first_reached(days, "action") or first_reached(days, "readiness")
+    key_marks = (("SHF: Somalia Humanitarian Fund allocation announced, " + day_month(shf) + " \u00b7 ") if shf else "") + (
+        "gauges: second gauge on that river over its own 1-in-" + str(BENCHMARK_RP) + " level ("
+        + "; ".join(f"{cfg.RIVER_TITLE[r]} {day_month(d)}" for r, d in onsets.items()) + ")" if onsets
+        else "no river had two gauges over their own 1-in-" + str(BENCHMARK_RP) + " level")
+    notes = issue_notes(days, onsets, season, year)
+    if source == "reanalysis":       # the notes speak of forecast issues: on the reanalysis they are days read
+        notes = {d: t.replace("First issue on which", "First day on which").replace("Highest forecast in", "Highest value in")
+                 .replace("The last archived issue before", "The last day replayed before") for d, t in notes.items()}
+        notes = {d: re.sub(r" The issue before it is .*?\.(?= |$)", "", t) for d, t in notes.items()}
+    entry = {
+        "key": f"{prefix}{season}{year}", "source": source, "title": f"{season.title()} {year}", "season": season, "year": year,
+        "google": any((df.source == "google").any() for df in frames.values()),
+        "dates": [k(d) for d in dates],
+        # open on the day readers ask about, or the first day a trigger is reached
+        "start": k(max((d for d in dates if shf and d <= shf), default=reached or dates[0])),
+        "reached": first_reached(days, "action") is not None,
+        "marks": sorted(marks, key=lambda m: m["date"]), "key_marks": key_marks,
+        "notes": {k(d): t for d, t in notes.items()},
+        "days": days, "onsets": onsets,
+    }
+    print(f"[replay] {source:10s} {season.title()} {year}: {len(dates)} days, {day_month(dates[0])} to {day_month(dates[-1])}"
+          f" | readiness first reached {first_reached(days, 'readiness') or 'never'}"
+          f" | activation first reached {first_reached(days, 'action') or 'never'}")
+    return entry, {k(d): days[d] for d in dates}
+
+
+def build(source="both"):
+    if source != "both":
+        raise SystemExit("the replay is built from both sources: the reanalysis and the reforecast archives")
     if cfg.GLOFAS_OPERATIONAL != ARCHIVE_VERSION:
         raise SystemExit(
             f"The replay reads {ARCHIVE_VERSION} forecasts, but the thresholds now come from the "
@@ -596,42 +714,27 @@ def build(source="reforecast"):
     tmp = Path(tempfile.mkdtemp(prefix=".monitoring-replay-", dir=OUT.parent))
     try:
         seasons, status, n_members = [], {}, None
+        # the reanalysis is the GloFAS v5 record, read against the v5 levels; the pipeline's code looks the
+        # version up when it runs, so it is switched for this part only
+        cfg.GLOFAS_OPERATIONAL = REANALYSIS_VERSION
+        try:
+            for season, year in seasons_reached():
+                entry, st = season_entry("reanalysis", season, year, reanalysis_frames(season, year), tmp)
+                seasons.append(entry)
+                status.update(st)
+        finally:
+            cfg.GLOFAS_OPERATIONAL = ARCHIVE_VERSION
         for season, year in seasons_reached():
             frames = reforecast_frames(season, year)
             members = int(min(df[df.source == "glofas"]["n_members"].min() for df in frames.values()))
             n_members = members if n_members is None else min(n_members, members)
-            onsets = gauge_onsets(season, year)
-            days = evaluate_days(frames, tmp)
-            dates = sorted(days)
-            shf = SHF_DATE if (season, year) == (SEASON, YEAR) else None
-            marks = ([{"date": str(shf), "cls": "", "short": "SHF",
-                       "label": f"Somalia Humanitarian Fund allocation announced, {day_month(shf)}"}] if shf else [])
-            marks += [{"date": str(d), "cls": "obs", "short": f"{cfg.RIVER_TITLE[r]} gauges",
-                       "label": f"Second {cfg.RIVER_TITLE[r]} gauge over its own 1-in-{BENCHMARK_RP} level, {day_month(d)}"}
-                      for r, d in onsets.items()]
-            reached = first_reached(days, "action") or first_reached(days, "readiness")
-            key_marks = (("SHF: Somalia Humanitarian Fund allocation announced, " + day_month(shf) + " \u00b7 ") if shf else "") + (
-                "gauges: second gauge on that river over its own 1-in-" + str(BENCHMARK_RP) + " level ("
-                + "; ".join(f"{cfg.RIVER_TITLE[r]} {day_month(d)}" for r, d in onsets.items()) + ")" if onsets
-                else "no river had two gauges over their own 1-in-" + str(BENCHMARK_RP) + " level")
-            seasons.append({
-                "key": f"{season}{year}", "title": f"{season.title()} {year}", "season": season, "year": year,
-                "google": any((df.source == "google").any() for df in frames.values()),
-                "dates": [str(d) for d in dates],
-                # open on the day readers ask about, or the first issue a trigger is reached
-                "start": str(max((d for d in dates if shf and d <= shf), default=reached or dates[0])),
-                "reached": first_reached(days, "action") is not None,
-                "marks": sorted(marks, key=lambda m: m["date"]), "key_marks": key_marks,
-                "notes": issue_notes(days, onsets, season, year),
-                "days": days, "onsets": onsets,
-            })
-            status.update({str(d): days[d] for d in dates})
-            print(f"[replay] {season.title()} {year}: {len(dates)} issues, {day_month(dates[0])} to {day_month(dates[-1])}"
-                  f" | readiness first reached {first_reached(days, 'readiness') or 'never'}"
-                  f" | activation first reached {first_reached(days, 'action') or 'never'}")
+            entry, st = season_entry("reforecast", season, year, frames, tmp)
+            seasons.append(entry)
+            status.update(st)
         index = build_index(seasons, source, n_members)
-        replay = {"source": source, "start_season": f"{SEASON}{YEAR}",
-                  "seasons": [{k: v for k, v in sn.items() if k not in ("days", "onsets")} for sn in seasons],
+        replay = {"start_season": f"{KEY['reanalysis']}{SEASON}{YEAR}",
+                  "sources": [{"key": k_, "title": SOURCES[k_]["title"], "banner": SOURCES[k_]["banner"]} for k_ in ("reanalysis", "reforecast")],
+                  "seasons": [{k_: v for k_, v in sn.items() if k_ not in ("days", "onsets")} for sn in seasons],
                   "status": status}
         (tmp / "replay.json").write_text(json.dumps(replay, separators=(",", ":")) + "\n", encoding="utf-8")
         (tmp / "index.html").write_text(index, encoding="utf-8")
@@ -642,7 +745,7 @@ def build(source="reforecast"):
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
-    print(f"[replay] wrote {OUT}: {len(seasons)} seasons, {len(status)} issues, {n_members} GloFAS members")
+    print(f"[replay] wrote {OUT}: {len(seasons)} season replays, {len(status)} days, {n_members} GloFAS members in the forecasts")
 
 
 if __name__ == "__main__":
@@ -653,9 +756,7 @@ if __name__ == "__main__":
     elif step == "process":
         process(upload="--upload" in args)
     elif step == "build":
-        source = args[args.index("--source") + 1] if "--source" in args else "reforecast"
-        if source not in SOURCES:
-            raise SystemExit(f"--source must be one of {', '.join(SOURCES)}")
+        source = args[args.index("--source") + 1] if "--source" in args else "both"
         build(source)
     else:
         raise SystemExit(__doc__)

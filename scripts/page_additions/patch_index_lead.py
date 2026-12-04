@@ -53,7 +53,7 @@ detail = "".join(f"<tr><td style='white-space:nowrap'>{label(o)}</td><td style='
 below = ", ".join(label(o) for o in lead if not o["inundation"])
 
 _nv = [label(o) for o in with_in if o["reanalysis_lead"] is None]
-rean_never = f"never met the rule in {' or '.join(_nv)} and " if _nv else ""
+rean_never = f"never met the rule in {' or '.join(_nv)}. It " if _nv else ""
 # the sentence on the SWALIM gauges below is written for these leads
 assert sorted(o["gauge_lead"] for o in with_in) == [-3, 2, 6, 10, 13], [o["gauge_lead"] for o in with_in]
 assert all(o["season"] == "deyr" for o in with_in if (o["forecast_lead"] or -1) >= 8), "prose says: all Deyr on GloFAS v4"
@@ -83,8 +83,8 @@ block = f'''    <p id="lead-to-inundation"><strong>Does the trigger catch the in
       {count("forecast", lambda x: 0 <= x < 8)} ({yrs("forecast", lambda x: 0 <= x < 8)}); and after it in {count("forecast", lambda x: x < 0)} ({yrs("forecast", lambda x: x < 0)}). The SWALIM gauges, the benchmark the rest of this page is scored
       against, sit 2 to 13 days before the inundation and three days after it in Deyr 2017, a
       season the gauges called on the Juba while the exposure came on the Shabelle. The
-      reanalysis, the record the windows were calibrated on, {rean_never}met the rule after the
-      crossing in {count("reanalysis", lambda x: x < 0)} ({yrs("reanalysis", lambda x: x < 0)}).</p>
+      reanalysis, the record the windows were calibrated on, {rean_never}met it after the
+      crossing in {count("reanalysis", lambda x: x < 0)} seasons ({yrs("reanalysis", lambda x: x < 0)}).</p>
     <div class="tablewrap">
     <table class="data">
     <thead><tr><th rowspan="2" style="vertical-align:bottom">season</th><th rowspan="2" style="vertical-align:bottom">exposure crossed 1-in-{RP}</th><th colspan="2"{C}>SWALIM gauges, 2nd over 1-in-3</th><th colspan="2"{C}>reanalysis rule met</th><th colspan="2"{C}>first forecast issue</th></tr>

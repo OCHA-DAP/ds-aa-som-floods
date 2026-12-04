@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monitoring replay &middot; Somalia Riverine Flood Trigger</title>
-<meta name="description" content="The Somalia riverine flood monitoring page re-run on archived forecasts for the 8 seasons in which the trigger is reached on its record, with today's trigger rules and thresholds.">
+<meta name="description" content="The Somalia riverine flood monitoring page re-run on the reanalysis and on archived forecasts for the 8 seasons in which the trigger is reached on its record.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -104,6 +104,10 @@ details.howto p.muted { color:var(--n7); font-size:12.5px; padding-bottom:10px; 
 .replay-about h2 { margin:0 0 6px; font-size:16px; }
 .replay-about ul { margin:6px 0 0; padding-left:20px; }
 .replay-about li { font-size:13.5px; margin:3px 0; }
+.replay-about h3 { margin:14px 0 0; font-size:14px; }
+#replaybar .rb-sources { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; }
+#replaybar .source { background:none; border:1px solid #6b7577; color:#fff; border-radius:4px; height:24px; padding:0 10px; font-size:12px; }
+#replaybar .source.cur { background:#f2c94c; border-color:#f2c94c; color:#1f2324; font-weight:700; }
 .replay-about .rb-table { border-collapse:collapse; width:100%; margin:10px 0 2px; font-size:13px; }
 .replay-about .rb-table th { text-align:left; font-weight:600; color:#5e6a6b; border-bottom:2px solid #e3d9a6; padding:5px 8px 5px 0; font-size:12px; }
 .replay-about .rb-table td { border-bottom:1px solid #efe6bd; padding:5px 8px 5px 0; }
@@ -125,12 +129,13 @@ details.howto p.muted { color:var(--n7); font-size:12.5px; padding-bottom:10px; 
     <div class="inner">
       <p class="crumb"><a href="../">Somalia Riverine Flood Trigger</a> / monitoring replay</p>
       <h1>Monitoring replay</h1>
-      <p>The <a href="../monitoring/" style="color:#fff">live monitoring page</a>, re-run on archived forecasts for the 8 seasons in which the trigger is reached on its record, 1999 to 2023, with today's trigger rules and thresholds. This is a reconstruction of past seasons, not a status.</p>
+      <p>The <a href="../monitoring/" style="color:#fff">live monitoring page</a>, re-run for the 8 seasons in which the trigger is reached on its record, 1999 to 2023: on the reanalysis the trigger was set on, and on the archived forecasts. This is a reconstruction of past seasons, not a status.</p>
     </div>
   </header>
 
   <div id="replaybar">
-    <div class="rb-top"><span class="rb-tag">Replay &middot; not live</span><span><b id="rb-season"></b> &middot; <span id="rb-cur"></span></span><button class="nav" id="rb-prev" aria-label="Previous issue">&#9664;</button><button class="nav" id="rb-next" aria-label="Next issue">&#9654;</button><span style="color:#aab3b5;font-size:12px">pick a season and a day, or use the arrow keys</span></div>
+    <div class="rb-top"><span class="rb-tag">Replay &middot; not live</span><span><b id="rb-season"></b> &middot; <span id="rb-cur"></span></span><button class="nav" id="rb-prev" aria-label="Previous issue">&#9664;</button><button class="nav" id="rb-next" aria-label="Next issue">&#9654;</button><span style="color:#aab3b5;font-size:12px">pick a source, a season and a day, or use the arrow keys</span></div>
+    <div class="rb-sources" id="rb-sources"></div>
     <div class="rb-seasons" id="rb-seasons"></div>
     <div class="rb-days" id="rb-days"></div>
   </div>
@@ -143,15 +148,23 @@ details.howto p.muted { color:var(--n7); font-size:12.5px; padding-bottom:10px; 
     <div class="replay-about">
       <h2>About this replay</h2>
       <ul>
-        <li><strong>What is replayed.</strong> The seasons in which the trigger is reached on its own record, 1999 to 2023: 8 seasons. Everything below the bar is the monitoring page's own code, fed with the pipeline's own evaluation and chart of the forecast issue selected.</li>
-        <li><strong>Forecasts.</strong> The GloFAS version 4 reforecast archive the trigger was tested on: 11 ensemble members, two issues a week. The live pipeline reads the full operational ensemble every day, so the first day on which a trigger is reached is only known to within the gap between two issues. In Gu, where activation reads Google Flood Hub, the replay adds Google's archived forecast of the same issue day (its current model, archived from 2016), read as the live feed serves it: up to 5 days after the day of issue.</li>
-        <li><strong>Thresholds are today's.</strong> They are fitted on the GloFAS version 4 record and on the record of Google's current model, 1999 to 2023, so each season replayed is part of the record it is judged against. The trigger's Deyr levels were set on the GloFAS version 5 record, which has no forecast archive; the live pipeline reads version 4, as this replay does.</li>
+        <li><strong>What is replayed.</strong> The seasons in which the trigger is reached on its own record, 1999 to 2023: 8 seasons. Everything below the bar is the monitoring page's own code, fed with the pipeline's own evaluation and chart of the day selected. The bar switches between two sources.</li>
+        <li><strong>Reanalysis.</strong> The record the trigger's levels and return periods were set on: the GloFAS version 5 reanalysis in Deyr and for readiness, and the reanalysis of Google's current model in Gu. Every third day of the season is replayed. Each day is given the reanalysis of the days that follow as if it were that day's forecast: 12 days for GloFAS and 5 for Google, as the live feeds serve. This is a forecast with perfect foresight. It shows the day the page turns on the record, not what a forecast issued that day said.</li>
+        <li><strong>Archived forecasts.</strong> The GloFAS version 4 reforecast archive the trigger was tested on: 11 ensemble members, two issues a week. The live pipeline reads the full operational ensemble every day, so the first day on which a trigger is reached is only known to within the gap between two issues. In Gu, activation reads Google Flood Hub. The replay adds Google's archived forecast for the same issue day (its current model, archived from 2016) and reads it as the live feed serves it, up to 5 days after the day of issue.</li>
+        <li><strong>Thresholds are today's.</strong> On the reanalysis they are the GloFAS version 5 levels the Deyr windows were set on. On the archived forecasts they are the GloFAS version 4 levels the live pipeline reads, because GloFAS version 5 has no forecast archive. Google's levels are those of its current model in both. All are fitted on 1999 to 2023, so each season replayed is part of the record it is judged against.</li>
         <li><strong>The Somalia Humanitarian Fund allocation, Deyr 2023.</strong> The Fund announced a $15 million allocation for early action and response on 12 Oct 2023, on the seasonal El Ni&ntilde;o outlook (<a href="https://reliefweb.int/report/somalia/somalia-humanitarian-fund-allocates-15-million-support-communities-highest-risk-el-nino-induced-flooding">OCHA, 12 Oct 2023</a>). This trigger did not exist then and was not the basis for it.</li>
       </ul>
+      <h3>Reanalysis</h3>
       <table class="rb-table">
-        <thead><tr><th>season</th><th>activation reads</th><th>readiness first reached, issue of</th>
-          <th>activation first reached, issue of</th><th>second gauge over its own 1-in-3</th><th></th></tr></thead>
-        <tbody><tr><td><a href="#2006-10-02" data-season="deyr2006">Deyr 2006</a></td><td>GloFAS</td><td>not reached</td><td>not reached</td><td>Juba 30 Oct; Shabelle 2 Nov</td><td><a href="../activation-timing/#deyr2006">season chart</a></td></tr><tr><td><a href="#2014-10-02" data-season="deyr2014">Deyr 2014</a></td><td>GloFAS</td><td>not reached</td><td>12 Oct (Shabelle)</td><td>Juba 22 Oct; Shabelle 20 Oct</td><td><a href="../activation-timing/#deyr2014">season chart</a></td></tr><tr><td><a href="#2016-04-01" data-season="gu2016">Gu 2016</a></td><td>Google Flood Hub</td><td>8 May (Shabelle)</td><td>11 May (Juba and Shabelle)</td><td>Juba 1 May; Shabelle 11 May</td><td><a href="../activation-timing/#gu2016">season chart</a></td></tr><tr><td><a href="#2018-04-01" data-season="gu2018">Gu 2018</a></td><td>Google Flood Hub</td><td>not reached</td><td>20 Apr (Juba)</td><td>Juba 17 Apr; Shabelle 7 May</td><td><a href="../activation-timing/#gu2018">season chart</a></td></tr><tr><td><a href="#2019-10-02" data-season="deyr2019">Deyr 2019</a></td><td>GloFAS</td><td>2 Oct (Shabelle)</td><td>2 Oct (Shabelle)</td><td>Shabelle 14 Oct</td><td><a href="../activation-timing/#deyr2019">season chart</a></td></tr><tr><td><a href="#2020-04-01" data-season="gu2020">Gu 2020</a></td><td>Google Flood Hub</td><td>1 May (Juba)</td><td>1 May (Juba)</td><td>Juba 22 Apr; Shabelle 5 May</td><td><a href="../activation-timing/#gu2020">season chart</a></td></tr><tr><td><a href="#2023-04-01" data-season="gu2023">Gu 2023</a></td><td>Google Flood Hub</td><td>not reached</td><td>6 May (Shabelle)</td><td>Juba 25 Mar; Shabelle 17 Apr</td><td><a href="../activation-timing/#gu2023">season chart</a></td></tr><tr><td><a href="#2023-10-03" data-season="deyr2023">Deyr 2023</a></td><td>GloFAS</td><td>21 Oct (Juba)</td><td>21 Oct (Juba)</td><td>Juba 25 Oct; Shabelle 6 Nov</td><td><a href="../activation-timing/#deyr2023">season chart</a></td></tr></tbody>
+        <thead><tr><th>season</th><th>activation reads</th><th>readiness first reached, day of</th>
+          <th>activation first reached, day of</th><th>second gauge over its own 1-in-3</th><th></th></tr></thead>
+        <tbody><tr><td><a href="#r2006-10-01">Deyr 2006</a></td><td>GloFAS</td><td>19 Oct (Juba)</td><td>22 Oct (Juba)</td><td>Juba 30 Oct; Shabelle 2 Nov</td><td><a href="../activation-timing/#deyr2006">season chart</a></td></tr><tr><td><a href="#r2014-10-01">Deyr 2014</a></td><td>GloFAS</td><td>7 Oct (Shabelle)</td><td>10 Oct (Shabelle)</td><td>Juba 22 Oct; Shabelle 20 Oct</td><td><a href="../activation-timing/#deyr2014">season chart</a></td></tr><tr><td><a href="#r2016-04-01">Gu 2016</a></td><td>Google Flood Hub</td><td>22 Apr (Juba)</td><td>10 May (Shabelle)</td><td>Juba 1 May; Shabelle 11 May</td><td><a href="../activation-timing/#gu2016">season chart</a></td></tr><tr><td><a href="#r2018-04-01">Gu 2018</a></td><td>Google Flood Hub</td><td>10 Apr (Juba)</td><td>22 Apr (Juba)</td><td>Juba 17 Apr; Shabelle 7 May</td><td><a href="../activation-timing/#gu2018">season chart</a></td></tr><tr><td><a href="#r2019-10-01">Deyr 2019</a></td><td>GloFAS</td><td>1 Oct (Shabelle)</td><td>7 Oct (Shabelle)</td><td>Shabelle 14 Oct</td><td><a href="../activation-timing/#deyr2019">season chart</a></td></tr><tr><td><a href="#r2020-04-01">Gu 2020</a></td><td>Google Flood Hub</td><td>19 Apr (Juba)</td><td>1 May (Juba)</td><td>Juba 22 Apr; Shabelle 5 May</td><td><a href="../activation-timing/#gu2020">season chart</a></td></tr><tr><td><a href="#r2023-04-01">Gu 2023</a></td><td>Google Flood Hub</td><td>not reached</td><td>4 May (Shabelle)</td><td>Juba 25 Mar; Shabelle 17 Apr</td><td><a href="../activation-timing/#gu2023">season chart</a></td></tr><tr><td><a href="#r2023-10-01">Deyr 2023</a></td><td>GloFAS</td><td>19 Oct (Juba)</td><td>22 Oct (Juba)</td><td>Juba 25 Oct; Shabelle 6 Nov</td><td><a href="../activation-timing/#deyr2023">season chart</a></td></tr></tbody>
+      </table>
+      <h3>Archived forecasts</h3>
+      <table class="rb-table">
+        <thead><tr><th>season</th><th>activation reads</th><th>readiness first reached, day of</th>
+          <th>activation first reached, day of</th><th>second gauge over its own 1-in-3</th><th></th></tr></thead>
+        <tbody><tr><td><a href="#2006-10-02">Deyr 2006</a></td><td>GloFAS</td><td>not reached</td><td>not reached</td><td>Juba 30 Oct; Shabelle 2 Nov</td><td><a href="../activation-timing/#deyr2006">season chart</a></td></tr><tr><td><a href="#2014-10-02">Deyr 2014</a></td><td>GloFAS</td><td>not reached</td><td>12 Oct (Shabelle)</td><td>Juba 22 Oct; Shabelle 20 Oct</td><td><a href="../activation-timing/#deyr2014">season chart</a></td></tr><tr><td><a href="#2016-04-01">Gu 2016</a></td><td>Google Flood Hub</td><td>8 May (Shabelle)</td><td>11 May (Juba and Shabelle)</td><td>Juba 1 May; Shabelle 11 May</td><td><a href="../activation-timing/#gu2016">season chart</a></td></tr><tr><td><a href="#2018-04-01">Gu 2018</a></td><td>Google Flood Hub</td><td>not reached</td><td>20 Apr (Juba)</td><td>Juba 17 Apr; Shabelle 7 May</td><td><a href="../activation-timing/#gu2018">season chart</a></td></tr><tr><td><a href="#2019-10-02">Deyr 2019</a></td><td>GloFAS</td><td>2 Oct (Shabelle)</td><td>2 Oct (Shabelle)</td><td>Shabelle 14 Oct</td><td><a href="../activation-timing/#deyr2019">season chart</a></td></tr><tr><td><a href="#2020-04-01">Gu 2020</a></td><td>Google Flood Hub</td><td>1 May (Juba)</td><td>1 May (Juba)</td><td>Juba 22 Apr; Shabelle 5 May</td><td><a href="../activation-timing/#gu2020">season chart</a></td></tr><tr><td><a href="#2023-04-01">Gu 2023</a></td><td>Google Flood Hub</td><td>not reached</td><td>6 May (Shabelle)</td><td>Juba 25 Mar; Shabelle 17 Apr</td><td><a href="../activation-timing/#gu2023">season chart</a></td></tr><tr><td><a href="#2023-10-03">Deyr 2023</a></td><td>GloFAS</td><td>21 Oct (Juba)</td><td>21 Oct (Juba)</td><td>Juba 25 Oct; Shabelle 6 Nov</td><td><a href="../activation-timing/#deyr2023">season chart</a></td></tr></tbody>
       </table>
     </div>
     <div id="banner" class="banner off"><span class="status">Loading</span></div>
@@ -272,8 +285,8 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
       ? (s.google_issue ? `Forecasts issued <b>${fmtDate(s.glofas_issue)}</b> (GloFAS) and <b>${fmtDate(s.google_issue.slice(0, 10))}</b> (Google Flood Hub)` : `Forecast issued <b>${fmtDate(s.glofas_issue)}</b> (GloFAS); no Google Flood Hub forecast received`)
       : `Forecast issued <b>${fmtDate(s.glofas_issue)}</b> (GloFAS)`} · monitoring <b>${seasonNow}</b><br>
     ${s.open_windows.some(k => s.windows[k].action.source === "google")
-      ? `Google Flood Hub: ${s.n_google_gauges} of 7 gauges · GloFAS version ${s.glofas_operational === "glofas_v5" ? "5" : "4"} (reforecast archive), ${s.n_glofas_points} stations · replayed for ${fmtDate(s.monitoring_date)}`
-      : `GloFAS only this season: version ${s.glofas_operational === "glofas_v5" ? "5" : "4"} (reforecast archive), ${s.n_glofas_points} stations · replayed for ${fmtDate(s.monitoring_date)}`}</span>`;
+      ? `Google Flood Hub: ${s.n_google_gauges} of 7 gauges · GloFAS version ${s.glofas_operational === "glofas_v5" ? "5" : "4"} (${window.__replayBanner || ''}), ${s.n_glofas_points} stations · replayed for ${fmtDate(s.monitoring_date)}`
+      : `GloFAS only this season: version ${s.glofas_operational === "glofas_v5" ? "5" : "4"} (${window.__replayBanner || ''}), ${s.n_glofas_points} stations · replayed for ${fmtDate(s.monitoring_date)}`}</span>`;
   // open season first (Deyr from September to January, Gu from February to June), Juba before Shabelle
   const order = ["juba", "shabelle"];
   const cards = Object.entries(s.windows).sort(([, a], [, b]) => (b.open - a.open) || (order.indexOf(a.river) - order.indexOf(b.river)));
@@ -386,29 +399,33 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
     return realFetch(url, opts);
   };
   const bar = document.getElementById("replaybar");
-  const dm = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
+  const iso = k => k.replace(/^[a-z]+/, "");   // a replayed day's key is its date, with a letter in front on the reanalysis
+  const dm = s => new Date(iso(s) + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
   const cls = s => s.action ? "act" : s.readiness ? "ready" : "";
   function drawDays() {
     let h = "", month = "";
     const marks = S.marks.slice();
     const flag = m => `<span class="mark ${m.cls}" title="${m.label}">${m.short}</span>`;
     S.dates.forEach(d => {
-      if (d.slice(0, 7) !== month) { h += (month ? '<span class="brk"></span>' : "") + `<span class="mon">${dm(d).split(" ")[1]}</span>`; month = d.slice(0, 7); }
-      while (marks.length && marks[0].date <= d) h += flag(marks.shift());
+      if (iso(d).slice(0, 7) !== month) { h += (month ? '<span class="brk"></span>' : "") + `<span class="mon">${dm(d).split(" ")[1]}</span>`; month = iso(d).slice(0, 7); }
+      while (marks.length && marks[0].date <= iso(d)) h += flag(marks.shift());
       const s = R.status[d], label = `${dm(d)}: ${s.status.toLowerCase()}`;
-      h += `<button class="day ${cls(s)}" data-d="${d}" title="${label}" aria-label="${label}">${+d.slice(8)}</button>`;
+      h += `<button class="day ${cls(s)}" data-d="${d}" title="${label}" aria-label="${label}">${+iso(d).slice(8)}</button>`;
     });
     marks.forEach(m => { h += flag(m); });
     document.getElementById("rb-days").innerHTML = h;
   }
   function drawSeasons() {
-    document.getElementById("rb-seasons").innerHTML = R.seasons.map(x =>
-      `<button class="season${x.reached ? " reached" : ""}${x === S ? " cur" : ""}" data-s="${x.key}" title="${x.title}: ${x.reached ? "activation trigger reached" : "activation trigger not reached"} on the archived forecasts">${x.title}</button>`).join("");
+    document.getElementById("rb-sources").innerHTML = R.sources.map(x =>
+      `<button class="source${x.key === S.source ? " cur" : ""}" data-src="${x.key}">${x.title}</button>`).join("");
+    document.getElementById("rb-seasons").innerHTML = R.seasons.filter(x => x.source === S.source).map(x =>
+      `<button class="season${x.reached ? " reached" : ""}${x === S ? " cur" : ""}" data-s="${x.key}" title="${x.title}: ${x.reached ? "activation trigger reached" : "activation trigger not reached"}">${x.title}</button>`).join("");
   }
   function pick(key, d) {
     S = R.seasons.find(x => x.key === key) || R.seasons[0];
     document.getElementById("rb-season").textContent = S.title;
     document.getElementById("rb-key-marks").textContent = S.key_marks;
+    window.__replayBanner = R.sources.find(x => x.key === S.source).banner;
     drawSeasons(); drawDays(); show(d && S.dates.includes(d) ? d : S.start);
   }
   function show(d) {
@@ -421,8 +438,9 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
     const i = S.dates.indexOf(d);
     document.getElementById("rb-prev").disabled = i === 0;
     document.getElementById("rb-next").disabled = i === S.dates.length - 1;
-    document.getElementById("rb-cur").textContent = `forecast issued ${dm(d)} ${d.slice(0, 4)}`;
-    document.getElementById("rb-note").innerHTML = `<b>Forecast issued ${dm(d)} ${d.slice(0, 4)}.</b> ` + (S.notes[d] || "");
+    const what = S.source === "reanalysis" ? "reanalysis read from" : "forecast issued";
+    document.getElementById("rb-cur").textContent = `${what} ${dm(d)} ${iso(d).slice(0, 4)}`;
+    document.getElementById("rb-note").innerHTML = `<b>${what[0].toUpperCase() + what.slice(1)} ${dm(d)} ${iso(d).slice(0, 4)}.</b> ` + (S.notes[d] || "");
     window.__renderStatus(); window.__renderMap();
   }
   const step = k => { const i = S.dates.indexOf(cur) + k; if (i >= 0 && i < S.dates.length) show(S.dates[i]); };
@@ -433,6 +451,7 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
     bar.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "rb-prev") step(-1); else if (b.id === "rb-next") step(1); else if (b.dataset.s) pick(b.dataset.s);
+      else if (b.dataset.src) pick((R.seasons.find(x => x.source === b.dataset.src && x.title === S.title) || R.seasons.find(x => x.source === b.dataset.src)).key);
       else if (b.dataset.d) show(b.dataset.d);
     });
     document.addEventListener("keydown", e => {

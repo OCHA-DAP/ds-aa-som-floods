@@ -69,7 +69,8 @@ outside = sorted(env - flood_all)
 n_env = len(season["gu"]) + len(season["deyr"])
 n_river = {r: len(years[(r, "gu")]) + len(years[(r, "deyr")]) for r in river}
 twice = sorted(season["gu"] & season["deyr"])
-twice_txt = f" ({' and '.join(map(str, twice))} is reached in both Gu and Deyr and counts twice)" if twice else ""
+twice_txt = (f" {' and '.join(map(str, twice))} count{'s' if len(twice) == 1 else ''} twice, because it activates in both Gu and Deyr."
+             if twice else "")
 
 # ------------------------------------------------------------------ headline tiles
 t, k1 = re.subn(r'(<span class="v vswap" data-alt="[^"]*">)1-in-[\d.]+(</span><span class="l">overall action return period \(either river\)</span>)',
@@ -95,10 +96,10 @@ block("envelope-callout", f"""    <div class="callout">
       <strong>The envelope.</strong> The full amount is released whenever any window
       activates, so the union is what the 1-in-3 target applies to. As configured it would
       have released <strong>{n_env} times in {N} years, once every
-      {rp(n_env)} years</strong>{twice_txt}, in {len(env & severe_all)} of the
-      {len(severe_all)} years in which two or more of a river's gauges recorded a 1-in-5 or rarer season.
-      {('It activates in ' + yl(outside) + ', which the two-gauge benchmark does not record as a flood.') if outside
-       else 'It does not activate in a year the two-gauge benchmark does not record as a flood.'}
+      {rp(n_env)} years</strong>.{twice_txt} It activates in {'all ' + str(len(severe_all)) if env >= severe_all else str(len(env & severe_all)) + ' of the ' + str(len(severe_all))}
+      years in which two or more of a river's gauges recorded a 1-in-5 or rarer season.
+      {('It also activates in ' + yl(outside) + ', which the two-gauge benchmark does not record as a flood.') if outside
+       else 'It never activates in a year the two-gauge benchmark does not record as a flood.'}
     </div>""", '    <div class="callout">\n      <strong>The envelope.</strong>', "</div>")
 
 # ------------------------------------------------------------------ how the two rivers behave together
@@ -113,15 +114,15 @@ for s, y in shared:
                 + ("same day" if n == 0 else f"{'Juba' if n > 0 else 'Shabelle'} first, {abs(n)} d") + "</td></tr>")
 only = {r: sorted(river[r] - river["shabelle" if r == "juba" else "juba"]) for r in river}
 more, less = sorted(river, key=lambda r: -n_river[r])
-adds = (f"There is no year in which the {less.title()} activates and the {more.title()} does not; the {more.title()} alone adds {yl(only[more])}."
+adds = (f"The {less.title()} never activates in a year when the {more.title()} does not. The {more.title()} alone adds {' and '.join(map(str, only[more]))}."
         if not only[less] else f"The {more.title()} alone adds {yl(only[more])} and the {less.title()} alone {yl(only[less])}.")
-order = "; ".join(f"the {r.title()} first in {len(first[r])} ({', '.join(first[r])})" for r in ("juba", "shabelle") if first[r])
+order = " and ".join(f"the {r.title()} in {len(first[r])} ({', '.join(first[r])})" for r in ("juba", "shabelle") if first[r])
 if first["same"]:
-    order += f"; both on the same day in {', '.join(first['same'])}"
+    order += f". Both cross on the same day in {', '.join(first['same'])}"
 block("two-rivers", f"""    <h3 id="how-the-two-rivers-behave-together">How the two rivers behave together</h3>
     <p>The {more.title()} activates more often: {n_river[more]} times in {N} years (1-in-{rp(n_river[more])}) against the {less.title()}'s {n_river[less]}
-      (1-in-{rp(n_river[less])}). {adds} {len(shared)} activations fall in the same season on
-      both rivers: {order}.</p>
+      (1-in-{rp(n_river[less])}). {adds} In {len(shared)} seasons both rivers activate. The first to cross is
+      {order}.</p>
 <div class="tablewrap">
 <table class="data">
 <thead><tr><th>season</th><th>Juba crosses</th><th>Shabelle crosses</th><th>lead</th></tr></thead>
@@ -167,14 +168,13 @@ assert v4[0] and G24["juba"]["rp"] == cj["rp"] and not G24["shabelle"]["v4_fc_is
 d = lambda s: f"{int(s.split()[0])} {s.split()[1]}"
 block("gu-2024", f"""    <p><strong>Gu 2024, the one year outside this record,</strong> was severe at the
       Shabelle gauges (all three over their 1-in-5) and a 1-in-3 flood at the Juba gauges
-      (no gauge reached its 1-in-5; Luuq peaked 0.02 m below it). On Google's record, with the levels fitted on
-      1999 to 2023, the Juba window's rule is met on {d(G24T['juba'][0])} ({', '.join(G24T['juba'][1])}) and the
-      Shabelle window's is not met; on Google's archived forecasts the Juba rule is first met on the
-      issue of {fmt(gi['juba'][0])}. Replayed on the operational GloFAS v4 forecasts at the same return
-      periods, the Juba window's rule is first met on the issue of {d(v4[0])}, for {d(v4[1])}, with
-      {len(v4[2])} of 4 points over their levels; the Shabelle window does not activate on
-      either leg: over the season the highest forecast at its three points reaches 75 to 86 per cent
-      of their action levels.</p>""", "    <p><strong>Gu 2024, the one year outside this record,</strong>", "</p>")
+      (no gauge reached its 1-in-5; Luuq peaked 0.02 m below it). On Google's record, with levels
+      fitted on 1999 to 2023, the Juba window's rule is met on {d(G24T['juba'][0])} ({', '.join(G24T['juba'][1])}).
+      The Shabelle window's rule is not met. On Google's archived forecasts the Juba rule is first
+      met on the issue of {fmt(gi['juba'][0])}. On the operational GloFAS v4 forecasts, at the same return
+      periods, the Juba rule is first met on the issue of {d(v4[0])}, for {d(v4[1])}, with
+      {len(v4[2])} of 4 points over their levels. The Shabelle window does not activate on
+      either leg: over the season its highest forecast reaches 75 to 86 per cent of the action levels.</p>""", "    <p><strong>Gu 2024, the one year outside this record,</strong>", "</p>")
 
 # ------------------------------------------------------------------ readiness coverage counts
 tbl = re.search(r"<tr><td>Juba Gu</td><td>3 of 4 points over 1-in-5</td><td>([\d, ]*)</td><td>\d of \d</td></tr>", t)
@@ -208,16 +208,16 @@ t, n_ = re.subn(r"(<a href=\"#R10\">R10</a>: )\w+ of \w+ activations have no rea
 assert n_ == 1, n_
 
 # ------------------------------------------------------------------ sections that record the August 2026 selection
-NOTE = ('<p class="muted carrynote" data-note="earlier-google-model"><em>This section records the selection made in August 2026 on the '
-        'model Google served until 30 November 2026. Its Google figures have not been recomputed on the model Google serves now.</em></p>')
+NOTE = ('<p class="muted carrynote" data-note="earlier-google-model"><em>This section dates from August 2026 and uses the Google model '
+        'of the time. Its Google figures have not been redone on the new model.</em></p>')
 # under "Thresholds and calibration" the FloodScan comparison is on the current model, so the note names what it covers
-NOTE_THR = ('<p class="muted carrynote" data-note="earlier-google-model"><em>The backtest figure below and the sub-sections on how far apart the '
-            'points cross and on the tuning surface record the selection made in August 2026 on the model Google served until 30 November 2026; '
-            'their Google figures have not been recomputed. The FloodScan comparison is on the model Google serves now.</em></p>')
+NOTE_THR = ('<p class="muted carrynote" data-note="earlier-google-model"><em>The backtest figure below, and the sub-sections on how far apart '
+            'the points cross and on the tuning surface, date from August 2026 and use the Google model of the time. Their Google figures '
+            'have not been redone. The FloodScan comparison uses the new model.</em></p>')
 t = re.sub(r'\n    <p class="muted carrynote" data-note="earlier-google-model">.*?</p>', "", t)
 # the search-dependent sections are rewritten on the current model by index_search_update.py and carry no note
 NOTE_CARRY = ('<p class="muted carrynote" data-note="earlier-google-model"><em>The Google figures in this carried-over study are from the '
-              'model Google served until 30 November 2026.</em></p>')
+              'Google model in use until 30 November 2026.</em></p>')
 for hid, note in (("thresholds-and-calibration", NOTE_THR), ("how-far-apart-do-the-points-cross", NOTE), ("the-tuning-surface", NOTE),
                   ("seasonal-peaks-model-vs-gauge", NOTE_CARRY), ("forecast-skill-against-each-model-s-own-reanalysis", NOTE_CARRY)):
     m = re.search(rf'<h[234] id="{hid}">.*?</h[234]>', t, re.S)
@@ -225,7 +225,7 @@ for hid, note in (("thresholds-and-calibration", NOTE_THR), ("how-far-apart-do-t
     t = t[:m.end()] + "\n    " + note + t[m.end():]
 # the review notes were written on the same record
 RV = "Twelve notes are open on this document."
-RV_NOTE = " They were written on the model Google served until 30 November 2026."
+RV_NOTE = " They were written on the Google model in use until 30 November 2026."
 t = t.replace(RV + RV_NOTE, RV)
 assert t.count(RV) == 1
 t = t.replace(RV, RV + RV_NOTE)

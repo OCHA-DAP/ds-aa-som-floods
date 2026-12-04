@@ -85,6 +85,15 @@ def auc_line(key):
     return "; ".join(parts)
 
 
+def auc_table():
+    ms_ = ("google_grrr_2026_11", "glofas_v5", "glofas_v4")
+    head = "".join(f"<th>{x}</th>" for x in ("Google", "GloFAS v5", "GloFAS v4"))
+    rows = "".join(f"<tr><td>{w['window']}</td>" + "".join(f"<td>{w['models'][m][k]:.2f}</td>" for k in ("auc_severe", "auc_flood") for m in ms_) + "</tr>"
+                   for w in metrics["windows"])
+    return ('    <div class="tablewrap">\n    <table class="data"><thead><tr><th rowspan="2">window</th><th colspan="3">AUC against the severe years</th>'
+            f'<th colspan="3">AUC against the 1-in-3 flood years</th></tr><tr>{head}{head}</tr></thead>\n    <tbody>{rows}</tbody></table></div>')
+
+
 def rng(vals, fmt="{:.2f}"):
     lo, hi = min(vals), max(vals)
     return fmt.format(lo) if lo == hi else f"{fmt.format(lo)} to {fmt.format(hi)}"
@@ -135,8 +144,8 @@ skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
       CSI {E['CSI']:.2f}, bias {E['bias']:.2f}, PSS {E['PSS']:.2f}, HSS {E['HSS']:.2f}. Window
       scores are lower than the envelope's because a window is judged on its own
       river-season, while the envelope is credited with a year whichever window caught it.
-      The areas under the curve against the severe years are, by window: {auc_line('auc_severe')}.
-      Against the 1-in-3 flood years: {auc_line('auc_flood')}.</p>
+      The table gives the area under the curve for each window and model.</p>
+{auc_table()}
     <div class="callout warn">
       <strong>Benchmark note.</strong> These tables use the two-gauge benchmark as the repo's
       code now computes it, with gauge levels fitted on 2000 to 2023. On that record there
@@ -198,18 +207,18 @@ def _lag(v):
 
 
 _g3, _v3 = _tot("Google"), _tot("GloFAS v5")
+_st_rows = "".join(
+    f"<tr><td>{se}</td><td>{rv.title()}</td><td>{rng(_col(se, rv, 'Google', 'rho'))}</td><td>{rng(_col(se, rv, 'GloFAS v5', 'rho'))}</td>"
+    f"<td>{_lag(_col(se, rv, 'Google', 'lag_days'))}</td><td>{_lag(_col(se, rv, 'GloFAS v5', 'lag_days'))}</td></tr>"
+    for se in ("Gu", "Deyr") for rv in ("juba", "shabelle"))
 station_prose = (
-    f"In Gu, Google's rank correlation with the gauges is {rng(_col('Gu', 'juba', 'Google', 'rho'))} on the Juba and "
-    f"{rng(_col('Gu', 'shabelle', 'Google', 'rho'))} on the Shabelle; GloFAS v5's is {rng(_col('Gu', 'juba', 'GloFAS v5', 'rho'))} and "
-    f"{rng(_col('Gu', 'shabelle', 'GloFAS v5', 'rho'))}. In Deyr, Google's is {rng(_col('Deyr', 'juba', 'Google', 'rho'))} on the Juba and "
-    f"{rng(_col('Deyr', 'shabelle', 'Google', 'rho'))} on the Shabelle; GloFAS v5's is {rng(_col('Deyr', 'juba', 'GloFAS v5', 'rho'))} and "
-    f"{rng(_col('Deyr', 'shabelle', 'GloFAS v5', 'rho'))}. The best lags, in days and negative where the model trails the gauge, are for Google "
-    f"{_lag(_col('Gu', 'juba', 'Google', 'lag_days'))} on the Juba and {_lag(_col('Gu', 'shabelle', 'Google', 'lag_days'))} on the Shabelle in Gu, and "
-    f"{_lag(_col('Deyr', 'juba', 'Google', 'lag_days'))} and {_lag(_col('Deyr', 'shabelle', 'Google', 'lag_days'))} in Deyr; for GloFAS v5 "
-    f"{_lag(_col('Gu', 'juba', 'GloFAS v5', 'lag_days'))} and {_lag(_col('Gu', 'shabelle', 'GloFAS v5', 'lag_days'))} in Gu, and "
-    f"{_lag(_col('Deyr', 'juba', 'GloFAS v5', 'lag_days'))} and {_lag(_col('Deyr', 'shabelle', 'GloFAS v5', 'lag_days'))} in Deyr. "
-    f"At 1-in-3, summed over the seven points and both seasons, Google's crossings match {_g3[0]} of the gauges' {_g3[1]} "
-    f"events with {_g3[2]} false alarms, and GloFAS v5's match {_v3[0]} of {_v3[1]} with {_v3[2]}.")
+    "The next table sums up the table above by season and river: the range of rank correlations across the river's points, "
+    "and the range of best lags in days. A negative lag means the model trails the gauge.</p>"
+    '<div class="tablewrap"><table class="data"><thead><tr><th>season</th><th>river</th><th>Google, rank correlation</th>'
+    "<th>GloFAS v5, rank correlation</th><th>Google, best lag</th><th>GloFAS v5, best lag</th></tr></thead>"
+    f"<tbody>{_st_rows}</tbody></table></div>"
+    f"<p>At 1-in-3, over the seven points and both seasons, Google's crossings match {_g3[0]} of the gauges' {_g3[1]} events "
+    f"with {_g3[2]} false alarms. GloFAS v5's match {_v3[0]} of {_v3[1]} with {_v3[2]}.")
 station = """    <h2>Station by station</h2>
     <p>This section gathers the station-level results. The table scores Google and GloFAS
       v5 at each of the seven points, per season, on two things: how closely its daily
@@ -301,10 +310,11 @@ timeline = f"""    <h2>When each model would have flagged, year by year</h2>
       which models flagged. The Juba gauges did not report in 1999 to 2001 and the Shabelle
       gauges in 1999.</p>
 """ + figs_years + """
-    <p>The table counts, per window and record, the flood years in which the rule was met at
-      1-in-3, how many of those came before the day the second gauge crossed and by how many
-      days, how many came on that day or after it, and the years without a gauge flood in
-      which the rule was met. Forecast rows count only the years the archive covers.</p>
+    <p>The table below counts, for each window and each record, how many flood years met the
+      rule at 1-in-3. It splits them into those that met it before the second gauge crossed, with
+      the range of days, and those that met it on the day or later. The last column counts the
+      years without a gauge flood that still met the rule. Forecast rows cover only the years in
+      the archive.</p>
     <div class="tablewrap">
     <table class="data" style="font-size:12.5px"><thead><tr><th>window</th><th>record</th><th>flood years met</th>
       <th>before the second gauge</th><th>on the day or after</th><th>met in years without a gauge flood</th></tr></thead>
@@ -331,7 +341,7 @@ assert _bt and min(_bt) >= 0, _bt
 _same = [f"{r['window'].split()[0]} {r['year']} on the {r['window'].split()[1]}" for r in obs["rows"]
          if r["bank1"] and r["trigger"] and r["bank1_vs_trigger"] == 0]
 _pos = [x for x in _bt if x > 0]
-_bt_txt = f"{min(_pos)} to {max(_pos)} days earlier" + (f", and on the same day in {' and '.join(_same)}" if _same else "")
+_bt_txt = f"{min(_pos)} to {max(_pos)} days earlier" + (f" (on the same day in {' and '.join(_same)})" if _same else "")
 # season activations: a year reached in both Gu and Deyr counts twice
 _n_env = sum(len(set().union(*(set(w_["models"][w_["adopted_model"]]["activations"]) for w_ in metrics["windows"] if w_["season"] == s_)))
              for s_ in ("gu", "deyr"))
@@ -360,11 +370,11 @@ fallback = f"""    <h2>An observational fallback: bank full at the gauges</h2>
     <p>Where a gauge reached bank full in a benchmark flood, it did so between 9 days before
       and 9 days after the 1-in-5 crossing: Deyr Shabelle 2006, 2019 and 2023 at 1 day before, 3 days after and 7 days
       before; Gu Shabelle 2016 and 2020 on the day and Gu Shabelle 2023 at 9 days before; Deyr
-      Juba 2023 at 9 days after. In every one of those seasons the trigger's rule had been met on
-      its record by then: {_bt_txt}. No Juba gauge has read bank full in Gu in the record. Bank full confirms a
+      Juba 2023 at 9 days after. In each of those seasons the trigger's rule had already been
+      met on its record, {_bt_txt}. No Juba gauge has read bank full in Gu in the record. Bank full confirms a
       flood; it does not warn of one.</p>
-    <p>Behind the adopted trigger the fallback recovers no benchmark season: the trigger's
-      rule is met on its record in every benchmark season in which a gauge read bank full. It
+    <p>The fallback adds no benchmark season to the adopted trigger: in every benchmark
+      season where a gauge read bank full, the trigger's rule is also met on its record. It
       adds three seasons the two-gauge benchmark does not call floods: Deyr 2015 and Gu 2015
       on the Shabelle, and Gu 2021 at Belet Weyne. All three had flooding. Gu 2021 is the
       flood the benchmark misses because the gauge is censored at bank full; SWALIM reported
