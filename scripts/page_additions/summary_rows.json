@@ -147,17 +147,13 @@
     "first_gauge_before": 13,
     "google_grrr_2026_11": {
      "kind": "before",
-     "text": "20 d before",
+     "text": "18 d before",
      "river": "Shabelle",
-     "when": "24 Sep",
-     "lead": 20,
+     "when": "26 Sep",
+     "lead": 18,
      "all_leads": [
-      20,
       18,
-      17,
       16,
-      13,
-      12,
       11,
       10,
       9,
@@ -186,10 +182,9 @@
       -14,
       -15,
       -16,
-      -17,
-      -18
+      -17
      ],
-     "n_issues": 36
+     "n_issues": 31
     },
     "glofas_v4": {
      "kind": "before",
@@ -213,6 +208,67 @@
     "first": "Google"
    },
    {
+    "year": 2020,
+    "rivers": [
+     "Shabelle"
+    ],
+    "severe": true,
+    "first_onset": "1 Oct",
+    "first_gauge_before": 0,
+    "google_grrr_2026_11": {
+     "kind": "before",
+     "text": "5 d before",
+     "river": "Shabelle",
+     "when": "26 Sep",
+     "lead": 5,
+     "all_leads": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -7,
+      -8,
+      -9,
+      -10,
+      -11,
+      -12,
+      -21,
+      -22,
+      -23,
+      -24,
+      -25,
+      -26,
+      -27,
+      -28,
+      -29
+     ],
+     "n_issues": 27
+    },
+    "glofas_v4": {
+     "kind": "after",
+     "text": "1 d after",
+     "river": "Shabelle",
+     "when": "2 Oct",
+     "lead": -1,
+     "all_leads": [
+      -1,
+      -2,
+      -4,
+      -6
+     ],
+     "n_issues": 4
+    },
+    "first": "Google"
+   },
+   {
     "year": 2023,
     "rivers": [
      "Juba",
@@ -223,13 +279,11 @@
     "first_gauge_before": 20,
     "google_grrr_2026_11": {
      "kind": "after",
-     "text": "3 d after",
+     "text": "5 d after",
      "river": "Juba",
-     "when": "28 Oct",
-     "lead": -3,
+     "when": "30 Oct",
+     "lead": -5,
      "all_leads": [
-      -3,
-      -4,
       -5,
       -6,
       -7,
@@ -259,10 +313,9 @@
       -31,
       -32,
       -33,
-      -34,
-      -35
+      -34
      ],
-     "n_issues": 33
+     "n_issues": 30
     },
     "glofas_v4": {
      "kind": "before",
@@ -408,12 +461,11 @@
     "first_gauge_before": 1,
     "google_grrr_2026_11": {
      "kind": "after",
-     "text": "8 d after",
+     "text": "9 d after",
      "river": "Shabelle",
-     "when": "9 May",
-     "lead": -8,
+     "when": "10 May",
+     "lead": -9,
      "all_leads": [
-      -8,
       -9,
       -10,
       -11,
@@ -432,10 +484,9 @@
       -24,
       -25,
       -26,
-      -27,
-      -28
+      -27
      ],
-     "n_issues": 21
+     "n_issues": 19
     },
     "glofas_v4": {
      "kind": "after",
@@ -474,12 +525,11 @@
     "first_gauge_before": 1,
     "google_grrr_2026_11": {
      "kind": "after",
-     "text": "2 d after",
+     "text": "3 d after",
      "river": "Juba",
-     "when": "19 Apr",
-     "lead": -2,
+     "when": "20 Apr",
+     "lead": -3,
      "all_leads": [
-      -2,
       -3,
       -4,
       -5,
@@ -504,10 +554,9 @@
       -24,
       -25,
       -26,
-      -27,
-      -28
+      -27
      ],
-     "n_issues": 27
+     "n_issues": 25
     },
     "glofas_v4": {
      "kind": "after",
@@ -534,12 +583,11 @@
     "first_gauge_before": 0,
     "google_grrr_2026_11": {
      "kind": "after",
-     "text": "7 d after",
+     "text": "8 d after",
      "river": "Juba",
-     "when": "29 Apr",
-     "lead": -7,
+     "when": "30 Apr",
+     "lead": -8,
      "all_leads": [
-      -7,
       -8,
       -9,
       -10,
@@ -563,10 +611,9 @@
       -28,
       -29,
       -30,
-      -31,
-      -32
+      -31
      ],
-     "n_issues": 26
+     "n_issues": 24
     },
     "glofas_v4": {
      "kind": "after",
@@ -599,12 +646,11 @@
     "first_gauge_before": 1,
     "google_grrr_2026_11": {
      "kind": "after",
-     "text": "39 d after",
+     "text": "40 d after",
      "river": "Shabelle",
-     "when": "3 May",
-     "lead": -39,
+     "when": "4 May",
+     "lead": -40,
      "all_leads": [
-      -39,
       -40,
       -41,
       -42,
@@ -625,10 +671,9 @@
       -57,
       -58,
       -59,
-      -60,
-      -61
+      -60
      ],
-     "n_issues": 23
+     "n_issues": 21
     },
     "glofas_v4": {
      "kind": "never",
@@ -667,10 +712,9 @@
       -5,
       -6,
       -7,
-      -8,
-      -9
+      -8
      ],
-     "n_issues": 12
+     "n_issues": 11
     },
     "glofas_v4": {
      "kind": "before",
@@ -693,23 +737,24 @@
     "google_grrr_2026_11": {
      "na": 3,
      "never": 1,
-     "before": 1,
+     "before": 2,
      "after": 1
     },
     "glofas_v4": {
      "never": 2,
-     "before": 4
+     "before": 4,
+     "after": 1
     }
    },
    "head_to_head": {
-    "google_grrr_2026_11": 1,
+    "google_grrr_2026_11": 2,
     "glofas_v4": 2
    },
-   "n_both": 3,
-   "n": 6,
-   "n_severe": 4,
-   "n_g": 3,
-   "n_v": 6
+   "n_both": 4,
+   "n": 7,
+   "n_severe": 5,
+   "n_g": 4,
+   "n_v": 7
   },
   "gu": {
    "per_model": {

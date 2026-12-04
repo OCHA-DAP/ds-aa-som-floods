@@ -16,6 +16,9 @@ from src.constants import (REFERENCE_GAUGE, SEASONS, SEVERE_RP, TRIGGER_CONFIG, 
                            TRIGGER_STATIONS, TRIGGER_YEARS)
 from src.utils import weibull_level, weibull_threshold  # noqa: E402
 
+sys.path.insert(0, str(REPO / "scripts"))
+import google_archive  # noqa: E402
+
 # code comes from this checkout, data does not: a git worktree has no data/processed.
 # point SOM_DATA_REPO at the checkout that holds it when running from a worktree.
 DATA_REPO = Path(os.environ.get("SOM_DATA_REPO", REPO))
@@ -59,6 +62,8 @@ def reforecast(model):
     rf = pd.read_parquet(P / f"reforecast_{model}.parquet")
     rf["issued_time"] = pd.to_datetime(rf["issued_time"])
     rf["valid_time"] = pd.to_datetime(rf["valid_time"])
+    if model == google_archive.GOOGLE_ARCHIVE:
+        rf = google_archive.as_live(rf)      # days 1 to 5 after the day of issue, as the live feed serves them
     return rf
 
 

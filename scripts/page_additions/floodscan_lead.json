@@ -84,7 +84,7 @@
   "gauge_lead": null,
   "reanalysis_date": "2016-05-15",
   "reanalysis_lead": null,
-  "forecast_date": "2016-05-09",
+  "forecast_date": "2016-05-10",
   "forecast_lead": null
  },
  {
@@ -95,8 +95,8 @@
   "gauge_lead": 2,
   "reanalysis_date": "2018-04-25",
   "reanalysis_lead": -6,
-  "forecast_date": "2018-04-19",
-  "forecast_lead": 0
+  "forecast_date": "2018-04-20",
+  "forecast_lead": -1
  },
  {
   "season": "gu",
@@ -106,7 +106,7 @@
   "gauge_lead": null,
   "reanalysis_date": "2020-05-05",
   "reanalysis_lead": null,
-  "forecast_date": "2020-04-29",
+  "forecast_date": "2020-04-30",
   "forecast_lead": null
  },
  {
@@ -117,7 +117,7 @@
   "gauge_lead": 13,
   "reanalysis_date": "2023-05-09",
   "reanalysis_lead": -32,
-  "forecast_date": "2023-05-03",
-  "forecast_lead": -26
+  "forecast_date": "2023-05-04",
+  "forecast_lead": -27
  }
 ]

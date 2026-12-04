@@ -57,7 +57,9 @@ for river in ("juba", "shabelle"):
     cfg = TRIGGER_CONFIG[(river, "gu")]
     med = pd.DataFrame({st: station_median(st) for st in TRIGGER_STATIONS[river]})
     thr = L.model_thresholds("glofas_v4", river, "gu", cfg["rp"])
+    peak = {NAME[st]: round(100 * float(med[st].max()) / float(thr[st])) for st in TRIGGER_STATIONS[river]}
     out[river] = {"v4_fc_issue": first_issue(med, thr, cfg["n_req"]), "n_points": len(TRIGGER_STATIONS[river]), "rp": cfg["rp"],
+                  "peak_pct_of_level": peak,
                   "thr_v4": {NAME[k]: round(float(v), 1) for k, v in thr.items()}}
     print(river, "1-in-%d" % cfg["rp"], out[river]["v4_fc_issue"])
     if river == "juba":      # the same replay at 1-in-5, the level the earlier pages used: a check on the reading

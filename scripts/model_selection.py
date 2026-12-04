@@ -299,7 +299,7 @@ def report(title, keys, best, severe, n_severe):
               if yrs else f"  {river}: never")
 
 
-def ties(cands, any_flood, severe, per_river=False, span=None):
+def ties(cands, any_flood, severe, per_river=False, span=None, min_rp=None):
     """Every model assignment that reaches the best score, to show the slack.
 
     If many assignments tie, the model choice is not what the result rests on,
@@ -317,7 +317,13 @@ def ties(cands, any_flood, severe, per_river=False, span=None):
                    for (r, _), c in zip(keys, combo)):
                 continue
         r = evaluate(combo, any_flood, severe, span=span)
-        if not r["fires"] or abs(r["env_rp"] - ENVELOPE_TARGET_RP) > 0.45:
+        if not r["fires"]:
+            continue
+        # the same band as choose(): with min_rp, never more often than the target
+        near = abs(r["env_rp"] - ENVELOPE_TARGET_RP) <= 0.45
+        if min_rp is not None:
+            near = min_rp - 0.01 <= r["env_rp"] <= min_rp + 0.6
+        if not near:
             continue
         score = (r["severe_caught"], -len(r["no_flood_years"]))
         if best_score is None or score > best_score:

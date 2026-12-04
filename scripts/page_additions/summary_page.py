@@ -124,6 +124,13 @@ def pt(pairs):
 twice_txt = (f" {' and '.join(map(str, both_seasons))} count{'s' if len(both_seasons) == 1 else ''} twice: the mechanism activates in both Gu and Deyr that year."
              if both_seasons else "")
 rate_env = rp_text(n_act)
+severe_pairs = {(s_, y_) for (r_, s_), ys_ in severe.items() for y_ in ys_}
+severe_missed = sorted(severe_pairs - act_pairs, key=lambda p_: (p_[1], p_[0]))
+severe_txt = (f"It activates in all {len(severe_all)} severe years." if sev_caught == len(severe_all)
+              else f"It activates in {sev_caught} of the {len(severe_all)} severe years.")
+severe_txt += (f" Counted by season, it reaches {len(severe_pairs & act_pairs)} of the {len(severe_pairs)} severe seasons: "
+               + ", ".join(f"{s_.title()} {y_}" for s_, y_ in severe_missed) + (" is" if len(severe_missed) == 1 else " are") + " not reached."
+               if severe_missed else f" Counted by season, it reaches all {len(severe_pairs)} severe seasons.")
 rate_river = {r: rp_text(len(v)) for r, v in river_pairs.items()}
 rate_season = {s: rp_text(len(v)) for s, v in per_season.items()}
 # readiness leg as it runs live (src/monitoring/evaluate.py): GloFAS v4 ensemble median at leads 8 to 12,
@@ -168,7 +175,7 @@ assert f"{rate_env} overall action return period" in index_text, rate_env
 assert f"{rate_season['deyr']} / {rate_season['gu']} per season" in index_text, rate_season
 assert sev_caught == len(severe_all) == 7, (sev_caught, len(severe_all))
 outside_txt = (f"{'once' if len(outside) == 1 else str(len(outside)) + ' times'} in a year with no gauge flood ({', '.join(map(str, outside))})"
-               if outside else "never in a year with no gauge flood")
+               if outside else "in no year without a gauge flood")
 
 # ---------------------------------------------------------------- step 6: forecasts, flood by flood
 V4_2024 = {r: (pd.Timestamp(f"2024 {G24[r]['v4_fc_issue'][0]}") if G24[r]["v4_fc_issue"][0] else None) for r in ("juba", "shabelle")}
@@ -201,10 +208,6 @@ for season in ("deyr", "gu"):
     years = sorted({y for r in onset for y in onset[r] if y in SPAN and (season == "gu" or y <= 2023)})
     # the 1999-2023 flood years must agree with the benchmark used everywhere else
     assert {y for y in years if y <= 2023} == set().union(*(flood[(r, season)] for r in ("juba", "shabelle"))), season
-    # Deyr 2020 is not shown: the Shabelle window does not activate that season on its design
-    # record at 1-in-5 (the GloFAS v4 replay meets the rule one day after the second gauge crossed)
-    if season == "deyr":
-        years = [y for y in years if y != 2020]
     rows, tot, h2h, n_both = [], {k: {} for k in fc}, {k: 0 for k in fc}, 0
     for y in years:
         flooded = [r for r in onset if y in onset[r]]
@@ -447,14 +450,14 @@ details{{margin:14px 0}} summary{{cursor:pointer;font-weight:600;padding:4px 0;c
 
 add("<h2>Findings</h2><ul>"
     f"<li>Four windows, one forecast source each: GloFAS in Deyr and Google Flood Hub in Gu, with thresholds between 1-in-{min(r for r, _ in RULE.values())} and 1-in-{max(r for r, _ in RULE.values())} at each gauge. Any one window activating releases the allocation.</li>"
-    f"<li>On the 1999 to 2023 gauge record the mechanism activates {n_act} times in 25 years ({rate_env}).{twice_txt} It activates in all {len(severe_all)} severe seasons and {outside_txt}.</li>"
+    f"<li>On the 1999 to 2023 gauge record the mechanism activates {n_act} times in 25 years ({rate_env}).{twice_txt} {severe_txt} It activates {outside_txt}.</li>"
     f"<li>{TRACK_TXT} Ordering the floods by size: Google {rank_season[('deyr', 'google_grrr_2026_11')]:.2f} and GloFAS {rank_season[('deyr', 'glofas_v5')]:.2f} in Deyr, Google {rank_season[('gu', 'google_grrr_2026_11')]:.2f} and GloFAS {rank_season[('gu', 'glofas_v5')]:.2f} in Gu.</li>"
     f"<li>Replayed on the archived forecasts: of the {FB_G['n_both']} Gu seasons both archives cover, Google met the rule first in {FB_G['head_to_head']['google_grrr_2026_11']} and GloFAS v4 in {FB_G['head_to_head']['glofas_v4']}. Of the {FB_D['n_both']} Deyr seasons, Google was first in {FB_D['head_to_head']['google_grrr_2026_11']} and GloFAS v4 in {FB_D['head_to_head']['glofas_v4']}. In Gu, Google met the rule before the second gauge crossed in {FB_G['per_model']['google_grrr_2026_11'].get('before', 0)} of {FB_G['n_g']} seasons, and on the day or later in {FB_G['per_model']['google_grrr_2026_11'].get('same', 0) + FB_G['per_model']['google_grrr_2026_11'].get('after', 0)}.</li>"
     f"<li>SWALIM's bulletins were first in {sw_first} of {len(both_flag)} seasons where both flagged. A SWALIM moderate flood risk alert also reaches readiness. No return period is given for that route. On the GloFAS forecast, readiness is reached {len(ready_pairs)} times in the {len(RSPAN)} years {min(RSPAN)} to {max(RSPAN)} ({rate_ready}). Action needs a rule that can be backtested.</li></ul>")
 add("<h2>The trigger</h2><p>The trigger covers two rivers and two rainy seasons, which gives four windows. Each window runs on one forecast source and one rule. If any one window activates, the full allocation is released.</p>")
 add(table(["Window", "Season", "Source", "Rule", "Gauges"],
           [[c(wname(r, s)), c(SEASON[s][1]), c(SOURCE[s]), c(f"{RULE[(r, s)][1]} of {4 if r == 'juba' else 3} gauges forecast over their own 1-in-{RULE[(r, s)][0]} level on the same day"), c(STATIONS[r])] for r, s in WINDOWS]))
-add(f"<p class=\"note\">Readiness activates {READINESS_LEADS[0]} to {READINESS_LEADS[1]} days ahead and releases the mobilisation share. It is reached in either of two ways: the GloFAS ensemble median forecast meets the window's rule at those leads, against the same gauge levels as the action leg with the return period capped at 1-in-{READINESS_RP_CAP}; or SWALIM issues a moderate flood risk alert for either river. Action activates 1 to 7 days ahead and releases the rest. Thresholds are fitted on each source's own record.</p>")
+add(f"<p class=\"note\">Readiness activates {READINESS_LEADS[0]} to {READINESS_LEADS[1]} days ahead and releases the mobilisation share. It is reached in either of two ways: the GloFAS ensemble median forecast meets the window's rule at those leads, against GloFAS's own level at each station, at the window's return period capped at 1-in-{READINESS_RP_CAP}; or SWALIM issues a moderate flood risk alert for either river. Action activates 1 to 7 days ahead and releases the rest. Thresholds are fitted on each source's own record.</p>")
 add(table(["Window", "Readiness rule, GloFAS forecast", f"Years reached, {min(RSPAN)} to {max(RSPAN)}"],
           [[c(wname(r, s)), c(f"{RULE[(r, s)][1]} of {4 if r == 'juba' else 3} gauges forecast over their own 1-in-{min(RULE[(r, s)][0], READINESS_RP_CAP)} level on the same day, {READINESS_LEADS[0]} to {READINESS_LEADS[1]} days ahead"), c(yl(ready_by_window[(r, s)]) if ready_by_window[(r, s)] else "none")] for r, s in WINDOWS]))
 add(table(["Readiness, GloFAS forecast", "Action"], [[c(rate_ready), c(rate_env)]]))
@@ -567,8 +570,8 @@ document.getElementById("aiTable").innerHTML=h.join("");
 })();</script>""")
 
 d, g = FB_D, FB_G
-add(f"<h2>Checked on the forecasts</h2><p>The tests above use each model's record of the past, whereas the trigger runs on forecasts. The historical forecasts were therefore replayed to find the day the alert would have gone out, 1 to 7 days ahead, and that day was compared with the day the flood season began at the gauges, which is the day the river's second gauge crossed its own 1-in-3 level (the first gauge may have crossed days earlier). Either river counts. Only Google Flood Hub (2016 to 2025) and GloFAS v4 (2003 to 2023, plus the live Gu 2024 forecasts) have archives. The seasons shown run to Deyr 2023 and Gu 2024. Google's archive goes further ahead than its live feed, so this replay at 1 to 7 days reads two days more than the live Gu windows do. GloFAS's archive holds two issue days a week ({GLOFAS_ISSUES} a year) where Google's holds every day, so replayed GloFAS lead times are coarser by up to three days. The live GloFAS forecast is daily.</p>")
-add("<figure><img src=\"figs/s_leads.png\" alt=\"Lead time of the first forecast issue meeting the rule, per flood season\"><figcaption>One row per flood season, with severe seasons starred. The green band is the action window and the pale green band is readiness. The dot is the first forecast issue that met the rule, and the ticks are every later issue that met it. Points left of the zero line went out before the second gauge crossed, and points to the right went out after it. Deyr 2020 is not shown: the Shabelle window does not activate that season at 1-in-5 on its design record.</figcaption></figure>")
+add(f"<h2>Checked on the forecasts</h2><p>The tests above use each model's record of the past, whereas the trigger runs on forecasts. The historical forecasts were therefore replayed to find the day the alert would have gone out, 1 to 7 days ahead, and that day was compared with the day the flood season began at the gauges, which is the day the river's second gauge crossed its own 1-in-3 level (the first gauge may have crossed days earlier). Either river counts. Only Google Flood Hub (2016 to 2025) and GloFAS v4 (2003 to 2023, plus the live Gu 2024 forecasts) have archives. The seasons shown run to Deyr 2023 and Gu 2024. Google's archive is read as its live feed serves it, 1 to 5 days after the day of issue. GloFAS's archive holds two issue days a week ({GLOFAS_ISSUES} a year) where Google's holds every day, so replayed GloFAS lead times are coarser by up to three days. The live GloFAS forecast is daily.</p>")
+add("<figure><img src=\"figs/s_leads.png\" alt=\"Lead time of the first forecast issue meeting the rule, per flood season\"><figcaption>One row per flood season, with severe seasons starred. The green band is the action window and the pale green band is readiness. The dot is the first forecast issue that met the rule, and the ticks are every later issue that met it. Points left of the zero line went out before the second gauge crossed, and points to the right went out after it.</figcaption></figure>")
 def _ba(tot_, m_):
     return tot_["per_model"][m_].get("before", 0), tot_["per_model"][m_].get("same", 0) + tot_["per_model"][m_].get("after", 0), tot_["per_model"][m_].get("never", 0)
 

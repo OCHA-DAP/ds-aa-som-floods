@@ -350,7 +350,8 @@ def fig_grid(ctx, figdir):
     windows = list(TRIGGER_CONFIG.items())
     fig, axes = plt.subplots(len(windows), 3,
                              figsize=(11.0, 2.1 * len(windows) + 1.0))
-    rps = (3, 4, 5, 6)
+    rps = tuple(range(3, 11))
+    assert all(spec["rp"] in rps for spec in TRIGGER_CONFIG.values()), "an adopted return period is off the grid"
     for r, ((river, season), spec) in enumerate(windows):
         model = WINDOW_MODEL[(river, season)]
         g = grid_scores(ctx, river, season, model, rps=rps)
@@ -682,6 +683,9 @@ BUILDERS = [
 ]
 
 
+KEEP_IF_UNREACHABLE = {"exposure"}   # the only figure whose input is not a processed table: it reads the database
+
+
 def build(ctx, figdir):
     """Draw every figure; returns {name: {"src", "caption"}} for the page."""
     figdir.mkdir(parents=True, exist_ok=True)
@@ -690,8 +694,8 @@ def build(ctx, figdir):
         try:
             src = fn(ctx, figdir)
         except Exception as exc:  # a missing optional input must not kill the page
-            if (figdir / f"{name}.svg").exists():
-                # e.g. the exposure table sits in a database this machine cannot reach: keep the figure already drawn
+            if name in KEEP_IF_UNREACHABLE and (figdir / f"{name}.svg").exists():
+                # the exposure table sits in a database this machine may not reach: keep the figure already drawn
                 print(f"  ! figure {name} not redrawn ({type(exc).__name__}): the existing figure is kept")
                 out[name] = {"src": f"figures/{name}.svg", "caption": caption}
                 continue

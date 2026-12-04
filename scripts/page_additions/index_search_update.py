@@ -110,7 +110,9 @@ block("search-steps", f"""<ol>
     <p><strong>The search was re-run on 4 December 2026,</strong> on the model Google has served since
       30 November 2026. It tries {A['scored']:,} combinations of the GloFAS and Google sources. {A['in_range']:,} fall
       between 1-in-3.0 and 1-in-3.6. {A['ties']} share the best score: {best(A)}. The configured mechanism is one of
-      the {A['ties']}. The first table lists the seasons they reach. The second counts, for each window, how many of
+      the {A['ties']}. The tie-break in step 4 does not single it out: among the tied combinations, the sources follow the
+      choice made in August 2026, and the Gu levels were set on 3 December 2026 so that Gu keeps four seasons.
+      The first table lists the seasons they reach. The second counts, for each window, how many of
       the {A['ties']} run on each source: the search does not single out one source per window.</p>
     {seasons_table(A)}
     {sources_table(A)}""", "<ol>\n<li><strong>Build the candidate rules.</strong>", "</ol>")
@@ -149,7 +151,11 @@ resub(r"Gu 2023 is missed by every candidate; the envelope catches 2023 through\
 _sp = M["fc_action_spans"]
 assert _sp[G][0] == 2016 and _sp[G][1] >= 2023 and _sp["glofas_v4"] == [2003, 2023], _sp
 resub(r"shown per row: 2016-2023 for Gu, 2016-2022 for\s+Deyr, because Google's archive ends in June 2023\.",
-      "shown per row: 2016-2023 in both seasons.", done="shown per row: 2016-2023 in both seasons.")
+      "shown per row: 2016-2023 in both seasons. Google is read 1 to 5 days ahead, the days its live feed serves.",
+      done="shown per row: 2016-2023 in both seasons.")
+resub(r"shown per row: 2016-2023 in both seasons\.(?! Google is read)",
+      "shown per row: 2016-2023 in both seasons. Google is read 1 to 5 days ahead, the days its live feed serves.",
+      done="Google is read 1 to 5 days ahead, the days its live feed serves.")
 
 
 def rule_cell(wname, m):

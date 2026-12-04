@@ -22,6 +22,12 @@
   ],
   "n_points": 4,
   "rp": 7,
+  "peak_pct_of_level": {
+   "Dollow": 117,
+   "Luuq": 117,
+   "Bardheere": 117,
+   "Bualle": 117
+  },
   "thr_v4": {
    "Dollow": 2298.8,
    "Luuq": 2293.6,
@@ -42,6 +48,11 @@
   ],
   "n_points": 3,
   "rp": 6,
+  "peak_pct_of_level": {
+   "Belet Weyne": 75,
+   "Bulo Burti": 77,
+   "Jowhar": 86
+  },
   "thr_v4": {
    "Belet Weyne": 673.2,
    "Bulo Burti": 659.6,

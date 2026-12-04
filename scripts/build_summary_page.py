@@ -46,6 +46,7 @@ from src.utils import episodes, hits, weibull_level, weibull_threshold  # noqa: 
 
 sys.path.insert(0, str(REPO / "scripts"))
 import envelope_search  # noqa: E402
+import google_archive  # noqa: E402
 import model_selection  # noqa: E402
 import page_chrome  # noqa: E402
 import summary_figures  # noqa: E402
@@ -108,6 +109,8 @@ def load_reforecast():
             print(f"  ! {name} unavailable: {type(exc).__name__}")
             continue
         d["valid_time"] = pd.to_datetime(d["valid_time"])
+        if key == google_archive.GOOGLE_ARCHIVE:
+            d = google_archive.as_live(d)    # days 1 to 5 after the day of issue, as the live feed serves them
         parts.append(d.assign(source_key=key))
     return pd.concat(parts, ignore_index=True) if parts else None
 
@@ -598,7 +601,7 @@ _cands = {
     (river, season): model_selection.window_candidates(dd, lv, river, season)
     for river, season in TRIGGER_CONFIG
 }
-_score, _assigns = model_selection.ties(_cands, _any_flood, _severe)
+_score, _assigns = model_selection.ties(_cands, _any_flood, _severe, min_rp=float(ENVELOPE_TARGET_RP))
 n_tied = len(_assigns)
 data["n_tied_assignments"] = n_tied
 
@@ -772,6 +775,9 @@ if no_google:
     ng_caveats = "; ".join(_ng_notes)
 else:
     ng_html, ng, ng_verdict, ng_sources = "", None, "", ""
+# the sentence under the configuration table states these figures
+assert TRIGGER_CONFIG[("juba", "gu")]["rp"] == 7 and TRIGGER_CONFIG[("shabelle", "gu")]["rp"] == 6
+assert len(set(per_window[("juba", "gu")]) | set(per_window[("shabelle", "gu")])) == 4 and len(span) == 25
 # the whole section, so it simply disappears if the variant cannot be built
 takeaway_ng = (f"The search does not single out one source per window: without Google it still reaches "
                f"1-in-{ng['env_rp']} with {ng['severe_caught']} of the {len(data['severe_years'])} severe years."

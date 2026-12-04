@@ -72,6 +72,16 @@ twice = sorted(season["gu"] & season["deyr"])
 twice_txt = (f" {' and '.join(map(str, twice))} count{'s' if len(twice) == 1 else ''} twice, because it activates in both Gu and Deyr."
              if twice else "")
 
+# severe seasons, counted the way activations are
+sev_pairs, act_pairs = set(), set()
+for k in WIN:
+    sev_pairs |= {(k[1], y) for y in L.benchmark(*k)[1]}
+    act_pairs |= {(k[1], y) for y in years[k]}
+_sm = sorted(sev_pairs - act_pairs, key=lambda p_: (p_[1], p_[0]))
+sev_season_txt = (f"Counted by season, {len(sev_pairs & act_pairs)} of the {len(sev_pairs)} severe seasons are reached: "
+                  + ", ".join(f"{s_.title()} {y_}" for s_, y_ in _sm) + (" is" if len(_sm) == 1 else " are") + " not."
+                  if _sm else f"Counted by season, all {len(sev_pairs)} severe seasons are reached.")
+
 # ------------------------------------------------------------------ headline tiles
 t, k1 = re.subn(r'(<span class="v vswap" data-alt="[^"]*">)1-in-[\d.]+(</span><span class="l">overall action return period \(either river\)</span>)',
                 rf"\g<1>1-in-{rp(n_env)}\g<2>", t)
@@ -98,6 +108,7 @@ block("envelope-callout", f"""    <div class="callout">
       have released <strong>{n_env} times in {N} years, once every
       {rp(n_env)} years</strong>.{twice_txt} It activates in {'all ' + str(len(severe_all)) if env >= severe_all else str(len(env & severe_all)) + ' of the ' + str(len(severe_all))}
       years in which two or more of a river's gauges recorded a 1-in-5 or rarer season.
+      {sev_season_txt}
       {('It also activates in ' + yl(outside) + ', which the two-gauge benchmark does not record as a flood.') if outside
        else 'It never activates in a year the two-gauge benchmark does not record as a flood.'}
     </div>""", '    <div class="callout">\n      <strong>The envelope.</strong>', "</div>")
@@ -166,6 +177,8 @@ assert G24T["juba"][0] and not G24T["shabelle"][0] and gi["juba"] and not gi["sh
 v4 = G24["juba"]["v4_fc_issue"]
 assert v4[0] and G24["juba"]["rp"] == cj["rp"] and not G24["shabelle"]["v4_fc_issue"][0], "gu2024_issue.json is not at the configured rule: run gu2024_issue.py"
 d = lambda s: f"{int(s.split()[0])} {s.split()[1]}"
+_pk = list(G24["shabelle"]["peak_pct_of_level"].values())
+assert max(_pk) < 100, "a Shabelle point is over its level on the GloFAS v4 forecasts: rewrite the sentence"
 block("gu-2024", f"""    <p><strong>Gu 2024, the one year outside this record,</strong> was severe at the
       Shabelle gauges (all three over their 1-in-5) and a 1-in-3 flood at the Juba gauges
       (no gauge reached its 1-in-5; Luuq peaked 0.02 m below it). On Google's record, with levels
@@ -173,8 +186,9 @@ block("gu-2024", f"""    <p><strong>Gu 2024, the one year outside this record,</
       The Shabelle window's rule is not met. On Google's archived forecasts the Juba rule is first
       met on the issue of {fmt(gi['juba'][0])}. On the operational GloFAS v4 forecasts, at the same return
       periods, the Juba rule is first met on the issue of {d(v4[0])}, for {d(v4[1])}, with
-      {len(v4[2])} of 4 points over their levels. The Shabelle window does not activate on
-      either leg: over the season its highest forecast reaches 75 to 86 per cent of the action levels.</p>""", "    <p><strong>Gu 2024, the one year outside this record,</strong>", "</p>")
+      {len(v4[2])} of {G24['juba']['n_points']} points over their levels. On the same GloFAS v4 forecasts the Shabelle window does
+      not activate: over the season the highest forecast at its three points reaches {min(_pk)} to {max(_pk)} per cent of
+      their levels.</p>""", "    <p><strong>Gu 2024, the one year outside this record,</strong>", "</p>")
 
 # ------------------------------------------------------------------ readiness coverage counts
 tbl = re.search(r"<tr><td>Juba Gu</td><td>3 of 4 points over 1-in-5</td><td>([\d, ]*)</td><td>\d of \d</td></tr>", t)
@@ -223,6 +237,32 @@ for hid, note in (("thresholds-and-calibration", NOTE_THR), ("how-far-apart-do-t
     m = re.search(rf'<h[234] id="{hid}">.*?</h[234]>', t, re.S)
     assert m, hid
     t = t[:m.end()] + "\n    " + note + t[m.end():]
+# sentences left from the earlier model, outside the dated sections
+def _fix(pattern, new, done):
+    global t
+    t, k = re.subn(pattern, new, t, count=1, flags=re.S)
+    assert k == 1 or done in t, pattern[:60]
+
+
+assert 2013 not in env, "2013 is reached again: restore the sentences on Gu 2013"
+_fix(r"EM-DAT 50,000 affected; adopted trigger activated on both rivers", "EM-DAT 50,000 affected", "<td>EM-DAT 50,000 affected</td>")
+_fix(r"In Gu 2013, when the adopted trigger activated without the gauge benchmark, SWALIM held\s+high risk for four weeks; in Deyr 2013, when it did not activate, for five weeks\.",
+     "In Gu 2013 SWALIM held high risk for four weeks, and in Deyr 2013 for five weeks. The adopted trigger does not activate in either season.",
+     "The adopted trigger does not activate in either season.")
+_fix(r"This rarely matters in practice: flood flows\s+stay high for weeks, and in every past activation the points crossed within 0 to 5\s+days of each other, upstream gauges first \(see \"How far apart do the points cross\?\"\s+below\)\.",
+     'This rarely matters in practice: flood flows stay high for weeks (see "How far apart do the points cross?" below).',
+     'flood flows stay high for weeks (see "How far apart do the points cross?" below).')
+_fix(r"Nothing in the trigger design has been changed: the configuration, the numbers and the figures are exactly as generated\. What has been",
+     "When the notes were written, nothing in the trigger design was changed. What was", "When the notes were written, nothing in the trigger design was changed.")
+_fix(r"readiness \(leads 8-12 d, same reanalysis levels, RP capped at 1-in-5\)", "readiness (leads 8-12 d, GloFAS levels, RP capped at 1-in-5)",
+     "readiness (leads 8-12 d, GloFAS levels, RP capped at 1-in-5)")
+_fix(r"against the\s+same reanalysis levels as the action leg, at the window's return period capped at",
+     "against GloFAS's own reanalysis levels at those points, at the window's return period capped at", "against GloFAS's own reanalysis levels at those points,")
+_fix(r"period capped at 1-in-5, against the same reanalysis levels as the action leg\.", "period capped at 1-in-5, against GloFAS's own reanalysis levels.",
+     "period capped at 1-in-5, against GloFAS's own reanalysis levels.")
+# an earlier wording of the note on the review box may still be there
+t = t.replace(" They were written on the model Google served until 30 November 2026.", "")
+
 # the review notes were written on the same record
 RV = "Twelve notes are open on this document."
 RV_NOTE = " They were written on the Google model in use until 30 November 2026."

@@ -46,7 +46,8 @@ The Gu windows read `google_grrr_2026_11` (processed tables written locally by
 periods count season activations: a year reached in both Gu and Deyr counts as two. After the
 generators above, run, in this order:
 
-1. `gu2024_issue.py` (Gu 2024 on the archived operational GloFAS v4 forecasts, at the configured rule)
+1. `gu2024_issue.py` (Gu 2024 on the archived operational GloFAS v4 forecasts, at the configured rule;
+   it reads `data/glofas/raw/forecast_gu2024/*.nc`, fetched from EWDS by `scripts/download_gu2024_forecast.py`)
    and `trigger_detail.py` (also writes `gu2024_trigger.json`, Gu 2024 on Google's record).
 2. `search_ties.py` -> `search_ties.json`: the window search (`scripts/model_selection.py`, season
    activations, thresholds 1-in-3 to 1-in-10) for the adopted, all-provider and no-Google sets.
@@ -57,6 +58,14 @@ generators above, run, in this order:
 4. `activation_impact_update.py`, `index_config_update.py`, `index_search_update.py`, `toc_inject.py`,
    then `summary_page.py`.
 
+The order matters: `index_config_update.py` must run before `index_search_update.py`. The other inputs
+(GloFAS tables, gauge levels) load from the dev blob; the monitoring replay reads `data/processed` only
+(`scripts/restore_from_blob.py`). `scripts/build_summary_page.py` rebuilds `pages/summary/`; its exposure
+map needs the database and is kept as drawn when the database cannot be reached.
+
 `index_config_update.py` leaves a dated note on the parts not recomputed: the backtest and
 tuning-surface figures (no generator in the repo), the crossing-spacing text and the two carried-over
 studies.
+
+Google's forecast archive is read as its live feed serves it (`scripts/google_archive.py`): the archive's
+lead k of issue I describes day I + k - 1, and the replays read days 1 to 5 after the day of issue.

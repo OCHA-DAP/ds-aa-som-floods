@@ -10,7 +10,7 @@ a time, so the replay shows what the live page would have shown that day. Re-run
 The seasons replayed are the ones in which the mechanism is reached on its own record
 (TRIGGER_CONFIG, 1999 to 2023): four Gu and four Deyr seasons, 2023 in both. `build` reads
 
-- the GloFAS v4 reforecast the trigger's backtests ran on (11 members, two issues a week,
+- the GloFAS v4 reforecast the trigger's backtests ran on (11 members, two to four issues a week,
   leads 1 to 12), already in data/processed/, for every season, and
 - in Gu, Google's archived forecasts of its current model (data/processed/
   reforecast_google_grrr_2026_11.parquet, written by scripts/google_model_update.py fetch),
@@ -291,7 +291,7 @@ SOURCES = {
         "hero": "each archived GloFAS reforecast issue",
         "banner": "reforecast archive",
         "about": ("The GloFAS version 4 reforecast archive the trigger was tested on: {n} ensemble members, two "
-                  "issues a week. The live pipeline reads the full operational ensemble every day, so the first "
+                  "to four issues a week. The live pipeline reads the full operational ensemble every day, so the first "
                   "day on which a trigger is reached is only known to within the gap between two issues. In Gu, "
                   "activation reads Google Flood Hub. The replay adds Google's archived forecast for the same issue day "
                   "(its current model, archived from 2016) and reads it as the live feed serves it, up to 5 days after "

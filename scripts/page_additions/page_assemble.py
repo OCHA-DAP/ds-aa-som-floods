@@ -302,7 +302,7 @@ timeline = f"""    <h2>When each model would have flagged, year by year</h2>
       on its own reanalysis, rather than the adopted 1-in-4 to 1-in-7, so this is the earliest
       a flag could reasonably have come; the years without a gauge flood show what that
       costs in extra flags. Diamonds are the first day the reanalysis crossed (Google in blue,
-      GloFAS v5 in teal). Triangles are the first forecast issue that crossed at leads 1 to 7:
+      GloFAS v5 in teal). Triangles are the first forecast issue that crossed at leads 1 to 7 (1 to 5 for Google, the days its live feed serves):
       the Google reforecast covers 2016 onwards, the GloFAS v4 reforecast 2003 to 2023 at
       two issues a week. The grey band runs from the gauges' two-gauge 1-in-3 crossing to
       their 1-in-5 crossing, and an asterisk marks a severe year. The text at right gives

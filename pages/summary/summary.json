@@ -862,8 +862,8 @@
    "river": "shabelle",
    "source": "google_grrr_2026_11",
    "n_events": 8,
-   "POD": 0.25,
-   "FAR": 0.33
+   "POD": 0.38,
+   "FAR": 0.25
   },
   {
    "station": "bulo_burti",
@@ -911,7 +911,7 @@
   "skill",
   "thresholds"
  ],
- "n_tied_assignments": 61,
+ "n_tied_assignments": 34,
  "no_google": {
   "envelope": {
    "fires": 8,

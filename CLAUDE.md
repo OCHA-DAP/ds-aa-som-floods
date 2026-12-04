@@ -97,8 +97,8 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
   `scripts/build_monitoring_thresholds.py --source google_grrr_2026_11` after
   `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-7 and Shabelle 1-in-6: reached in 2016,
   2018, 2020 and 2023 in 1999 to 2023 (4 of 25, return period 6.5 years, as the earlier model gave with
-  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The data-source review page (`pages/summary/`) still states the Gu Juba rule at 1-in-5 on the earlier
-  model (`scripts/check_pages_match_config.py` lists it) until it is rebuilt. Return periods count season
+  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger, data-source review and monitoring-replay pages were rebuilt on the new
+  model on 2026-12-04 (`scripts/page_additions/README.md` has the order). Return periods count season
   activations: a year reached in both Gu and Deyr counts as two (8 in 25 years, 1-in-3.2). `GOOGLE_PAUSED` in
   `src/monitoring/config.py` stops the Google fetch; the run then stops with an error on a day a window
   that reads Google is open.

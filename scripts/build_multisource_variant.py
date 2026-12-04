@@ -53,6 +53,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import ocha_stratus as stratus  # noqa: E402
 
 import envelope_search  # noqa: E402
+import google_archive  # noqa: E402
 import model_selection  # noqa: E402
 import summary_figures  # noqa: E402
 
@@ -80,6 +81,10 @@ from src.utils import (  # noqa: E402
 SRC_PAGE = REPO / "pages" / "trigger" / "index.html"
 SRC_FIGS = REPO / "pages" / "trigger" / "figs"
 OUT = Path(os.environ.get("SOM_TRIGGER_OUT", REPO / "pages" / "trigger-single-model"))
+if OUT.resolve() == (REPO / "pages" / "trigger-single-model").resolve() and os.environ.get("SOM_TRIGGER_OVERWRITE") != "1":
+    raise SystemExit("pages/trigger-single-model/index.html is hand-edited and this script would replace it. Set SOM_TRIGGER_OUT "
+                     "to a scratch folder and take the figures, trigger.json and selection_detail.json from there "
+                     "(scripts/page_additions/README.md), or set SOM_TRIGGER_OVERWRITE=1 to overwrite the page.")
 FIGS = OUT / "figs"
 PREFIX, STAGE = "ds-aa-som-floods/processed", "dev"
 
@@ -173,6 +178,8 @@ def reforecast_band(lead_lo, lead_hi, sources):
             print(f"  ! {name}: {type(exc).__name__}")
             continue
         d["valid_time"] = pd.to_datetime(d["valid_time"])
+        if key == google_archive.GOOGLE_ARCHIVE:
+            d = google_archive.as_live(d)    # days 1 to 5 after the day of issue, as the live feed serves them
         parts.append(d.assign(src=key))
     if not parts:
         return None, {}

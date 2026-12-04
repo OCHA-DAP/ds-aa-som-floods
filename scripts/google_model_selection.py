@@ -74,11 +74,11 @@ def search(cands, any_flood, severe, max_years=MAX_YEARS, max_seasons=MAX_SEASON
             continue
         r = ms.evaluate(combo, any_flood, severe)
         n_seasons = len(released_seasons(combo))
-        if not r["fires"] or (max_years and r["fires"] > max_years) or (max_seasons and n_seasons > max_seasons):
+        if not r["n_distinct_years"] or (max_years and r["n_distinct_years"] > max_years) or (max_seasons and n_seasons > max_seasons):
             continue
-        if years_exact and r["fires"] != years_exact:
+        if years_exact and r["n_distinct_years"] != years_exact:
             continue
-        rank = (r["fires"], r["severe_caught"], -len(r["no_flood_years"]), -sum(c["unanimous"] for c in combo),
+        rank = (r["n_distinct_years"], r["severe_caught"], -len(r["no_flood_years"]), -sum(c["unanimous"] for c in combo),
                 round(sum(c["rho"] for c in combo), 2), -sum(c["rp"] for c in combo))
         if best is None or rank > best[0]:
             r["seasons"] = n_seasons
@@ -90,15 +90,15 @@ def tied_assignments(cands, any_flood, severe, pick, max_years=MAX_YEARS, max_se
     """Distinct model assignments that match the pick on the backtest alone
     (activation years, severe caught, activations outside a flood season),
     i.e. before the tracking tie-break."""
-    target = (pick[2]["fires"], pick[2]["severe_caught"], len(pick[2]["no_flood_years"]))
+    target = (pick[2]["n_distinct_years"], pick[2]["severe_caught"], len(pick[2]["no_flood_years"]))
     out = set()
     for combo in itertools.product(*[cands[w] for w in WINDOWS]):
         if any(len(c["years"]) < ms.MIN_WINDOW_FIRES for c in combo):
             continue
         r = ms.evaluate(combo, any_flood, severe)
-        if (max_years and r["fires"] > max_years) or (max_seasons and len(released_seasons(combo)) > max_seasons):
+        if (max_years and r["n_distinct_years"] > max_years) or (max_seasons and len(released_seasons(combo)) > max_seasons):
             continue
-        if (r["fires"], r["severe_caught"], len(r["no_flood_years"])) == target:
+        if (r["n_distinct_years"], r["severe_caught"], len(r["no_flood_years"])) == target:
             out.add(tuple(c["model"] for c in combo))
     return sorted(out)
 

@@ -69,7 +69,7 @@ block = f'''    <p id="lead-to-inundation"><strong>Does the trigger catch the in
       benchmark), the reanalysis (the first day a window's calibration record, Google's
       retrospective run in Gu and GloFAS version 5 in Deyr, met the action rule) and the
       forecasts (the first issue on which a window's source, Google in Gu and GloFAS v4 in Deyr,
-      met the action rule at leads 1 to 7).</p>
+      met the action rule at leads 1 to 7, or 1 to 5 for Google, the days its live feed serves).</p>
     <div class="tablewrap">
     <table class="data">
     <colgroup><col style="width:40%"><col style="width:18%"><col style="width:18%"><col style="width:13%"><col style="width:11%"></colgroup>
