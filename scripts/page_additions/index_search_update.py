@@ -212,10 +212,13 @@ rows = "".join(f"<tr><td>{WNAME[w].split()[1]} {WNAME[w].split()[0]}</td><td>{NI
                for w in ("juba_gu", "juba_deyr", "shabelle_gu", "shabelle_deyr"))
 resub(r"<tbody><tr><td>Juba Gu</td><td>GloFAS v4</td><td>1-in-\d+</td><td>\d of 4</td><td>[\d, ]+</td></tr><tr><td>Juba Deyr</td><td>GloFAS v4</td>.*?</tbody>",
       lambda m_: f"<tbody>{rows}</tbody>")
-resub(r"<p><strong>Envelope 1-in-[\d.]+</strong> \(.*?nothing lands on 1-in-3\.</p>",
-      f"<p><strong>Envelope 1-in-{fe['env_rp']}</strong> ({fe['fires']} activations in {fe['n_years']} years, a year reached in both Gu and Deyr "
-      f"counting twice), reaching {fe['severe_caught']} of the {fe['n_severe']} severe years ({' and '.join(map(str, fe['severe_missed']))} missed). "
-      "This is the closest rate the forecast record supports; nothing lands on 1-in-3.</p>")
+_missed = [str(y) for y in fe["severe_missed"]]
+_missed_txt = (", ".join(_missed[:-1]) + " and " + _missed[-1]) if len(_missed) > 1 else "".join(_missed)
+resub(r"<p><strong>Envelope 1-in-[\d.]+</strong>.*?</p>",
+      f"<p><strong>Envelope 1-in-{fe['env_rp']}</strong>: {fe['fires']} activations in {fe['n_years']} years, counting a year reached in "
+      f"both Gu and Deyr twice. It reaches {fe['severe_caught']} of the {fe['n_severe']} severe years"
+      + (f"; {_missed_txt} {'is' if len(_missed) == 1 else 'are'} not reached" if _missed else "") + ".</p>")
+resub(r"thresholds from 1-in-3 to 1-in-\d+\.", f"thresholds from 1-in-{fr['rps_available'][0]} to 1-in-{fr['rps_available'][-1]}.")
 
 # ------------------------------------------------------------------ archive years, threshold range
 resub(r"use their own reforecast \(2016(?:–|&ndash;)2023\)", "use their own reforecast (2016 to 2025)", done="use their own reforecast (2016 to 2025)")

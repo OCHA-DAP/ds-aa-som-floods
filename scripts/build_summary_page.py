@@ -251,10 +251,16 @@ counts = {}
 for a in per_window.values():
     for y in a:
         counts[y] = counts.get(y, 0) + 1
+# activations are counted by season: a year reached in both Gu and Deyr counts as two (a bimodal year)
+_by_season = {}
+for (_river, _season), a in per_window.items():
+    _by_season.setdefault(_season, set()).update(a)
+_n_fires = sum(len(v) for v in _by_season.values())
 data["envelope"] = {
     "n_years_in_span": len(span),
-    "n_fires": len(union),
-    "rp": round((len(span) + 1) / len(union), 1) if union else None,
+    "n_fires": _n_fires,
+    "n_distinct_years": len(union),
+    "rp": round((len(span) + 1) / _n_fires, 1) if _n_fires else None,
     "years": sorted(union),
     "multi_window_years": sorted(y for y, n in counts.items() if n >= 2),
 }
@@ -418,8 +424,9 @@ for basis, field, frame, basis_span in FIELDS:
         # 1-in-3 is the floor for a gauge threshold (directive 2026-08-27), and
         # the ceiling stays a quarter of the record. A field that cannot support
         # a 1-in-3 threshold is reported as such rather than dropped to 1-in-2.
-        rp_cap = len(use_span) // 4
-        rps_here = [r for r in [3, 4, 5, 6] if r <= rp_cap]
+        # 2026-12-04: on a record of 20 years or more the search runs to 1-in-10
+        rp_cap = 10 if len(use_span) >= 20 else len(use_span) // 4
+        rps_here = [r for r in range(3, 11) if r <= rp_cap]
         if not rps_here:
             variants[(basis, with_google)] = {
                 "error": (f"{len(use_span)} years of overlapping record "
@@ -455,7 +462,7 @@ for basis, field, frame, basis_span in FIELDS:
             )
         else:
             keys, best, _frontier = model_selection.choose(
-                cands, _any_flood, _severe, span=use_span
+                cands, _any_flood, _severe, span=use_span, min_rp=float(ENVELOPE_TARGET_RP)
             )
             # nothing on target is a finding, not a dead end: show the closest
             # rate this evidence can actually support, labelled as such
@@ -600,7 +607,7 @@ data["n_tied_assignments"] = n_tied
 # so the cost of dropping it is worth stating.
 _no_google = {k: [c for c in v if c["model"] != "google_grrr_2026_11"]
               for k, v in _cands.items()}
-_ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe)
+_ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe, min_rp=float(ENVELOPE_TARGET_RP))
 no_google = None
 if _ng_best is not None:
     _, _ng_combo, _ng_r = _ng_best
@@ -766,6 +773,9 @@ if no_google:
 else:
     ng_html, ng, ng_verdict, ng_sources = "", None, "", ""
 # the whole section, so it simply disappears if the variant cannot be built
+takeaway_ng = (f"The search does not single out one source per window: without Google it still reaches "
+               f"1-in-{ng['env_rp']} with {ng['severe_caught']} of the {len(data['severe_years'])} severe years."
+               if ng else "")
 no_google_html = ""
 if no_google:
     no_google_html = f"""    <h2><span class="num">6</span>Without Google</h2>
@@ -988,9 +998,7 @@ HTML = f"""<!DOCTYPE html>
     <h2><span class="num">1</span>Key takeaways</h2>
     <ul class="takeaways">
       <li><strong>Model performance differs by river and season.</strong> Google
-        carries the two Gu windows and GloFAS v5 the two Deyr windows. GloFAS v5 alone
-        cannot reach the 1-in-3 activation rate (its nearest configuration fires once
-        every 2.9 years), which is what puts Google in the mechanism.</li>
+        carries the two Gu windows and GloFAS v5 the two Deyr windows. {takeaway_ng}</li>
       <li><strong>Accuracy holds from one to seven days ahead,</strong> so a one-week
         action window is defensible. Models still miss a share of floods, so SWALIM
         guidance belongs in the trigger design.</li>
@@ -1078,9 +1086,10 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">11</span>Best configuration</h2>
 {trigger_html}
+    <p>The earlier Google model's Juba Gu levels were at 1-in-5. On the new model they are at 1-in-7, with the Shabelle at 1-in-6. Both give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>
     <p>The full amount is released whenever the trigger is reached along either river in
       either season, so the combined rate across all four windows is what the budget must
-      be sized on. As configured it would have released in {adopted['fires']} of
+      be sized on. As configured it would have released {adopted['fires']} times in
       {env['n_years_in_span']} years, once every {adopted['env_rp']} years, catching
       {adopted['severe_caught']} of the {len(data['severe_years'])} severe years.</p>
     <div class="callout warn">

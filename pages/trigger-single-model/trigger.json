@@ -268,32 +268,34 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
-   "off_target": true,
+   "off_target": false,
    "pinned": false,
    "envelope": {
-    "fires": 12,
-    "n_distinct_years": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 1.8,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
      2006,
-     2014
+     2014,
+     2018
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
@@ -303,8 +305,8 @@
    "windows": {
     "juba_gu": {
      "source": "glofas_v4",
-     "rp": 4,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -314,17 +316,14 @@
      ],
      "rho": 0.83,
      "years": [
-      2005,
       2010,
-      2016,
-      2018,
       2020
      ]
     },
     "juba_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -334,14 +333,13 @@
      ],
      "rho": 0.85,
      "years": [
-      2015,
       2017,
       2023
      ]
     },
     "shabelle_gu": {
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -351,15 +349,13 @@
      ],
      "rho": 0.84,
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     "shabelle_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -369,10 +365,8 @@
      ],
      "rho": 0.67,
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    }
@@ -391,32 +385,34 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
-   "off_target": true,
+   "off_target": false,
    "pinned": false,
    "envelope": {
-    "fires": 12,
-    "n_distinct_years": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 1.8,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
      2006,
-     2014
+     2014,
+     2018
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
@@ -426,8 +422,8 @@
    "windows": {
     "juba_gu": {
      "source": "glofas_v4",
-     "rp": 4,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -437,17 +433,14 @@
      ],
      "rho": 0.83,
      "years": [
-      2005,
       2010,
-      2016,
-      2018,
       2020
      ]
     },
     "juba_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -457,14 +450,13 @@
      ],
      "rho": 0.85,
      "years": [
-      2015,
       2017,
       2023
      ]
     },
     "shabelle_gu": {
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -474,15 +466,13 @@
      ],
      "rho": 0.84,
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     "shabelle_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -492,10 +482,8 @@
      ],
      "rho": 0.67,
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    }
@@ -628,32 +616,34 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
-   "off_target": true,
+   "off_target": false,
    "pinned": false,
    "envelope": {
-    "fires": 12,
-    "n_distinct_years": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 1.8,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
      2006,
-     2014
+     2014,
+     2018
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
@@ -663,8 +653,8 @@
    "windows": {
     "juba_gu": {
      "source": "glofas_v4",
-     "rp": 4,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -674,17 +664,14 @@
      ],
      "rho": 0.83,
      "years": [
-      2005,
       2010,
-      2016,
-      2018,
       2020
      ]
     },
     "juba_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -694,14 +681,13 @@
      ],
      "rho": 0.85,
      "years": [
-      2015,
       2017,
       2023
      ]
     },
     "shabelle_gu": {
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -711,15 +697,13 @@
      ],
      "rho": 0.84,
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     "shabelle_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -729,10 +713,8 @@
      ],
      "rho": 0.67,
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    }
@@ -753,26 +735,28 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "windows": {
     "juba_gu": {
-     "rp": 5,
+     "rp": 7,
      "n_req": 3,
      "n_of": 4,
      "fires": [
-      2010,
       2016,
-      2018,
       2020
      ],
      "covers": [
       2016,
-      2018,
       2020
      ],
      "n_action": 3,
-     "severe_caught": 3
+     "severe_caught": 2
     },
     "juba_deyr": {
      "rp": 4,
@@ -793,13 +777,12 @@
      "severe_caught": 2
     },
     "shabelle_gu": {
-     "rp": 5,
+     "rp": 6,
      "n_req": 2,
      "n_of": 3,
      "fires": [
       2005,
       2010,
-      2013,
       2016
      ],
      "covers": [
@@ -841,7 +824,12 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "windows": {
     "juba_gu": {
@@ -882,13 +870,12 @@
      "severe_caught": 2
     },
     "shabelle_gu": {
-     "rp": 5,
+     "rp": 7,
      "n_req": 2,
      "n_of": 3,
      "fires": [
       2005,
       2010,
-      2013,
       2016
      ],
      "covers": [
@@ -930,26 +917,28 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "windows": {
     "juba_gu": {
-     "rp": 5,
+     "rp": 7,
      "n_req": 3,
      "n_of": 4,
      "fires": [
-      2010,
       2016,
-      2018,
       2020
      ],
      "covers": [
       2016,
-      2018,
       2020
      ],
      "n_action": 3,
-     "severe_caught": 3
+     "severe_caught": 2
     },
     "juba_deyr": {
      "rp": 4,
@@ -970,13 +959,12 @@
      "severe_caught": 2
     },
     "shabelle_gu": {
-     "rp": 5,
+     "rp": 6,
      "n_req": 2,
      "n_of": 3,
      "fires": [
       2005,
       2010,
-      2013,
       2016
      ],
      "covers": [

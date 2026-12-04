@@ -690,6 +690,11 @@ def build(ctx, figdir):
         try:
             src = fn(ctx, figdir)
         except Exception as exc:  # a missing optional input must not kill the page
+            if (figdir / f"{name}.svg").exists():
+                # e.g. the exposure table sits in a database this machine cannot reach: keep the figure already drawn
+                print(f"  ! figure {name} not redrawn ({type(exc).__name__}): the existing figure is kept")
+                out[name] = {"src": f"figures/{name}.svg", "caption": caption}
+                continue
             print(f"  ! figure {name} skipped: {type(exc).__name__}: {str(exc)[:120]}")
             continue
         if src:

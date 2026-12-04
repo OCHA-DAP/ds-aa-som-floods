@@ -138,7 +138,7 @@ RP_CEILING = 10  # 2026-12-04: on the 25-year calibration record thresholds may 
 
 
 def rp_choices(n):
-    ceiling = RP_CEILING if n >= N_YEARS else n // 4   # shorter forecast archives keep the quarter-of-record limit
+    ceiling = RP_CEILING if n >= 20 else n // 4   # an archive under 20 years keeps the quarter-of-record limit
     return [r for r in range(RP_FLOOR, RP_CEILING + 1) if r <= ceiling]
 
 

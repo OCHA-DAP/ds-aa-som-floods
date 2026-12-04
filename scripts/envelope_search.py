@@ -49,9 +49,9 @@ from src.constants import (  # noqa: E402
 from src.utils import weibull_level, weibull_threshold  # noqa: E402
 
 PREFIX, STAGE = "ds-aa-som-floods/processed", "dev"
-# Station return periods are capped at a quarter of the record: a 1-in-10
-# threshold fitted to 25 annual maxima is extrapolation, not estimation.
-RPS = [3, 4, 5, 6]
+# Station return periods run from 1-in-3 to 1-in-10 (2026-12-04; they stopped at a quarter of
+# the record, 1-in-6, before).
+RPS = [3, 4, 5, 6, 7, 8, 9, 10]
 # At least two gauges must agree, so no single gauge can release the money,
 # and never all of them, so one quiet gauge cannot block it.
 MIN_VOTES = 2
@@ -149,12 +149,17 @@ def window_options(dd, bench):
 
 
 def evaluate(options, combo, keys, any_flood, severe):
-    union = set()
+    # activations are counted by season: the amount is released per season, so a year reached in
+    # both Gu and Deyr counts as two (a bimodal year). Severe coverage and no-flood years stay by year.
+    union, by_season = set(), {}
     for k, setting in zip(keys, combo):
         union |= options[k][setting]
+        by_season.setdefault(k[1], set()).update(options[k][setting])
+    fires = sum(len(v) for v in by_season.values())
     return {
-        "fires": len(union),
-        "env_rp": round((N + 1) / len(union), 1) if union else None,
+        "fires": fires,
+        "n_distinct_years": len(union),
+        "env_rp": round((N + 1) / fires, 1) if fires else None,
         "severe_caught": len(union & severe),
         "severe_missed": sorted(severe - union),
         "no_flood_years": len(union - any_flood),
