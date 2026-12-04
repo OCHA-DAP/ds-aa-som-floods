@@ -215,11 +215,11 @@ NOTE_THR = ('<p class="muted carrynote" data-note="earlier-google-model"><em>The
             'points cross and on the tuning surface record the selection made in August 2026 on the model Google served until 30 November 2026; '
             'their Google figures have not been recomputed. The FloodScan comparison is on the model Google serves now.</em></p>')
 t = re.sub(r'\n    <p class="muted carrynote" data-note="earlier-google-model">.*?</p>', "", t)
-for hid, note in (("what-happens-if-google-flood-hub-goes-away", NOTE), ("how-the-model-was-chosen-one-per-river-and-season", NOTE),
-                  ("why-the-models-perform-the-way-they-do", NOTE),
-                  ("how-each-model-maps-the-1-in-3-events-gauge-by-gauge-event-matching-within-7-days", NOTE),
-                  ("thresholds-and-calibration", NOTE_THR), ("how-far-apart-do-the-points-cross", NOTE), ("the-tuning-surface", NOTE),
-                  ("would-it-have-worked-operationally", NOTE)):
+# the search-dependent sections are rewritten on the current model by index_search_update.py and carry no note
+NOTE_CARRY = ('<p class="muted carrynote" data-note="earlier-google-model"><em>The Google figures in this carried-over study are from the '
+              'model Google served until 30 November 2026.</em></p>')
+for hid, note in (("thresholds-and-calibration", NOTE_THR), ("how-far-apart-do-the-points-cross", NOTE), ("the-tuning-surface", NOTE),
+                  ("seasonal-peaks-model-vs-gauge", NOTE_CARRY), ("forecast-skill-against-each-model-s-own-reanalysis", NOTE_CARRY)):
     m = re.search(rf'<h[234] id="{hid}">.*?</h[234]>', t, re.S)
     assert m, hid
     t = t[:m.end()] + "\n    " + note + t[m.end():]

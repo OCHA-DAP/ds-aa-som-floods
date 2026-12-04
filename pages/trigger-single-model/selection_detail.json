@@ -4,7 +4,7 @@
    "station": "dollow",
    "gauge_active": true,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.825,
@@ -14,8 +14,8 @@
     "rho": 0.821,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.866,
+   "google_grrr_2026_11": {
+    "rho": 0.89,
     "lag": 0
    },
    "geoglows": {
@@ -27,7 +27,7 @@
    "station": "luuq",
    "gauge_active": true,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.846,
@@ -37,8 +37,8 @@
     "rho": 0.821,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.866,
+   "google_grrr_2026_11": {
+    "rho": 0.874,
     "lag": 0
    },
    "geoglows": {
@@ -50,7 +50,7 @@
    "station": "bardheere",
    "gauge_active": false,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.823,
@@ -60,9 +60,9 @@
     "rho": 0.819,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.869,
-    "lag": 0
+   "google_grrr_2026_11": {
+    "rho": 0.833,
+    "lag": -2
    },
    "geoglows": {
     "rho": 0.783,
@@ -73,7 +73,7 @@
    "station": "bualle",
    "gauge_active": false,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.76,
@@ -83,9 +83,9 @@
     "rho": 0.815,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.862,
-    "lag": 0
+   "google_grrr_2026_11": {
+    "rho": 0.8,
+    "lag": -4
    },
    "geoglows": {
     "rho": 0.761,
@@ -108,9 +108,9 @@
     "rho": 0.841,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.639,
-    "lag": -8
+   "google_grrr_2026_11": {
+    "rho": 0.9,
+    "lag": 0
    },
    "geoglows": {
     "rho": 0.827,
@@ -131,9 +131,9 @@
     "rho": 0.843,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.621,
-    "lag": -8
+   "google_grrr_2026_11": {
+    "rho": 0.894,
+    "lag": 0
    },
    "geoglows": {
     "rho": 0.816,
@@ -154,9 +154,9 @@
     "rho": 0.845,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.578,
-    "lag": -10
+   "google_grrr_2026_11": {
+    "rho": 0.862,
+    "lag": 0
    },
    "geoglows": {
     "rho": 0.785,
@@ -177,9 +177,9 @@
     "rho": 0.849,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.548,
-    "lag": -10
+   "google_grrr_2026_11": {
+    "rho": 0.827,
+    "lag": -3
    },
    "geoglows": {
     "rho": 0.758,
@@ -192,7 +192,7 @@
    "station": "belet_weyne",
    "gauge_active": true,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.766,
@@ -202,8 +202,8 @@
     "rho": 0.828,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.775,
+   "google_grrr_2026_11": {
+    "rho": 0.888,
     "lag": 0
    },
    "geoglows": {
@@ -215,7 +215,7 @@
    "station": "bulo_burti",
    "gauge_active": true,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.711,
@@ -225,8 +225,8 @@
     "rho": 0.83,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.769,
+   "google_grrr_2026_11": {
+    "rho": 0.868,
     "lag": 0
    },
    "geoglows": {
@@ -238,7 +238,7 @@
    "station": "jowhar",
    "gauge_active": true,
    "selected": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "glofas_v5": {
     "rho": 0.642,
@@ -248,9 +248,9 @@
     "rho": 0.836,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.764,
-    "lag": 0
+   "google_grrr_2026_11": {
+    "rho": 0.834,
+    "lag": -1
    },
    "geoglows": {
     "rho": 0.748,
@@ -273,8 +273,8 @@
     "rho": 0.671,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.627,
+   "google_grrr_2026_11": {
+    "rho": 0.87,
     "lag": 0
    },
    "geoglows": {
@@ -296,8 +296,8 @@
     "rho": 0.672,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.618,
+   "google_grrr_2026_11": {
+    "rho": 0.871,
     "lag": 0
    },
    "geoglows": {
@@ -319,8 +319,8 @@
     "rho": 0.682,
     "lag": 0
    },
-   "google_grrr": {
-    "rho": 0.621,
+   "google_grrr_2026_11": {
+    "rho": 0.865,
     "lag": 0
    },
    "geoglows": {
