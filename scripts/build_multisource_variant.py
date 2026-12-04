@@ -134,8 +134,12 @@ def data_table(headers, rows, cls="data"):
             f"<thead><tr>{head}</tr></thead>\n<tbody>{body}</tbody>\n</table>\n</div>")
 
 
+RP_CEILING = 10  # 2026-12-04: on the 25-year calibration record thresholds may go past a quarter of the record, up to 1-in-10
+
+
 def rp_choices(n):
-    return [r for r in [3, 4, 5, 6] if RP_FLOOR <= r <= n // 4]
+    ceiling = RP_CEILING if n >= N_YEARS else n // 4   # shorter forecast archives keep the quarter-of-record limit
+    return [r for r in range(RP_FLOOR, RP_CEILING + 1) if r <= ceiling]
 
 
 def rp_of(count, n=N_YEARS):
@@ -227,6 +231,13 @@ def action_leg(basis, drop_google=False, drop_geoglows=False):
             spec = TRIGGER_CONFIG[k]
             hit = [c for c in cands[k] if c["model"] == spec["source"]
                    and c["rp"] == spec["rp"] and c["n_req"] == spec["n_req"]]
+            if not hit and spec["source"] in models:
+                # the candidate list keeps one rule per set of years (the lowest return period),
+                # and stops at a quarter of the record: the configured rule is matched by its years
+                yrs_cfg = model_selection.rule_years(frame, k[0], k[1], spec["source"], spec["rp"],
+                                                     spec["n_req"], span=span)
+                hit = [dict(c, rp=spec["rp"]) for c in cands[k] if c["model"] == spec["source"]
+                       and c["n_req"] == spec["n_req"] and c["years"] == yrs_cfg]
             if not hit:
                 pinned, combo = False, None
                 break

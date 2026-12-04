@@ -72,7 +72,7 @@ NOTES = {
     "geoglows": "forecasts run below its own retrospective, so thresholds must "
                 "be refitted on the forecast archive before operating",
 }
-RPS = [3, 4, 5, 6]
+RPS = [3, 4, 5, 6, 7, 8, 9, 10]   # 2026-12-04: up to 1-in-10 on the 25-year record
 MIN_VOTES = 2
 # A window that fires once in 25 years is fitted to that one event, not
 # calibrated: it cannot be distinguished from luck and it tells an operator
@@ -171,6 +171,8 @@ def window_candidates(dd, lv, river, season, models=None, span=None, rps=None):
                 for n in range(MIN_VOTES, max(MIN_VOTES, len(cols) - 1) + 1):
                     years = frozenset(set(mx[mx >= n].index) & span)
                     cand = {
+                        "river": river,
+                        "season": season,
                         "model": model,
                         "stations": list(chosen),
                         "rp": rp,
@@ -186,14 +188,41 @@ def window_candidates(dd, lv, river, season, models=None, span=None, rps=None):
     return [c for _, c in out.values()]
 
 
+def rule_years(dd, river, season, model, rp, n_req, span=None):
+    """Years one stated rule is met: n_req of the river's points over their own level on the same
+    day, levels from the model's seasonal maxima over the span (as window_candidates fits them)."""
+    span = span or SPAN
+    cols = []
+    for st in TRIGGER_STATIONS[river]:
+        s = season_series(dd, model, st, SEASONS[season], span=span)
+        if len(s) < 100:
+            continue
+        t = weibull_threshold(s.groupby(s.index.year).max().dropna().values, rp)
+        if not np.isnan(t):
+            cols.append((s >= t).rename(st))
+    if len(cols) < n_req:
+        return frozenset()
+    mat = pd.concat(cols, axis=1).fillna(False)
+    mx = mat.sum(axis=1).groupby(mat.index.year).max()
+    return frozenset(set(mx[mx >= n_req].index) & span)
+
+
 def evaluate(combo, any_flood, severe, span=None):
+    """Score one combination of window rules. The mechanism's activations are counted by season:
+    the amount is released per season, so a year reached in both Gu and Deyr counts as two
+    (a bimodal year). Severe-year coverage and the years without a gauge flood stay by year."""
     span = span or SPAN
     n = len(span)
     union = set().union(*[set(c["years"]) for c in combo])
+    by_season = {}
+    for c in combo:
+        by_season.setdefault(c.get("season"), set()).update(c["years"])
+    fires = sum(len(v) for v in by_season.values())
     return {
-        "fires": len(union),
+        "fires": fires,
+        "n_distinct_years": len(union),
         "n_years": n,
-        "env_rp": round((n + 1) / len(union), 1) if union else None,
+        "env_rp": round((n + 1) / fires, 1) if fires else None,
         "severe_caught": len(union & severe & span),
         "severe_missed": sorted((severe & span) - union),
         "no_flood_years": sorted(union - any_flood),
