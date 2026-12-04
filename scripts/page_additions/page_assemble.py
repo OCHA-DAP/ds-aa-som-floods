@@ -80,14 +80,25 @@ def auc_line(key):
     for w in metrics["windows"]:
         a = {m: w["models"][m][key] for m in w["models"]}
         best = max(a, key=a.get)
-        nice = {"google_grrr": "Google", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
-        parts.append(f"{w['window']}: " + ", ".join(f"{nice[m]} {a[m]:.2f}" for m in ("google_grrr", "glofas_v5", "glofas_v4"))
-                     + f" (best {nice[best]})")
+        nice = {"google_grrr_2026_11": "Google", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
+        parts.append(f"{w['window']}: " + ", ".join(f"{nice[m]} {a[m]:.2f}" for m in ("google_grrr_2026_11", "glofas_v5", "glofas_v4")))
     return "; ".join(parts)
+
+
+def rng(vals, fmt="{:.2f}"):
+    lo, hi = min(vals), max(vals)
+    return fmt.format(lo) if lo == hi else f"{fmt.format(lo)} to {fmt.format(hi)}"
+
+
+def yl(ys):
+    return ", ".join(str(y) for y in sorted(ys))
 
 
 # ------------------------------------------------------------------ 1. skill scores
 E = metrics["envelope"]["vs_severe"]
+_fa = sorted(set(metrics["envelope"]["activations"]) - set(metrics["envelope"]["severe_years"]))
+_outside = (f"{len(_fa)} activation{'s' if len(_fa) != 1 else ''} outside the severe years ({yl(_fa)})" if _fa
+            else "no activation outside the severe years")
 skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
     <p>The sections above score the models with POD (probability of detection, the same
       quantity as recall), FAR (false alarm ratio: activations with no flood behind them, as
@@ -120,16 +131,12 @@ skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
         coarse, and the AUC ranks the models rather than measuring them precisely.</figcaption></figure>
 """ + metrics_tables + f"""
     <p>Against the severe years the envelope has POD {E['POD']:.2f}, FAR {E['FAR']:.2f} and POFD
-      {E['POFD']:.2f}: seven hits, no misses, one activation outside the benchmark (2013).
+      {E['POFD']:.2f}: {E['hits']} hits, {E['misses']} misses, {_outside}.
       CSI {E['CSI']:.2f}, bias {E['bias']:.2f}, PSS {E['PSS']:.2f}, HSS {E['HSS']:.2f}. Window
       scores are lower than the envelope's because a window is judged on its own
       river-season, while the envelope is credited with a year whichever window caught it.
-      The AUC ranks the models as the selection did. Against severe years GloFAS v5 has the
-      largest area on the Shabelle in Deyr (0.99; Google 0.93, v4 0.75). Google has the
-      largest on the Juba in Gu (0.95) and ties with v5 on the Shabelle in Gu (0.89). On the
-      Juba in Deyr no model separates the years well (0.80 to 0.88, v4 ahead of v5). Against
-      the 1-in-3 flood years GloFAS v5 ranks the Gu years better than Google (0.98 and 0.96
-      against 0.95 and 0.92); v4 does so on the Juba (0.99) but not on the Shabelle (0.82).</p>
+      The areas under the curve against the severe years are, by window: {auc_line('auc_severe')}.
+      Against the 1-in-3 flood years: {auc_line('auc_flood')}.</p>
     <div class="callout warn">
       <strong>Benchmark note.</strong> These tables use the two-gauge benchmark as the repo's
       code now computes it, with gauge levels fitted on 2000 to 2023. On that record there
@@ -174,6 +181,35 @@ ownskill_block = re.sub(r"<h2(?: id=\"[^\"]*\")?>Forecast skill against each mod
                         "<h3>Forecast skill against each model's own reanalysis</h3>", ownskill_block)
 gauge_block = gauge_block.replace("<h3>How each model maps the RP3 events, gauge by gauge</h3>",
                                   "<h3>How each model maps the 1-in-3 events, gauge by gauge (event matching within 7 days)</h3>")
+_sm = json.loads((S / "station_metrics.json").read_text(encoding="utf-8"))
+
+
+def _col(season, river, model, key):
+    return [r[key] for r in _sm if r["season"] == season and r["river"] == river and r["model"] == model]
+
+
+def _tot(model):
+    x = [r["rp3"] for r in _sm if r["model"] == model]
+    return sum(v["hits"] for v in x), sum(v["gauge_events"] for v in x), sum(v["false_alarms"] for v in x)
+
+
+def _lag(v):
+    return rng(v, "{:+d}").replace("+0", "0")
+
+
+_g3, _v3 = _tot("Google"), _tot("GloFAS v5")
+station_prose = (
+    f"In Gu, Google's rank correlation with the gauges is {rng(_col('Gu', 'juba', 'Google', 'rho'))} on the Juba and "
+    f"{rng(_col('Gu', 'shabelle', 'Google', 'rho'))} on the Shabelle; GloFAS v5's is {rng(_col('Gu', 'juba', 'GloFAS v5', 'rho'))} and "
+    f"{rng(_col('Gu', 'shabelle', 'GloFAS v5', 'rho'))}. In Deyr, Google's is {rng(_col('Deyr', 'juba', 'Google', 'rho'))} on the Juba and "
+    f"{rng(_col('Deyr', 'shabelle', 'Google', 'rho'))} on the Shabelle; GloFAS v5's is {rng(_col('Deyr', 'juba', 'GloFAS v5', 'rho'))} and "
+    f"{rng(_col('Deyr', 'shabelle', 'GloFAS v5', 'rho'))}. The best lags, in days and negative where the model trails the gauge, are for Google "
+    f"{_lag(_col('Gu', 'juba', 'Google', 'lag_days'))} on the Juba and {_lag(_col('Gu', 'shabelle', 'Google', 'lag_days'))} on the Shabelle in Gu, and "
+    f"{_lag(_col('Deyr', 'juba', 'Google', 'lag_days'))} and {_lag(_col('Deyr', 'shabelle', 'Google', 'lag_days'))} in Deyr; for GloFAS v5 "
+    f"{_lag(_col('Gu', 'juba', 'GloFAS v5', 'lag_days'))} and {_lag(_col('Gu', 'shabelle', 'GloFAS v5', 'lag_days'))} in Gu, and "
+    f"{_lag(_col('Deyr', 'juba', 'GloFAS v5', 'lag_days'))} and {_lag(_col('Deyr', 'shabelle', 'GloFAS v5', 'lag_days'))} in Deyr. "
+    f"At 1-in-3, summed over the seven points and both seasons, Google's crossings match {_g3[0]} of the gauges' {_g3[1]} "
+    f"events with {_g3[2]} false alarms, and GloFAS v5's match {_v3[0]} of {_v3[1]} with {_v3[2]}.")
 station = """    <h2>Station by station</h2>
     <p>This section gathers the station-level results. The table scores Google and GloFAS
       v5 at each of the seven points, per season, on two things: how closely its daily
@@ -188,14 +224,7 @@ station = """    <h2>Station by station</h2>
       is in bold. Bardheere's and Bualle's records are short or suspect (see the tail-ratio
       figure above), so their rows carry less weight.</p>
 """ + station_table + """
-    <p>In Gu, Google has the highest rank correlation with the Juba gauges (0.84 to 0.88 at
-      Dollow, Luuq, Bardheere and Bualle) and is a little ahead of GloFAS v5 on the Shabelle.
-      In Deyr, GloFAS v5 tracks every point better (0.78 to 0.85, against 0.49 to 0.66 for
-      Google, whose best lags on the Juba are negative: it trails the gauge there). Single-point
-      detection is weak for both models. At 1-in-3 a point
-      catches one to three of its gauge's events with one to five false alarms, and the
-      models disagree on which years those are. This is the basis for requiring a consensus
-      of points and for judging the trigger at window level.</p>
+    <p>""" + station_prose + """</p>
     <details class="supp"><summary>Event matching per gauge: hit and false-alarm rates on 1-in-3 crossings</summary>
     <div class="supp-body">
 """ + gauge_block + """
@@ -234,40 +263,52 @@ tl_rows = "".join(
 figs_years = "".join(
     f'    <figure><img src="figs/l_years_{s}_{rv}.png{V}" alt="{w}: when each model would have flagged, every year 1999 to 2023"></figure>\n'
     for s, rv, w in (("deyr", "juba", "Deyr Juba"), ("deyr", "shabelle", "Deyr Shabelle"), ("gu", "juba", "Gu Juba"), ("gu", "shabelle", "Gu Shabelle")))
+
+
+def _lead(r, key):
+    return (datetime.fromisoformat(r["onset3"]) - datetime.fromisoformat(r[key])).days if r[key] else None
+
+
+def _days(v):
+    return f"{rng(v, '{:d}')} d" if v else ""
+
+
+_tl = []
+for _w in ("Deyr Juba", "Deyr Shabelle", "Gu Juba", "Gu Shabelle"):
+    _rs = [r for r in tla if r["window"] == _w]
+    for _name, _key, _arch in (("Google reanalysis", "google_rean", None), ("GloFAS v5 reanalysis", "glofas_v5_rean", None),
+                               ("Google forecast", "google_issue", "google_archive"), ("GloFAS v4 forecast", "glofas_v4_issue", "v4_archive")):
+        _in = [r for r in _rs if _arch is None or r[_arch]]
+        _fl = [r for r in _in if r["gauge_flood"]]
+        _nf = [r for r in _in if not r["gauge_flood"] and r["gauges_reporting"]]
+        _ld = [x for x in (_lead(r, _key) for r in _fl) if x is not None]
+        _b, _a = [x for x in _ld if x >= 1], [-x for x in _ld if x < 1]
+        _tl.append(f"<tr><td>{_w}</td><td>{_name}</td><td>{len(_ld)} of {len(_fl)}</td>"
+                   f"<td>{len(_b)}{' (' + _days(_b) + ')' if _b else ''}</td><td>{len(_a)}{' (' + _days(_a) + ')' if _a else ''}</td>"
+                   f"<td>{sum(r[_key] is not None for r in _nf)} of {len(_nf)}</td></tr>")
+tl_summary = "".join(_tl)
 timeline = f"""    <h2>When each model would have flagged, year by year</h2>
     <p>One timeline per window, one row per year from 1999 to 2023, on calendar dates within
       the season. Each model runs the window's point count over 1-in-3 station levels fitted
-      on its own reanalysis, rather than the adopted 1-in-4 to 1-in-6, so this is the earliest
+      on its own reanalysis, rather than the adopted 1-in-4 to 1-in-7, so this is the earliest
       a flag could reasonably have come; the years without a gauge flood show what that
       costs in extra flags. Diamonds are the first day the reanalysis crossed (Google in blue,
       GloFAS v5 in teal). Triangles are the first forecast issue that crossed at leads 1 to 7:
-      the Google reforecast covers 2016 to mid-2023, the GloFAS v4 reforecast 2003 to 2023 at
+      the Google reforecast covers 2016 onwards, the GloFAS v4 reforecast 2003 to 2023 at
       two issues a week. The grey band runs from the gauges' two-gauge 1-in-3 crossing to
       their 1-in-5 crossing, and an asterisk marks a severe year. The text at right gives
       days before or after the gauges' 1-in-3 crossing, or, in years without a gauge flood,
       which models flagged. The Juba gauges did not report in 1999 to 2001 and the Shabelle
       gauges in 1999.</p>
 """ + figs_years + """
-    <p>On the Shabelle the models are early. In Deyr, Google crosses in five of the six flood
-      years, 7 to 16 days before onset, and misses 2020; GloFAS v5 crosses in five, between 2
-      days after and 7 days before, and misses 2008. In Gu, GloFAS v5 crosses in six of seven
-      flood years, all before onset (2 to 24 days); Google crosses in six, four of them before
-      onset (9 to 32 days) and two after. Each model flags one to three of the fifteen or
-      sixteen Shabelle years without a gauge flood. On the Juba the models are late or absent.
-      In Deyr both cross in three of the five flood years, GloFAS v5 1 to 2 days before onset
-      and Google between 4 days after and 5 days before, and each flags four of the eighteen
-      years without a gauge flood. In Gu both cross in five of six flood years but only once
-      before onset (2010); in 2016, 2018 and 2020 they cross 1 to 5 days after, and in 2023
-      Google crosses more than a month after and GloFAS v5 not at all.</p>
-    <p>The forecast issues run ahead of the reanalysis on the Shabelle: the Google forecast
-      crossed 15 to 24 days before onset in Gu 2016, 2018 and 2020 and 13 days before in Deyr
-      2019, and the GloFAS v4 forecast 12 to 13 days before in Deyr 2014 and 2019. On the Juba
-      in Gu the v4 issues come 5 to 7 days after onset in 2016, 2018 and 2020, and the Google
-      issues 1 to 4 days before. Compared with the adopted return periods used in the SWALIM
-      comparison above, 1-in-3 adds a few days of lead on the Shabelle, up to a week for
-      GloFAS v5 in Deyr, at the cost of one to three extra flags per window in years without a
-      gauge flood. On the Juba in Deyr it raises the non-flood flags to four in eighteen years
-      for each model without catching the two remaining flood years.</p>
+    <p>The table counts, per window and record, the flood years in which the rule was met at
+      1-in-3, how many of those came before the day the second gauge crossed and by how many
+      days, how many came on that day or after it, and the years without a gauge flood in
+      which the rule was met. Forecast rows count only the years the archive covers.</p>
+    <div class="tablewrap">
+    <table class="data" style="font-size:12.5px"><thead><tr><th>window</th><th>record</th><th>flood years met</th>
+      <th>before the second gauge</th><th>on the day or after</th><th>met in years without a gauge flood</th></tr></thead>
+    <tbody>""" + tl_summary + """</tbody></table></div>
     <details class="supp"><summary>Every year in a table: dates and leads</summary>
     <div class="supp-body">
     <p>Dates are the first day the rule crossed (reanalysis) or the first issue that crossed
@@ -285,6 +326,18 @@ t = replace_section(t, "model-timeline", timeline, "    <h2>Open items before a 
 # ------------------------------------------------------------------ 4. observational fallback
 lev = {s["window"]: s["levels"] for s in obs["summary"]}
 sm = {s["window"]: s for s in obs["summary"]}
+_bt = sorted(r["bank1_vs_trigger"] for r in obs["rows"] if r["bank1"] and r["trigger"] and r["bank1_vs_trigger"] is not None)
+assert _bt and min(_bt) >= 0, _bt
+_same = [f"{r['window'].split()[0]} {r['year']} on the {r['window'].split()[1]}" for r in obs["rows"]
+         if r["bank1"] and r["trigger"] and r["bank1_vs_trigger"] == 0]
+_pos = [x for x in _bt if x > 0]
+_bt_txt = f"{min(_pos)} to {max(_pos)} days earlier" + (f", and on the same day in {' and '.join(_same)}" if _same else "")
+_n_env = len(metrics["envelope"]["activations"])
+# the paragraph below names the seasons; it holds only while these are the facts
+assert all(not s_["recovered_by_bank_full"] for s_ in obs["summary"]), "a benchmark season is recovered by bank full: rewrite the paragraph"
+assert ({(s_["window"], tuple(s_["added_outside_benchmark_by_bank_full"])) for s_ in obs["summary"] if s_["added_outside_benchmark_by_bank_full"]}
+        == {("Deyr Shabelle", (2015,)), ("Gu Shabelle", (2015, 2021))})
+assert not ({2015, 2021} & set(metrics["envelope"]["activations"]))
 fallback = f"""    <h2>An observational fallback: bank full at the gauges</h2>
     <p>SWALIM publishes an official bank-full level for each gauge, the reading at which the
       river tops its banks (Juba: {lev['Deyr Juba']}; Shabelle: {lev['Deyr Shabelle']}), and
@@ -304,21 +357,21 @@ fallback = f"""    <h2>An observational fallback: bank full at the gauges</h2>
     <p>Where a gauge reached bank full in a benchmark flood, it did so between 9 days before
       and 9 days after the 1-in-5 crossing: Deyr Shabelle 2006, 2019 and 2023 at 1 day before, 3 days after and 7 days
       before; Gu Shabelle 2016 and 2020 on the day and Gu Shabelle 2023 at 9 days before; Deyr
-      Juba 2023 at 9 days after. In every one of those seasons except Gu 2023 on the Shabelle the
-      forecast trigger had already crossed, 2 to 12 days earlier. No Juba gauge has read bank full in Gu in the record. Bank full confirms a
+      Juba 2023 at 9 days after. In every one of those seasons the trigger's rule had been met on
+      its record by then: {_bt_txt}. No Juba gauge has read bank full in Gu in the record. Bank full confirms a
       flood; it does not warn of one.</p>
-    <p>Behind the adopted trigger the fallback recovers one benchmark season, Gu 2023 on the
-      Shabelle (Belet Weyne at bank full on 9 May, 9 days before the gauges crossed 1-in-5 on 18 May). It
+    <p>Behind the adopted trigger the fallback recovers no benchmark season: the trigger's
+      rule is met on its record in every benchmark season in which a gauge read bank full. It
       adds three seasons the two-gauge benchmark does not call floods: Deyr 2015 and Gu 2015
       on the Shabelle, and Gu 2021 at Belet Weyne. All three had flooding. Gu 2021 is the
       flood the benchmark misses because the gauge is censored at bank full; SWALIM reported
       flooding upstream of Belet Weyne and EM-DAT records 400,000 people affected. In both
       2015 seasons SWALIM issued high-risk watches or a Flood Alert, with floods reported at
-      Jamame and Jilib. The fallback would therefore have released funds in four seasons the
-      forecast trigger did not (Gu 2015, Deyr 2015, Gu 2021 and Gu 2023, all on the
+      Jamame and Jilib. The fallback would therefore have released funds in three seasons the
+      forecast trigger did not (Gu 2015, Deyr 2015 and Gu 2021, all on the
       Shabelle), each time at or after the point where the river was already over its banks.
       In 2015 and 2021 no window activated at all, so the envelope's activation rate would
-      rise from 8 to 10 years in 25, about 1-in-2.6.</p>
+      rise from {_n_env} to {_n_env + 2} years in 25, about 1-in-{26 / (_n_env + 2):.1f}.</p>
     <p>The high-risk level is too loose to release funds on its own. Two Juba gauges at the
       high-risk level occurs in seven Deyr seasons (2006, 2011, 2014, 2017, 2019, 2022,
       2023), three of them (2011, 2019, 2022) in seasons without a two-gauge flood. Two Shabelle gauges at the high-risk

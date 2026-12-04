@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import somlib as L
 
-MODELS = ["google_grrr", "glofas_v5", "glofas_v4"]
+MODELS = ["google_grrr_2026_11", "glofas_v5", "glofas_v4"]
 out = []
 for river in ("juba", "shabelle"):
     for season in ("deyr", "gu"):
@@ -30,8 +30,8 @@ json.dump(out, open("rp3_corr.json", "w"), indent=1)
 df = pd.DataFrame(out)
 print("per station: Spearman rho of seasonal peaks over the gauge's own 1-in-3+ seasons (n = seasons used)")
 for _, r in df.iterrows():
-    print(f"  {r.season:4} {r.river:9} {r.station:12} n={r.n_flood_seasons:2d} | Google {r.google_grrr} (n{r.google_grrr_n}) | v5 {r.glofas_v5} (n{r.glofas_v5_n}) | v4 {r.glofas_v4} (n{r.glofas_v4_n})")
+    print(f"  {r.season:4} {r.river:9} {r.station:12} n={r.n_flood_seasons:2d} | Google {r.google_grrr_2026_11} (n{r.google_grrr_2026_11_n}) | v5 {r.glofas_v5} (n{r.glofas_v5_n}) | v4 {r.glofas_v4} (n{r.glofas_v4_n})")
 print("\nper window: median across stations")
 for (s, rv), g in df.groupby(["season", "river"]):
-    print(f"  {s:4} {rv:9} | Google {g.google_grrr.median():.2f} | v5 {g.glofas_v5.median():.2f} | v4 {g.glofas_v4.median():.2f}")
+    print(f"  {s:4} {rv:9} | Google {g.google_grrr_2026_11.median():.2f} | v5 {g.glofas_v5.median():.2f} | v4 {g.glofas_v4.median():.2f}")
 print("\nall stations pooled, median:", {m: round(df[m].median(), 2) for m in MODELS})

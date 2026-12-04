@@ -21,6 +21,7 @@ PAGE = S.parents[1] / "pages/trigger-single-model/index.html"
 DET = {(d["river"], d["season"], d["year"]): d
        for d in json.loads((S / "trigger_detail.json").read_text(encoding="utf-8"))}
 G24 = json.loads((S / "gu2024_issue.json").read_text(encoding="utf-8"))
+G24T = json.loads((S / "gu2024_trigger.json").read_text(encoding="utf-8"))   # the Google record on Gu 2024 (trigger_detail.py)
 TL = {(t["season"], t["river"]): t for t in json.loads((S / "swalim_timeline.json").read_text(encoding="utf-8"))}
 
 # (river, season, year): what happened | SWALIM moderate | SWALIM high | SWALIM bank full or overflow
@@ -150,9 +151,9 @@ for (_r, _s, _y), _v in NARR.items():
 NA = "not available: record ends 2023"
 NONE6 = (None, [], 0, None, [], 0)
 HAND = {
-    ("juba", "gu", 2024): {"n_points": 4, "trigger": (NA,) + NONE6[1:], "v5": (NA,) + NONE6[1:],
+    ("juba", "gu", 2024): {"n_points": 4, "trigger": tuple(G24T["juba"]), "v5": (NA,) + NONE6[1:],
                            "v4_fc_issue": G24["juba"]["v4_fc_issue"]},
-    ("shabelle", "gu", 2024): {"n_points": 3, "trigger": (NA,) + NONE6[1:], "v5": (NA,) + NONE6[1:],
+    ("shabelle", "gu", 2024): {"n_points": 3, "trigger": tuple(G24T["shabelle"]), "v5": (NA,) + NONE6[1:],
                                "v4_fc_issue": G24["shabelle"]["v4_fc_issue"]},
 }
 MUTED = "<span style='color:var(--n7)'>"
@@ -203,6 +204,36 @@ def lag(swalim_iso, act_date_str, year):
     n = (a - b).days
     return f"{n:+d}" if n else "0"
 
+
+# ---- counts stated in the prose ---------------------------------------------
+_both = [t_ for t_ in TL.values() if " d before " in t_["vs_trigger"]]
+N_SW_FIRST = sum(t_["vs_trigger"].startswith("SWALIM") for t_ in _both)
+N_MODEL_FIRST = len(_both) - N_SW_FIRST
+assert (N_SW_FIRST, N_MODEL_FIRST) == (8, 2), "the paragraph on who was first lists these seasons by name: rewrite it"
+N_SW_FIRST, N_MODEL_FIRST = "eight", "two"
+_only = sorted((t_["season"], t_["river"]) for t_ in TL.values() if t_["vs_trigger"].startswith("SWALIM only"))
+assert _only == [("Deyr 2014", "Juba"), ("Deyr 2019", "Juba"), ("Gu 2021", "Juba"), ("Gu 2021", "Shabelle"), ("Gu 2024", "Shabelle")], _only
+assert lag("2024-05-09", G24["juba"]["v4_fc_issue"][0], 2024) == "-3", G24["juba"]["v4_fc_issue"]
+
+
+def _station_counts():
+    """Per record: station-seasons to 2023 with a SWALIM flag for the gauge, split by whether the
+    record crossed that station's threshold before, on, or after SWALIM's first flag, or never."""
+    rows = json.loads((S / "swalim_station_timeline.json").read_text(encoding="utf-8"))
+    out, n = {}, 0
+    for k in ("google", "glofas_v5", "v4_issue"):
+        c = [0, 0, 0, 0]; n = 0
+        for r in rows:
+            sw = [v[0] for v in r["swalim"].values() if v and v[0]]
+            if r["year"] > 2023 or not sw:
+                continue
+            n += 1
+            c[3 if r[k] is None else 0 if r[k] < min(sw) else 1 if r[k] == min(sw) else 2] += 1
+        out[k] = c
+    return out, n
+
+
+ST, N_ST = _station_counts()
 
 # ---- the short table: who flagged first ------------------------------------
 short_rows = []
@@ -262,15 +293,14 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
       ensemble median had enough points over their thresholds at some lead of 1 to 7 days.
       v4 is not the Gu model and is not shown on Gu rows. The grey band marks the gauges' own
       two-gauge 1-in-3 and 1-in-5 crossings.</p>
-    <figure><img src="figs/k_swalim_timeline.png?v=202609190000" alt="Timeline of SWALIM bulletins, the window's model and, in Deyr, the GloFAS v4 forecast per flood season">
+    <figure><img src="figs/k_swalim_timeline.png?v=202612040000" alt="Timeline of SWALIM bulletins, the window's model and, in Deyr, the GloFAS v4 forecast per flood season">
       <figcaption>Each row is one river-season. Upper track: SWALIM's first bulletin flagging
         risk (open circle) and the bulletins that first reported the moderate, high and bank
         full steps. Lower track: the first day the window's model crossed on its reanalysis
         (diamond: GloFAS v5 in Deyr, Google in Gu) and, in Deyr only, the GloFAS v4 forecast's
         first issue with enough points over (triangle). The text at right gives the days between
         SWALIM's first bulletin and the model, and in grey between SWALIM and the v4
-        issue. Gu 2024 is beyond the Google record, so no model is compared there and SWALIM
-        alone is shown. Deyr 2020's SWALIM bulletin concerned the September flood at Belet
+        issue. Deyr 2020's SWALIM bulletin concerned the September flood at Belet
         Weyne, before the Deyr window; Deyr 2006's SWALIM issues 2 to 7 are not on
         ReliefWeb, so its first flag may have been earlier than shown.</figcaption></figure>
     <p>The action window is 1 to 7 days before the flood and readiness 8 to 12. The chart
@@ -278,7 +308,7 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
       two-gauge 1-in-3 level was first crossed, not the peak. The trigger's date is the day
       the modelled flow crossed; in operation the forecast would have added up to 7 days to
       it. The GloFAS v4 issue date is the operational measure.</p>
-    <figure><img src="figs/k_swalim_window.png?v=202609190000" alt="Lead time of each flag before the gauges' 1-in-3 crossing">
+    <figure><img src="figs/k_swalim_window.png?v=202612040000" alt="Lead time of each flag before the gauges' 1-in-3 crossing">
       <figcaption>Days between each flag and the gauges' first two-gauge 1-in-3 crossing, one
         row per flood season with a gauge event (Deyr 2019 Juba and Gu 2021 have none). Green:
         the action window, 1 to 7 days before onset; pale green: readiness, 8 to 12 days.
@@ -293,24 +323,25 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
       issue was in the action window in 2023 on the Juba (4 days before onset), in the readiness
       window in 2014 and 2019 on the Shabelle (8 and 12 days), and on or after onset or absent in
       the other seasons. The reanalysis trigger's own day was inside the action window in Deyr 2006
-      on the Juba and in Deyr 2014, Deyr 2019 and Gu 2020 on the Shabelle; it was on or after onset
-      in five seasons (Deyr 2006 and Deyr 2023 on the Shabelle, Deyr 2023 and Gu 2020 on the Juba,
-      Gu 2016 on the Shabelle), which is the gap a 1 to 7 day forecast has to close; and it was
-      never reached in Deyr 2014 on the Juba and in Deyr 2020 and Gu 2023 on the Shabelle.</p>
-    <p>Where both flagged, SWALIM was first in six river-seasons and the window's model in
-      two. SWALIM's lead was 2 to 3
-      days in Deyr 2006, Deyr 2014 and Gu 2020, and 9 and 20 days in Deyr 2023, when its 20 October
+      on the Juba and in Deyr 2014 and Deyr 2019 on the Shabelle; it was on or after onset in
+      eight seasons (Deyr 2006 and Deyr 2023 on the Shabelle, Deyr 2023 on the Juba, Gu 2016, Gu 2020
+      and Gu 2023 on the Shabelle, Gu 2020 and Gu 2024 on the Juba), which is the gap a 1 to 7 day
+      forecast has to close; and it was never reached in Deyr 2014 on the Juba and in Deyr 2020 and
+      Gu 2024 on the Shabelle.</p>
+    <p>Where both flagged, SWALIM was first in {N_SW_FIRST} river-seasons and the window's model in
+      {N_MODEL_FIRST}. SWALIM's lead was 2 days in Deyr 2006 and Deyr 2014 on the Shabelle, 8 and 12 days in
+      Gu 2020, 1 day in Gu 2023 on the Shabelle, 2 days in Gu 2024 on the Juba, and 9 and 20 days in Deyr 2023, when its 20 October
       alert asked for anticipatory action and GloFAS v5 crossed on 29 October on the Juba and 10
       November on the Shabelle. GloFAS v5 led in Deyr 2019 on the Shabelle by 9 days and in Deyr
-      2006 on the Juba by 2 days, where SWALIM's earlier issues are missing. In four flood seasons
+      2006 on the Juba by 2 days, where SWALIM's earlier issues are missing. In five river-seasons
       SWALIM flagged and the model never crossed: GloFAS v5 in Deyr 2014 and Deyr 2019 on the Juba,
-      Google in Gu 2021 on both rivers and Gu 2023 on the Shabelle. In Deyr 2020 on the Shabelle
+      Google in Gu 2021 on both rivers and in Gu 2024 on the Shabelle. In Deyr 2020 on the Shabelle
       the model did not cross either, and SWALIM's only bulletin concerned the September flood.
       Gu 2016 has no SWALIM bulletin at all.</p>
     <p>The GloFAS v4 forecast, which is what would run live, is earlier than SWALIM where it crosses at all
       in Deyr: by 3 days in Deyr 2014 and 20 days in Deyr 2019 on the Shabelle, with SWALIM ahead
       in Deyr 2014 on the Juba (8 days) and Deyr 2023 on the Juba (1 day). On the Juba in Gu, where
-      v4 is not the window's model, the same replay was 4 days behind SWALIM in 2020 and 4 days
+      v4 is not the window's model, the same replay was 4 days behind SWALIM in 2020 and 3 days
       ahead in 2024. No v4 issue had a point over its level in Gu 2020, Deyr 2023 or Gu 2024 on the
       Shabelle, three seasons in which SWALIM reported bank full at Belet Weyne. Most of SWALIM's
       archived bulletins up to 2021 are Flood Updates written once a river was already at the high
@@ -329,12 +360,12 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
       reading, which is most of 2006 and 2019 to 2021. The 2024 weekly bulletins are read
       from their published readings only, because their prose mixes forecasts and
       look-backs to earlier years.</p>
-    <figure><img src="figs/k_swalim_station_shabelle.png?v=202609190000" alt="Shabelle: SWALIM's reported levels at each gauge against the gauge record and the models">
+    <figure><img src="figs/k_swalim_station_shabelle.png?v=202612040000" alt="Shabelle: SWALIM's reported levels at each gauge against the gauge record and the models">
       <figcaption>Shabelle. Upper track: SWALIM's reported levels for that gauge. Lower
         track: the models over that station's own threshold. Grey band: that gauge's own
         1-in-3 to 1-in-5 crossings. Deyr 2020's bulletins concern the September flood at
         Belet Weyne, before the Deyr window opens.</figcaption></figure>
-    <figure><img src="figs/k_swalim_station_juba.png?v=202609190000" alt="Juba: SWALIM's reported levels at each gauge against the gauge record and the models">
+    <figure><img src="figs/k_swalim_station_juba.png?v=202612040000" alt="Juba: SWALIM's reported levels at each gauge against the gauge record and the models">
       <figcaption>Juba, same layout.</figcaption></figure>
     <p>Of the 55 station-seasons, 39 have a bulletin naming that gauge and 21 record it at
       bank full. Belet Weyne and Jowhar are named in 8 of their 9 seasons, Bulo Burti in 6;
@@ -349,12 +380,10 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
       never crossed its own 1-in-3, which matches the bulletins describing flooding there
       from breakages at Baarey, Moyko and Mandheere rather than from the river topping its
       banks.</p>
-    <p>Against SWALIM's first flag for the same gauge, over the 34 station-seasons up to
-      2023, Google crossed that station's threshold earlier in 15, on the same day in 2,
-      later in 8 and never in 9. GloFAS v5 was earlier in 12, on the same day in 1, later in 12 and never in 9. The GloFAS v4 forecast issue was earlier in 7, same day in 3, later in 7
-      and absent in 17. At station level the models therefore lead SWALIM about as often as
-      they trail it, and the trigger's advantage at river level comes from requiring several
-      points rather than from any one gauge being called early.</p>
+    <p>Against SWALIM's first flag for the same gauge, over the {N_ST} station-seasons up to
+      2023, Google crossed that station's threshold earlier in {ST['google'][0]}, on the same day in {ST['google'][1]},
+      later in {ST['google'][2]} and never in {ST['google'][3]}. GloFAS v5 was earlier in {ST['glofas_v5'][0]}, on the same day in {ST['glofas_v5'][1]}, later in {ST['glofas_v5'][2]} and never in {ST['glofas_v5'][3]}. The GloFAS v4 forecast issue was earlier in {ST['v4_issue'][0]}, same day in {ST['v4_issue'][1]}, later in {ST['v4_issue'][2]}
+      and absent in {ST['v4_issue'][3]}.</p>
     <details class="supp"><summary>Full record: the bulletins, the points over and the peaks</summary>
     <div class="supp-body">
     <p>For each river-season the table gives what happened at the gauges, the bulletin that
@@ -378,6 +407,14 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
 """ + full_table + """
     </div></details>
 """
+
+# the section is a plain string: fill the computed counts
+_fill = {"{N_SW_FIRST}": N_SW_FIRST, "{N_MODEL_FIRST}": N_MODEL_FIRST, "{N_ST}": N_ST}
+_fill.update({"{ST['%s'][%d]}" % (k, i): v[i] for k, v in ST.items() for i in range(4)})
+for _k, _v in _fill.items():
+    assert _k in section, _k
+    section = section.replace(_k, str(_v))
+assert "{ST[" not in section and "{N_" not in section
 
 t = PAGE.read_text(encoding="utf-8")
 # headings carry ids once toc_inject has run, so match loosely

@@ -52,10 +52,15 @@ summary = "".join(f"<tr><td>{lab}</td><td{C}>{count(k, lambda x: x >= 8)}</td><t
 detail = "".join(f"<tr><td style='white-space:nowrap'>{label(o)}</td><td style='white-space:nowrap'>{o['inundation'] or 'below 1-in-' + str(RP)}</td>{cells(o, 'gauge')}{cells(o, 'reanalysis')}{cells(o, 'forecast')}</tr>" for o in lead)
 below = ", ".join(label(o) for o in lead if not o["inundation"])
 
+_nv = [label(o) for o in with_in if o["reanalysis_lead"] is None]
+rean_never = f"never met the rule in {' or '.join(_nv)} and " if _nv else ""
+# the sentence on the SWALIM gauges below is written for these leads
+assert sorted(o["gauge_lead"] for o in with_in) == [-3, 2, 6, 10, 13], [o["gauge_lead"] for o in with_in]
+assert all(o["season"] == "deyr" for o in with_in if (o["forecast_lead"] or -1) >= 8), "prose says: all Deyr on GloFAS v4"
 block = f'''    <p id="lead-to-inundation"><strong>Does the trigger catch the inundation ahead of time?</strong> The question is
       asked only for the seasons the two-SWALIM-gauge rule calls a flood on either river, {n} of them
-      with a forecast archive (Google Flood Hub 2016&ndash;2023 in Gu, GloFAS v4 2003&ndash;2023 in
-      Deyr). In {n_in} of the {n}, exposure across the 14 districts reached its own 1-in-{RP} level, so an
+      with a forecast archive (Google Flood Hub from 2016 in Gu, GloFAS v4 from 2003 in
+      Deyr; seasons to 2023). In {n_in} of the {n}, exposure across the 14 districts reached its own 1-in-{RP} level, so an
       inundation day exists; in the other {n - n_in} it stayed below ({below}). The inundation day is the
       crossing, not the peak: the peak exposure came 0 to 20 days after it (the same day in Deyr
       2014, 20 days later in Deyr 2023). Three dated records are set against the
@@ -75,12 +80,11 @@ block = f'''    <p id="lead-to-inundation"><strong>Does the trigger catch the in
     <figure><img src="figs/floodscan_timeline.png" alt="Per flood season: SWALIM second gauge, reanalysis rule and first forecast issue, in days before or after FloodScan inundation"><figcaption>The {n_in} seasons with an inundation day. Day 0 is the day FloodScan flood exposure across the 14 anticipatory-action districts went over its own 1-in-{RP} level; each mark is a record's earliest date on either river, before the inundation to the left and after it to the right. A cross at the left edge means the record never met its rule that season.</figcaption></figure>
     <p>The forecasts came eight days or more before the inundation in {count("forecast", lambda x: x >= 8)} of the {n_in} seasons
       ({yrs("forecast", lambda x: x >= 8)}), all Deyr on GloFAS v4; on the day or up to seven days before in
-      {count("forecast", lambda x: 0 <= x < 8)} ({yrs("forecast", lambda x: 0 <= x < 8)}); and after it in {count("forecast", lambda x: x < 0)} ({yrs("forecast", lambda x: x < 0)}), the season
-      every source missed. The SWALIM gauges, the benchmark the rest of this page is scored
+      {count("forecast", lambda x: 0 <= x < 8)} ({yrs("forecast", lambda x: 0 <= x < 8)}); and after it in {count("forecast", lambda x: x < 0)} ({yrs("forecast", lambda x: x < 0)}). The SWALIM gauges, the benchmark the rest of this page is scored
       against, sit 2 to 13 days before the inundation and three days after it in Deyr 2017, a
       season the gauges called on the Juba while the exposure came on the Shabelle. The
-      reanalysis, the record the windows were calibrated on, never met the rule in Deyr 2017 or
-      Gu 2023 and met it a day after the crossing in Gu 2018.</p>
+      reanalysis, the record the windows were calibrated on, {rean_never}met the rule after the
+      crossing in {count("reanalysis", lambda x: x < 0)} ({yrs("reanalysis", lambda x: x < 0)}).</p>
     <div class="tablewrap">
     <table class="data">
     <thead><tr><th rowspan="2" style="vertical-align:bottom">season</th><th rowspan="2" style="vertical-align:bottom">exposure crossed 1-in-{RP}</th><th colspan="2"{C}>SWALIM gauges, 2nd over 1-in-3</th><th colspan="2"{C}>reanalysis rule met</th><th colspan="2"{C}>first forecast issue</th></tr>

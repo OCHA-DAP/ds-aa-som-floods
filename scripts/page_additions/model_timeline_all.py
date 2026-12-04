@@ -51,8 +51,8 @@ for river, season in L.WINDOWS:
     flood, severe, ok = L.benchmark(river, season)
     onset3 = L.gauge_crossings(river, season, 3)
     onset5 = L.gauge_crossings(river, season, 5)
-    rean = {m: L.first_crossing_dates(m, river, season, RP, n_req) for m in ("google_grrr", "glofas_v5")}
-    iss = {m: L.first_issue_dates(m, river, season, RP, n_req) for m in ("glofas_v4", "google_grrr")}
+    rean = {m: L.first_crossing_dates(m, river, season, RP, n_req) for m in ("google_grrr_2026_11", "glofas_v5")}
+    iss = {m: L.first_issue_dates(m, river, season, RP, n_req) for m in ("glofas_v4", "google_grrr_2026_11")}
     years = list(range(L.Y0, L.Y1 + 1))
     rows = []
     for y in years:
@@ -60,8 +60,8 @@ for river, season in L.WINDOWS:
         r = {"window": L.wname(river, season), "river": river, "season": season, "year": y,
              "gauge_flood": y in flood, "severe": y in severe, "gauges_reporting": y in ok,
              "onset3": o, "onset5": onset5.get(y),
-             "google_rean": rean["google_grrr"].get(y), "glofas_v5_rean": rean["glofas_v5"].get(y),
-             "google_issue": iss["google_grrr"][y][0] if y in iss["google_grrr"] else None,
+             "google_rean": rean["google_grrr_2026_11"].get(y), "glofas_v5_rean": rean["glofas_v5"].get(y),
+             "google_issue": iss["google_grrr_2026_11"][y][0] if y in iss["google_grrr_2026_11"] else None,
              "glofas_v4_issue": iss["glofas_v4"][y][0] if y in iss["glofas_v4"] else None,
              "v4_archive": y >= 2003, "google_archive": 2016 <= y <= 2023}
         rows.append(r)

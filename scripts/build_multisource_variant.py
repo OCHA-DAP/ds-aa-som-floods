@@ -32,6 +32,7 @@ Writes pages/trigger-single-model/. The published pages/trigger is untouched.
 """
 
 import json
+import os
 import re
 import shutil
 import sys
@@ -78,25 +79,25 @@ from src.utils import (  # noqa: E402
 
 SRC_PAGE = REPO / "pages" / "trigger" / "index.html"
 SRC_FIGS = REPO / "pages" / "trigger" / "figs"
-OUT = REPO / "pages" / "trigger-single-model"
+OUT = Path(os.environ.get("SOM_TRIGGER_OUT", REPO / "pages" / "trigger-single-model"))
 FIGS = OUT / "figs"
 PREFIX, STAGE = "ds-aa-som-floods/processed", "dev"
 
-MODELS = ["glofas_v5", "glofas_v4", "google_grrr", "geoglows"]
+MODELS = ["glofas_v5", "glofas_v4", "google_grrr_2026_11", "geoglows"]
 # Which models each switch state puts on display in the comparison
 # figures. GloFAS v4 is in neither (2026-08-31): v5 supersedes it on
 # magnitude and timing, and v4 survives only as the readiness reforecast.
 SET_MODELS = {
-    "base": ["glofas_v5", "google_grrr"],          # adopted set, on load
-    "all": ["glofas_v5", "google_grrr", "geoglows"],  # data-alt-src
+    "base": ["glofas_v5", "google_grrr_2026_11"],          # adopted set, on load
+    "all": ["glofas_v5", "google_grrr_2026_11", "geoglows"],  # data-alt-src
 }
 
-FC_MODELS = ["google_grrr", "glofas_v4"]
+FC_MODELS = ["google_grrr_2026_11", "glofas_v4"]
 READINESS_MODEL = "glofas_v4"
 READINESS_LEADS = (8, 12)
 ACTION_LEADS = (1, 7)
 RP_FLOOR = 3
-NICE = {"google_grrr": "Google GRRR", "glofas_v5": "GloFAS v5",
+NICE = {"google_grrr_2026_11": "Google GRRR", "glofas_v5": "GloFAS v5",
         "glofas_v4": "GloFAS v4", "geoglows": "GEOGloWS v2"}
 Y0, Y1 = TRIGGER_YEARS
 SPAN = set(range(Y0, Y1 + 1))
@@ -115,6 +116,10 @@ ALT2_SET = True              # data-alt2: without Google
 
 
 def load(name):
+    # the November 2026 Google model is written locally by scripts/google_model_update.py fetch
+    local = Path(os.environ.get("SOM_DATA_REPO", REPO)) / "data" / "processed" / f"{name}.parquet"
+    if "google_grrr_2026_11" in name and local.exists():
+        return pd.read_parquet(local)
     return stratus.load_parquet_from_blob(f"{PREFIX}/{name}.parquet", stage=STAGE)
 
 
@@ -153,7 +158,7 @@ any_flood, severe = envelope_search.benchmark_years_from_gauges(lv)
 def reforecast_band(lead_lo, lead_hi, sources):
     """Daily series per station over a lead band: ensemble median, best lead."""
     parts = []
-    for name, key in [("reforecast_google_grrr", "google_grrr"),
+    for name, key in [("reforecast_google_grrr_2026_11", "google_grrr_2026_11"),
                       ("reforecast_glofas_v4", "glofas_v4"),
                       ("reforecast_glofas_v4_lead8_12", "glofas_v4")]:
         if key not in sources:
@@ -201,7 +206,7 @@ def action_leg(basis, drop_google=False, drop_geoglows=False):
             return {"error": f"no forecast archive can carry a 1-in-{RP_FLOOR}"}
         span = set.intersection(*[fc_action_spans[m] & SPAN for m in models])
     if drop_google:
-        models = [m for m in models if m != "google_grrr"]
+        models = [m for m in models if m != "google_grrr_2026_11"]
         if not models:
             return {"error": "nothing left once Google is removed"}
     if drop_geoglows:
@@ -606,7 +611,7 @@ def draw_window_scores_fc(path):
     """The swap test on the forecast archives, common years, action leads."""
     if fc_action is None:
         return None
-    fmods = [m for m in ["glofas_v4", "google_grrr"] if m in fc_action_spans]
+    fmods = [m for m in ["glofas_v4", "google_grrr_2026_11"] if m in fc_action_spans]
 
     def season_cover(model, season):
         """Years this model's action-band archive actually covers the season."""
@@ -675,7 +680,7 @@ def draw_window_scores_fc(path):
         for m_ in mats:
             mats[m_].append(row[m_])
     labels = {"glofas_v4": "GloFAS v4" + chr(10) + "ens-median",
-              "google_grrr": "Google" + chr(10) + "GRRR"}
+              "google_grrr_2026_11": "Google" + chr(10) + "GRRR"}
     fig, axes = plt.subplots(1, 3, figsize=(11.8, 0.62 * len(ylab) + 2.4))
     for ax, met in zip(axes, ["POD", "FAR", "F1"]):
         summary_figures.heat(
@@ -1413,6 +1418,7 @@ tail_scripts = tail_scripts.replace(
     'var SRC_COLOR = { geoglows: "#8E5FA8", glofas_v5: "#B34036", '
     'glofas_v4: "#EB6834", google_grrr: "#2A78D6" };',
 )
+tail_scripts = tail_scripts.replace("google_grrr", "google_grrr_2026_11")
 # The template ships its own two-state controller. Strip it BEFORE appending,
 # otherwise both it and the controller below end up live and fight over the DOM
 # (that bug shipped: the published page carried two controllers and a stray

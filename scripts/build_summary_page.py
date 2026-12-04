@@ -18,6 +18,7 @@ prose is static; numbers, tables and the timestamp are generated.
 """
 
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -55,12 +56,12 @@ STAGE = "dev"
 # every product the selection search considers (scripts/model_selection.py),
 # so the comparison charts and the tie count cover the same field the choice
 # was made in
-MODELS = ["glofas_v5", "glofas_v4", "google_grrr", "geoglows"]
+MODELS = ["glofas_v5", "glofas_v4", "google_grrr_2026_11", "geoglows"]
 # Product and version on every label: GloFAS appears as two versions, so
 # naming the others without a version made four columns look like four
 # unrelated products.
 NICE = {
-    "google_grrr": "Google GRRR",
+    "google_grrr_2026_11": "Google GRRR",
     "glofas_v5": "GloFAS v5",
     "glofas_v4": "GloFAS v4",
     "geoglows": "GEOGloWS v2",
@@ -70,6 +71,10 @@ MIN_LAG, MAX_LAG, MIN_OBS = -10, 30, 60
 
 
 def load(name):
+    # the November 2026 Google model is written locally by scripts/google_model_update.py fetch
+    local = Path(os.environ.get("SOM_DATA_REPO", REPO)) / "data" / "processed" / f"{name}.parquet"
+    if "google_grrr_2026_11" in name and local.exists():
+        return pd.read_parquet(local)
     return stratus.load_parquet_from_blob(f"{PREFIX}/{name}.parquet", stage=STAGE)
 
 
@@ -95,7 +100,7 @@ def table(headers, rows):
 def load_reforecast():
     """Forecast archives for the lead-time chart, tagged with a source key."""
     parts = []
-    for name, key in [("reforecast_google_grrr", "google_grrr"),
+    for name, key in [("reforecast_google_grrr_2026_11", "google_grrr_2026_11"),
                       ("reforecast_glofas_v4", "glofas_v4")]:
         try:
             d = load(name)
@@ -388,14 +393,14 @@ fc_daily, fc_spans = forecast_daily()
 variants = {}
 FIELDS = [
     ("reanalysis", MODELS, dd, span),
-    ("forecast", ["google_grrr", "glofas_v4"], fc_daily, None),
+    ("forecast", ["google_grrr_2026_11", "glofas_v4"], fc_daily, None),
 ]
 for basis, field, frame, basis_span in FIELDS:
     if frame is None:
         continue
     for with_google in (True, False):
         off_target = False
-        models_here = [m for m in field if with_google or m != "google_grrr"]
+        models_here = [m for m in field if with_google or m != "google_grrr_2026_11"]
         if not models_here:
             continue
         if basis == "forecast":
@@ -593,7 +598,7 @@ data["n_tied_assignments"] = n_tied
 # what the trigger looks like with Google off the table: same search, smaller
 # field. Google is one provider with a 7-day horizon and a 2016-2023 reforecast,
 # so the cost of dropping it is worth stating.
-_no_google = {k: [c for c in v if c["model"] != "google_grrr"]
+_no_google = {k: [c for c in v if c["model"] != "google_grrr_2026_11"]
               for k, v in _cands.items()}
 _ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe)
 no_google = None
@@ -784,7 +789,7 @@ n_v5_ahead, n_gauges = 0, 0
 if not _sc.empty:
     for st in _sc.station.unique():
         a = _sc[(_sc.station == st) & (_sc.source == "glofas_v5")]
-        b = _sc[(_sc.station == st) & (_sc.source == "google_grrr")]
+        b = _sc[(_sc.station == st) & (_sc.source == "google_grrr_2026_11")]
         if a.empty or b.empty:
             continue
         n_gauges += 1

@@ -53,7 +53,7 @@ from src.plots import apply_chart_style, style_ax  # noqa: E402
 from src.utils import episodes, weibull_level, weibull_threshold  # noqa: E402
 
 NICE = {
-    "google_grrr": "Google",
+    "google_grrr_2026_11": "Google",
     "glofas_v5": "GloFAS v5",
     "glofas_v4": "GloFAS v4",
     "geoglows": "GEOGloWS",
@@ -269,7 +269,7 @@ def fig_skill(ctx, figdir):
     scores = pd.DataFrame(ctx["station_scores"])
     if scores.empty:
         return None
-    sources = [s for s in ["glofas_v5", "google_grrr"]
+    sources = [s for s in ["glofas_v5", "google_grrr_2026_11"]
                if s in set(scores.source)]
     rs = rows()
     ylabels, pod, far = [], [], []
@@ -298,7 +298,7 @@ def fig_correlation(ctx, figdir):
     rho = ctx.get("rho") or {}
     if not rho:
         return None
-    sources = [s for s in ["glofas_v5", "google_grrr"]
+    sources = [s for s in ["glofas_v5", "google_grrr_2026_11"]
                if any(k[2] == s for k in rho)]
     rs = rows()
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 0.52 * len(rs) + 2.0))
@@ -489,7 +489,7 @@ def fig_forecast(ctx, figdir):
     if fc is None or fc.empty:
         return None
     rs = rows()
-    sources = [s for s in ["google_grrr", "glofas_v4"] if s in set(fc.source_key)]
+    sources = [s for s in ["google_grrr_2026_11", "glofas_v4"] if s in set(fc.source_key)]
     if not sources:
         return None
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 0.52 * len(rs) + 2.2), sharey=True)

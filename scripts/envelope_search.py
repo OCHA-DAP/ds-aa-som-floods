@@ -24,6 +24,7 @@ Writes nothing. The chosen configuration is recorded in src/constants.py
 """
 
 import itertools
+import os
 import sys
 from pathlib import Path
 
@@ -61,6 +62,10 @@ WINDOWS = [(r, s) for r in TRIGGER_STATIONS for s in SEASONS]
 
 
 def load(name):
+    # the November 2026 Google model is written locally by scripts/google_model_update.py fetch
+    local = Path(os.environ.get("SOM_DATA_REPO", REPO)) / "data" / "processed" / f"{name}.parquet"
+    if "google_grrr_2026_11" in name and local.exists():
+        return pd.read_parquet(local)
     return stratus.load_parquet_from_blob(f"{PREFIX}/{name}.parquet", stage=STAGE)
 
 

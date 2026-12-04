@@ -70,7 +70,7 @@ rf = L.reforecast("glofas_v4")
 rf = rf[rf.leadtime_days.between(1, 7)]
 med_iv = rf.groupby(["issued_time", "valid_time", "station"]).discharge.median().unstack("station")
 med = med_iv.groupby(level="valid_time").max()          # most alarming issue per valid day
-daily = {m: L.daily(m).pivot_table(index="date", columns="station", values="discharge") for m in ("google_grrr", "glofas_v5")}
+daily = {m: L.daily(m).pivot_table(index="date", columns="station", values="discharge") for m in ("google_grrr_2026_11", "glofas_v5")}
 
 out = []
 for river, season, year in ROWS:
@@ -87,4 +87,12 @@ for river, season, year in ROWS:
     out.append(rec)
     print(f"{river:9s} {season:5s} {year} | trigger {rec['trigger'][:2]} | v4 issue {rec['v4_fc_issue'][:3]} | v5 {rec['v5'][:2]}")
 (S / "trigger_detail.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+# Gu 2024 lies after the design years: the Google record covers it, the GloFAS v5 one does not
+g24 = {}
+for river in ("juba", "shabelle"):
+    cfg = TRIGGER_CONFIG[(river, "gu")]
+    g24[river] = first_activation(daily[cfg["source"]], L.model_thresholds(cfg["source"], river, "gu", cfg["rp"]),
+                                  cfg["n_req"], "gu", 2024)
+    print(f"{river:9s} gu    2024 | trigger {g24[river][:2]}")
+(S / "gu2024_trigger.json").write_text(json.dumps(g24, indent=1), encoding="utf-8")
 print("wrote trigger_detail.json")

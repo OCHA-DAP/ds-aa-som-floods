@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import somlib as L
 
-MODELS = ["google_grrr", "glofas_v5"]
+MODELS = ["google_grrr_2026_11", "glofas_v5"]
 lv = L.levels()
 out = []
 for river in ("juba", "shabelle"):
@@ -39,9 +39,9 @@ json.dump(out, open("rp3_track.json", "w"), indent=1)
 df = pd.DataFrame(out)
 print("per station: best-lag daily Spearman over the gauge's own 1-in-3 seasons")
 for _, r in df.iterrows():
-    print(f"  {r.season:4} {r.river:9} {r.station:12} seasons={r.n_flood_seasons} | Google {r.google_grrr} lag {r.google_grrr_lag:+d} n{r.google_grrr_n_days} | v5 {r.glofas_v5} lag {r.glofas_v5_lag:+d} n{r.glofas_v5_n_days}")
+    print(f"  {r.season:4} {r.river:9} {r.station:12} seasons={r.n_flood_seasons} | Google {r.google_grrr_2026_11} lag {r.google_grrr_2026_11_lag:+d} n{r.google_grrr_2026_11_n_days} | v5 {r.glofas_v5} lag {r.glofas_v5_lag:+d} n{r.glofas_v5_n_days}")
 print("per window, median across stations")
 for (s, rv), g in df.groupby(["season", "river"]):
-    print(f"  {s:4} {rv:9} | Google {g.google_grrr.median():.2f} | v5 {g.glofas_v5.median():.2f}")
+    print(f"  {s:4} {rv:9} | Google {g.google_grrr_2026_11.median():.2f} | v5 {g.glofas_v5.median():.2f}")
 for s, g in df.groupby("season"):
-    print(f"  {s:4} either river | Google {g.google_grrr.median():.2f} | v5 {g.glofas_v5.median():.2f}")
+    print(f"  {s:4} either river | Google {g.google_grrr_2026_11.median():.2f} | v5 {g.glofas_v5.median():.2f}")

@@ -23,8 +23,8 @@ P = DATA_REPO / "data" / "processed"
 Y0, Y1 = TRIGGER_YEARS
 SPAN = list(range(Y0, Y1 + 1))
 WINDOWS = [("juba", "deyr"), ("shabelle", "deyr"), ("juba", "gu"), ("shabelle", "gu")]
-MODELS = ["google_grrr", "glofas_v5", "glofas_v4"]
-NICE = {"google_grrr": "Google", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
+MODELS = ["google_grrr_2026_11", "glofas_v5", "glofas_v4"]
+NICE = {"google_grrr_2026_11": "Google", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
 NAME = {"belet_weyne": "Belet Weyne", "bulo_burti": "Bulo Burti", "jowhar": "Jowhar", "dollow": "Dollow",
         "luuq": "Luuq", "bardheere": "Bardheere", "bualle": "Bualle"}
 BENCH_GAUGES = 2

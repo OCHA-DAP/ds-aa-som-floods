@@ -9,7 +9,7 @@ union of the four windows) but forbids mixing: each window runs on exactly
 one model.
 
 Search space per window (river, season):
-    model    google_grrr | glofas_v4 | glofas_v5 | geoglows
+    model    google_grrr_2026_11 | glofas_v4 | glofas_v5 | geoglows
     stations the top k by best-lag rank correlation, k = 2 .. all
     threshold station return period 3, 4, 5 or 6
     votes    2 .. k
@@ -28,6 +28,7 @@ src/constants.py deliberately.
 """
 
 import itertools
+import os
 import sys
 from pathlib import Path
 
@@ -53,7 +54,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import envelope_search as es  # noqa: E402  the two-gauge benchmark, as every page uses
 
 PREFIX, STAGE = "ds-aa-som-floods/processed", "dev"
-MODELS = ["google_grrr", "glofas_v4", "glofas_v5", "geoglows"]
+MODELS = ["google_grrr_2026_11", "glofas_v4", "glofas_v5", "geoglows"]
 # No model is excluded for want of a forecast archive (directive 2026-08-27).
 # The Deyr windows were designed on the v5 reanalysis; the operational GloFAS
 # forecast is v4 (checked 2026-09-14, v5 pre-operational), so the live pipeline
@@ -66,7 +67,7 @@ NOTES = {
                  "evidence from the v4 reforecast",
     "glofas_v4": "thresholds and lead-time evidence both from v4, the version "
                  "that runs operationally",
-    "google_grrr": "thresholds from the retrospective, 2016-2023 reforecast, "
+    "google_grrr_2026_11": "thresholds from the retrospective, 2016-2023 reforecast, "
                    "7-day horizon",
     "geoglows": "forecasts run below its own retrospective, so thresholds must "
                 "be refitted on the forecast archive before operating",
@@ -82,11 +83,15 @@ Y0, Y1 = TRIGGER_YEARS
 SPAN = set(range(Y0, Y1 + 1))
 N_YEARS = len(SPAN)
 WINDOWS = [(r, s) for r in TRIGGER_STATIONS for s in SEASONS]
-NICE = {"google_grrr": "Google", "glofas_v4": "GloFAS v4",
+NICE = {"google_grrr_2026_11": "Google", "glofas_v4": "GloFAS v4",
         "glofas_v5": "GloFAS v5", "geoglows": "GEOGloWS"}
 
 
 def load(name):
+    # the November 2026 Google model is written locally by scripts/google_model_update.py fetch
+    local = Path(os.environ.get("SOM_DATA_REPO", REPO)) / "data" / "processed" / f"{name}.parquet"
+    if "google_grrr_2026_11" in name and local.exists():
+        return pd.read_parquet(local)
     return stratus.load_parquet_from_blob(f"{PREFIX}/{name}.parquet", stage=STAGE)
 
 

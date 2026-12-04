@@ -8,7 +8,7 @@
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
-  "google": null,
+  "google": "2006-11-02",
   "glofas_v5": null,
   "v4_issue": null
  },
@@ -32,7 +32,7 @@
   },
   "gauge3": "2006-10-26",
   "gauge5": "2006-10-26",
-  "google": "2006-10-31",
+  "google": "2006-11-04",
   "glofas_v5": "2006-10-28",
   "v4_issue": null
  },
@@ -45,7 +45,7 @@
   "swalim": {},
   "gauge3": "2006-10-30",
   "gauge5": "2006-10-30",
-  "google": "2006-11-01",
+  "google": "2006-11-05",
   "glofas_v5": "2006-10-28",
   "v4_issue": null
  },
@@ -58,7 +58,7 @@
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
-  "google": "2006-11-03",
+  "google": "2006-11-07",
   "glofas_v5": "2006-10-29",
   "v4_issue": null
  },
@@ -134,7 +134,7 @@
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
-  "google": "2019-10-07",
+  "google": "2019-10-11",
   "glofas_v5": null,
   "v4_issue": null
  },
@@ -163,7 +163,7 @@
   },
   "gauge3": null,
   "gauge5": null,
-  "google": "2019-10-16",
+  "google": "2019-10-13",
   "glofas_v5": "2019-10-14",
   "v4_issue": null
  },
@@ -192,7 +192,7 @@
   },
   "gauge3": null,
   "gauge5": null,
-  "google": "2019-10-20",
+  "google": "2019-10-15",
   "glofas_v5": "2019-10-15",
   "v4_issue": null
  },
@@ -221,7 +221,7 @@
   },
   "gauge3": "2019-10-24",
   "gauge5": null,
-  "google": "2019-10-22",
+  "google": "2019-10-17",
   "glofas_v5": "2019-10-17",
   "v4_issue": null
  },
@@ -250,7 +250,7 @@
   },
   "gauge3": "2023-10-28",
   "gauge5": "2023-10-28",
-  "google": "2023-10-28",
+  "google": "2023-11-01",
   "glofas_v5": "2023-10-19",
   "v4_issue": "2023-10-21"
  },
@@ -279,7 +279,7 @@
   },
   "gauge3": "2023-10-05",
   "gauge5": "2023-10-21",
-  "google": "2023-10-30",
+  "google": "2023-11-02",
   "glofas_v5": "2023-10-23",
   "v4_issue": "2023-10-21"
  },
@@ -308,7 +308,7 @@
   },
   "gauge3": "2023-10-30",
   "gauge5": "2023-10-30",
-  "google": "2023-10-31",
+  "google": "2023-11-03",
   "glofas_v5": "2023-10-29",
   "v4_issue": "2023-10-21"
  },
@@ -337,7 +337,7 @@
   },
   "gauge3": "2023-10-25",
   "gauge5": "2023-10-25",
-  "google": "2023-10-31",
+  "google": "2023-11-05",
   "glofas_v5": "2023-10-30",
   "v4_issue": "2023-10-21"
  },
@@ -346,7 +346,7 @@
   "season": "gu",
   "year": 2020,
   "station": "dollow",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2020-04-27",
@@ -366,8 +366,8 @@
   },
   "gauge3": "2020-05-09",
   "gauge5": "2020-05-12",
-  "google": "2020-04-26",
-  "glofas_v5": "2020-05-11",
+  "google": "2020-05-01",
+  "glofas_v5": null,
   "v4_issue": "2020-05-01"
  },
  {
@@ -375,7 +375,7 @@
   "season": "gu",
   "year": 2020,
   "station": "luuq",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2020-04-27",
@@ -395,8 +395,8 @@
   },
   "gauge3": "2020-04-26",
   "gauge5": "2020-05-13",
-  "google": "2020-04-30",
-  "glofas_v5": "2020-04-30",
+  "google": "2020-05-02",
+  "glofas_v5": null,
   "v4_issue": "2020-05-01"
  },
  {
@@ -404,7 +404,7 @@
   "season": "gu",
   "year": 2020,
   "station": "bardheere",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2020-04-27",
@@ -424,8 +424,8 @@
   },
   "gauge3": "2020-04-22",
   "gauge5": "2020-04-22",
-  "google": "2020-04-28",
-  "glofas_v5": "2020-04-27",
+  "google": "2020-05-05",
+  "glofas_v5": null,
   "v4_issue": "2020-05-01"
  },
  {
@@ -433,7 +433,7 @@
   "season": "gu",
   "year": 2020,
   "station": "bualle",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2020-05-18",
@@ -453,16 +453,16 @@
   },
   "gauge3": "2020-04-22",
   "gauge5": "2020-05-14",
-  "google": "2020-04-29",
-  "glofas_v5": "2020-04-29",
-  "v4_issue": "2020-05-01"
+  "google": "2020-05-07",
+  "glofas_v5": null,
+  "v4_issue": "2020-05-02"
  },
  {
   "river": "juba",
   "season": "gu",
   "year": 2021,
   "station": "dollow",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2021-05-10",
@@ -486,7 +486,7 @@
   "season": "gu",
   "year": 2021,
   "station": "luuq",
-  "rp": 5,
+  "rp": 7,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -499,7 +499,7 @@
   "season": "gu",
   "year": 2021,
   "station": "bardheere",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2021-05-10",
@@ -523,7 +523,7 @@
   "season": "gu",
   "year": 2021,
   "station": "bualle",
-  "rp": 5,
+  "rp": 7,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -536,7 +536,7 @@
   "season": "gu",
   "year": 2024,
   "station": "dollow",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2024-05-09",
@@ -555,7 +555,7 @@
   "season": "gu",
   "year": 2024,
   "station": "luuq",
-  "rp": 5,
+  "rp": 7,
   "swalim": {
    "1": [
     "2024-05-09",
@@ -574,7 +574,7 @@
   "season": "gu",
   "year": 2024,
   "station": "bardheere",
-  "rp": 5,
+  "rp": 7,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -587,7 +587,7 @@
   "season": "gu",
   "year": 2024,
   "station": "bualle",
-  "rp": 5,
+  "rp": 7,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -615,7 +615,7 @@
   },
   "gauge3": "2006-11-02",
   "gauge5": "2006-11-05",
-  "google": "2006-10-27",
+  "google": null,
   "glofas_v5": "2006-11-01",
   "v4_issue": null
  },
@@ -639,7 +639,7 @@
   },
   "gauge3": "2006-10-03",
   "gauge5": "2006-11-11",
-  "google": "2006-10-26",
+  "google": null,
   "glofas_v5": "2006-11-02",
   "v4_issue": null
  },
@@ -663,7 +663,7 @@
   },
   "gauge3": null,
   "gauge5": null,
-  "google": "2006-10-26",
+  "google": null,
   "glofas_v5": "2006-11-04",
   "v4_issue": "2006-10-30"
  },
@@ -687,7 +687,7 @@
   },
   "gauge3": "2014-10-20",
   "gauge5": "2014-10-29",
-  "google": "2014-10-10",
+  "google": "2014-10-13",
   "glofas_v5": "2014-10-15",
   "v4_issue": "2014-10-12"
  },
@@ -700,7 +700,7 @@
   "swalim": {},
   "gauge3": "2014-11-03",
   "gauge5": null,
-  "google": "2014-10-10",
+  "google": "2014-10-15",
   "glofas_v5": "2014-10-17",
   "v4_issue": "2014-10-12"
  },
@@ -724,7 +724,7 @@
   },
   "gauge3": "2014-10-01",
   "gauge5": "2014-10-01",
-  "google": "2014-10-10",
+  "google": "2014-10-17",
   "glofas_v5": "2014-10-19",
   "v4_issue": null
  },
@@ -753,7 +753,7 @@
   },
   "gauge3": "2019-10-14",
   "gauge5": "2019-10-22",
-  "google": "2019-10-09",
+  "google": "2019-10-07",
   "glofas_v5": "2019-10-12",
   "v4_issue": "2019-10-02"
  },
@@ -782,7 +782,7 @@
   },
   "gauge3": "2019-10-24",
   "gauge5": "2019-11-01",
-  "google": "2019-10-09",
+  "google": "2019-10-08",
   "glofas_v5": "2019-10-13",
   "v4_issue": "2019-10-02"
  },
@@ -811,7 +811,7 @@
   },
   "gauge3": "2019-10-01",
   "gauge5": "2019-10-08",
-  "google": "2019-10-09",
+  "google": "2019-10-10",
   "glofas_v5": "2019-10-15",
   "v4_issue": "2019-10-02"
  },
@@ -840,7 +840,7 @@
   },
   "gauge3": "2020-10-01",
   "gauge5": null,
-  "google": null,
+  "google": "2020-10-01",
   "glofas_v5": null,
   "v4_issue": "2020-10-02"
  },
@@ -859,7 +859,7 @@
   },
   "gauge3": "2020-10-01",
   "gauge5": "2020-10-01",
-  "google": null,
+  "google": "2020-10-01",
   "glofas_v5": null,
   "v4_issue": "2020-10-02"
  },
@@ -888,7 +888,7 @@
   },
   "gauge3": "2020-10-01",
   "gauge5": "2020-10-06",
-  "google": null,
+  "google": "2020-10-01",
   "glofas_v5": null,
   "v4_issue": "2020-10-02"
  },
@@ -917,7 +917,7 @@
   },
   "gauge3": "2023-11-04",
   "gauge5": "2023-11-11",
-  "google": "2023-11-03",
+  "google": "2023-11-07",
   "glofas_v5": "2023-11-08",
   "v4_issue": null
  },
@@ -946,7 +946,7 @@
   },
   "gauge3": "2023-11-06",
   "gauge5": "2023-11-19",
-  "google": "2023-11-01",
+  "google": "2023-11-09",
   "glofas_v5": "2023-11-10",
   "v4_issue": null
  },
@@ -975,7 +975,7 @@
   },
   "gauge3": null,
   "gauge5": null,
-  "google": "2023-11-01",
+  "google": "2023-11-12",
   "glofas_v5": "2023-11-11",
   "v4_issue": null
  },
@@ -1004,7 +1004,7 @@
   },
   "gauge3": "2020-05-05",
   "gauge5": "2020-05-12",
-  "google": "2020-04-29",
+  "google": "2020-05-08",
   "glofas_v5": "2020-05-01",
   "v4_issue": null
  },
@@ -1017,7 +1017,7 @@
   "swalim": {},
   "gauge3": "2020-05-20",
   "gauge5": "2020-05-27",
-  "google": "2020-04-30",
+  "google": "2020-05-09",
   "glofas_v5": "2020-05-03",
   "v4_issue": null
  },
@@ -1041,7 +1041,7 @@
   },
   "gauge3": "2020-04-29",
   "gauge5": "2020-04-30",
-  "google": "2020-04-30",
+  "google": "2020-05-11",
   "glofas_v5": "2020-05-05",
   "v4_issue": null
  },
@@ -1104,7 +1104,7 @@
   "swalim": {},
   "gauge3": "2023-04-08",
   "gauge5": "2023-05-09",
-  "google": null,
+  "google": "2023-05-08",
   "glofas_v5": null,
   "v4_issue": null
  },
@@ -1123,7 +1123,7 @@
   },
   "gauge3": "2023-04-17",
   "gauge5": "2023-05-18",
-  "google": null,
+  "google": "2023-05-09",
   "glofas_v5": null,
   "v4_issue": null
  },
@@ -1142,7 +1142,7 @@
   },
   "gauge3": null,
   "gauge5": null,
-  "google": null,
+  "google": "2023-05-11",
   "glofas_v5": null,
   "v4_issue": null
  },

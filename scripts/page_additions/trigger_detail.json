@@ -276,20 +276,19 @@
   "n_points": 3,
   "rp": 6,
   "trigger": [
-   "12 May",
+   "15 May",
    [
     "Belet Weyne",
-    "Bulo Burti",
-    "Jowhar"
+    "Bulo Burti"
    ],
    3,
-   "12 May",
+   "17 May",
    [
     "Belet Weyne",
     "Bulo Burti",
     "Jowhar"
    ],
-   4
+   15
   ],
   "v4_fc": [
    "09 May",
@@ -544,16 +543,16 @@
   "year": 2020,
   "n_req": 3,
   "n_points": 4,
-  "rp": 5,
+  "rp": 7,
   "trigger": [
-   "29 Apr",
+   "05 May",
    [
     "Dollow",
-    "Bardheere",
-    "Bualle"
+    "Luuq",
+    "Bardheere"
    ],
    4,
-   "30 Apr",
+   "07 May",
    [
     "Dollow",
     "Luuq",
@@ -563,7 +562,7 @@
    20
   ],
   "v4_fc": [
-   "03 May",
+   "04 May",
    [
     "Dollow",
     "Luuq",
@@ -577,50 +576,40 @@
     "Bardheere",
     "Bualle"
    ],
-   14
+   11
   ],
   "v4_fc_issue": [
    "01 May",
-   "06 May",
+   "05 May",
    [
     "Dollow",
     "Luuq",
-    "Bardheere",
-    "Bualle"
+    "Bardheere"
    ],
    4,
-   "01 May",
-   "06 May",
+   "02 May",
+   "05 May",
    [
     "Dollow",
     "Luuq",
     "Bardheere",
     "Bualle"
    ],
-   10
+   8
   ],
   "thr_v4": {
-   "Dollow": 2176.8,
-   "Luuq": 2176.1,
-   "Bardheere": 2175.4,
-   "Bualle": 2239.9
+   "Dollow": 2298.8,
+   "Luuq": 2293.6,
+   "Bardheere": 2292.1,
+   "Bualle": 2275.8
   },
   "v5": [
-   "30 Apr",
-   [
-    "Luuq",
-    "Bardheere",
-    "Bualle"
-   ],
-   4,
-   "11 May",
-   [
-    "Dollow",
-    "Luuq",
-    "Bardheere",
-    "Bualle"
-   ],
-   11
+   null,
+   [],
+   0,
+   null,
+   [],
+   0
   ]
  },
  {
@@ -631,20 +620,19 @@
   "n_points": 3,
   "rp": 6,
   "trigger": [
-   "30 Apr",
+   "09 May",
    [
     "Belet Weyne",
-    "Bulo Burti",
-    "Jowhar"
+    "Bulo Burti"
    ],
    3,
-   "30 Apr",
+   "11 May",
    [
     "Belet Weyne",
     "Bulo Burti",
     "Jowhar"
    ],
-   16
+   15
   ],
   "v4_fc": [
    null,
@@ -691,7 +679,7 @@
   "year": 2021,
   "n_req": 3,
   "n_points": 4,
-  "rp": 5,
+  "rp": 7,
   "trigger": [
    null,
    [],
@@ -719,10 +707,10 @@
    0
   ],
   "thr_v4": {
-   "Dollow": 2176.8,
-   "Luuq": 2176.1,
-   "Bardheere": 2175.4,
-   "Bualle": 2239.9
+   "Dollow": 2298.8,
+   "Luuq": 2293.6,
+   "Bardheere": 2292.1,
+   "Bualle": 2275.8
   },
   "v5": [
    null,
@@ -788,12 +776,19 @@
   "n_points": 3,
   "rp": 6,
   "trigger": [
-   null,
-   [],
-   0,
-   null,
-   [],
-   0
+   "09 May",
+   [
+    "Belet Weyne",
+    "Bulo Burti"
+   ],
+   3,
+   "11 May",
+   [
+    "Belet Weyne",
+    "Bulo Burti",
+    "Jowhar"
+   ],
+   17
   ],
   "v4_fc": [
    null,

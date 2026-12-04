@@ -31,13 +31,13 @@ OUT = PAGE / "summary.html"
 # ---------------------------------------------------------------- the design, as adopted
 WINDOWS = [("juba", "deyr"), ("shabelle", "deyr"), ("juba", "gu"), ("shabelle", "gu")]   # Deyr before Gu
 RULE = {k: (v["rp"], v["n_req"]) for k, v in TRIGGER_CONFIG.items()}
-CAL = {"deyr": "glofas_v5", "gu": "google_grrr"}                    # calibrated model per season (data key)
+CAL = {"deyr": "glofas_v5", "gu": "google_grrr_2026_11"}                    # calibrated model per season (data key)
 SOURCE = {"deyr": "GloFAS", "gu": "Google Flood Hub"}               # how the trigger names its source
-NICE = {"google_grrr": "Google Flood Hub", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
-COL = {"google_grrr": "#1d4ed8", "glofas_v5": "#0f766e", "glofas_v4": "#6b7280", "swalim": "#d97706", "gauge": "#111827"}
+NICE = {"google_grrr_2026_11": "Google Flood Hub", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
+COL = {"google_grrr_2026_11": "#1d4ed8", "glofas_v5": "#0f766e", "glofas_v4": "#6b7280", "swalim": "#d97706", "gauge": "#111827"}
 SEASON = {"deyr": ("Deyr", "October to December"), "gu": ("Gu", "March to May")}
 STATIONS = {"juba": "Dollow, Luuq, Bardheere, Bualle", "shabelle": "Belet Weyne, Bulo Burti, Jowhar"}
-ARCHIVE = {"google_grrr": (2016, 2023), "glofas_v4": (2003, 2024)}
+ARCHIVE = {"google_grrr_2026_11": (2016, 2025), "glofas_v4": (2003, 2024)}
 SPAN = list(range(1999, 2025))
 N_YEARS = 25                                                        # 1999 to 2023, the calibration record
 
@@ -151,7 +151,8 @@ rate_ready, rate_either = rp_text(len(ready_years), n=len(RSPAN)), rp_text(len(e
 assert f"{rate_env} overall action return period" in index_text, rate_env
 assert f"{rate_season['deyr']} / {rate_season['gu']} per season" in index_text, rate_season
 assert sev_caught == len(severe_all) == 7, (sev_caught, len(severe_all))
-assert outside == [2013], outside
+outside_txt = (f"activates {'once' if len(outside) == 1 else str(len(outside)) + ' times'} in a year with no gauge flood ({', '.join(map(str, outside))})"
+               if outside else "does not activate in a year with no gauge flood")
 
 # ---------------------------------------------------------------- step 6: forecasts, flood by flood
 V4_2024 = {r: (pd.Timestamp(f"2024 {G24[r]['v4_fc_issue'][0]}") if G24[r]["v4_fc_issue"][0] else None) for r in ("juba", "shabelle")}
@@ -169,7 +170,7 @@ def verdict(first_onset, when, year, model):
 
 fb_rows, fb_tot = {}, {}
 for season in ("deyr", "gu"):
-    onset, sev_s, fc, fc_all, first1 = {}, {}, {"google_grrr": {}, "glofas_v4": {}}, {}, {}
+    onset, sev_s, fc, fc_all, first1 = {}, {}, {"google_grrr_2026_11": {}, "glofas_v4": {}}, {}, {}
     for river in ("juba", "shabelle"):
         rp, n = RULE[(river, season)]
         onset[river] = L.gauge_crossings(river, season, 3, span=SPAN)
@@ -207,16 +208,17 @@ for season in ("deyr", "gu"):
                         "lead": lead, "all_leads": [(first - d_).days for d_ in issues], "n_issues": len(issues)}
             tot[mdl][kind] = tot[mdl].get(kind, 0) + 1
             leads[mdl] = (kind, lead)
-        g, v = leads["google_grrr"], leads["glofas_v4"]
+        g, v = leads["google_grrr_2026_11"], leads["glofas_v4"]
         rec["first"] = ""
         if g[0] != "na" and v[0] != "na":
             n_both += 1
             gl = g[1] if g[1] is not None else -999; vl = v[1] if v[1] is not None else -999
             rec["first"] = "Google" if gl > vl else "GloFAS v4" if vl > gl else ("tie" if g[1] is not None else "neither")
-            if gl > vl: h2h["google_grrr"] += 1
+            if gl > vl: h2h["google_grrr_2026_11"] += 1
             elif vl > gl: h2h["glofas_v4"] += 1
         rows.append(rec)
-    fb_rows[season], fb_tot[season] = rows, {"per_model": tot, "head_to_head": h2h, "n_both": n_both, "n": len(rows), "n_severe": sum(r["severe"] for r in rows)}
+    fb_rows[season], fb_tot[season] = rows, {"per_model": tot, "head_to_head": h2h, "n_both": n_both, "n": len(rows), "n_severe": sum(r["severe"] for r in rows),
+                                             "n_g": sum(r["google_grrr_2026_11"]["kind"] != "na" for r in rows), "n_v": sum(r["glofas_v4"]["kind"] != "na" for r in rows)}
 json.dump({"rows": fb_rows, "totals": fb_tot}, open(S / "summary_rows.json", "w"), indent=1, default=str)
 FB_D, FB_G = fb_tot["deyr"], fb_tot["gu"]
 
@@ -224,8 +226,8 @@ FB_D, FB_G = fb_tot["deyr"], fb_tot["gu"]
 agree = {}
 for river, season in WINDOWS:
     g = rp3c[(rp3c.river == river) & (rp3c.season == season)]
-    agree[(river, season)] = {m: float(g[m].median()) for m in ("google_grrr", "glofas_v5", "glofas_v4")} | {"n": (int(g.n_flood_seasons.min()), int(g.n_flood_seasons.max()))}
-pooled = {m: float(rp3c[m].median()) for m in ("google_grrr", "glofas_v5", "glofas_v4")}
+    agree[(river, season)] = {m: float(g[m].median()) for m in ("google_grrr_2026_11", "glofas_v5", "glofas_v4")} | {"n": (int(g.n_flood_seasons.min()), int(g.n_flood_seasons.max()))}
+pooled = {m: float(rp3c[m].median()) for m in ("google_grrr_2026_11", "glofas_v5", "glofas_v4")}
 
 
 def _med(v):
@@ -237,11 +239,9 @@ track = {}
 for river, season in WINDOWS:
     g_ = rp3t[(rp3t.river == river) & (rp3t.season == season)]
     assert len(g_) == len(STATIONS[river].split(", ")), (river, season)
-    track[(river, season)] = {m: float(g_[m].median()) for m in ("google_grrr", "glofas_v5")}
-track_season = {(s, m): float(rp3t[rp3t.season == s][m].median()) for s in ("deyr", "gu") for m in ("google_grrr", "glofas_v5")}
-assert all(track[(r_, "deyr")]["glofas_v5"] > track[(r_, "deyr")]["google_grrr"] for r_ in ("juba", "shabelle")), "prose says GloFAS tracks closer in Deyr"
-assert track[("juba", "gu")]["google_grrr"] > track[("juba", "gu")]["glofas_v5"], "prose says Google tracks closer on the Juba in Gu"
-assert abs(track[("shabelle", "gu")]["google_grrr"] - track[("shabelle", "gu")]["glofas_v5"]) <= 0.05, "prose says the two are level on the Shabelle in Gu"
+    track[(river, season)] = {m: float(g_[m].median()) for m in ("google_grrr_2026_11", "glofas_v5")}
+track_season = {(s, m): float(rp3t[rp3t.season == s][m].median()) for s in ("deyr", "gu") for m in ("google_grrr_2026_11", "glofas_v5")}
+rank_season = {(s_, m_): float(rp3c[rp3c.season == s_][m_].median()) for s_ in ("deyr", "gu") for m_ in ("google_grrr_2026_11", "glofas_v5")}
 lead_band = json.load(open(S / "lead_band_design.json"))
 FADE = {int(k_): v for k_, v in lead_band["fade_share_of_day1"].items()}
 BAND = {k_: (v["n"], v["severe"]) for k_, v in lead_band["bands"].items()}
@@ -250,11 +250,26 @@ assert BAND_SPAN == [2003, 2023] and lead_band["fade_years"] == [2003, 2023], (B
 assert 0.85 <= FADE[7] <= 0.92 and 0.68 <= FADE[12] <= 0.78, FADE
 assert BAND["1-7"][0] > BAND["8-12"][0] and BAND["1-7"][1] > BAND["8-12"][1], BAND
 _iss4 = L.reforecast("glofas_v4").issued_time.drop_duplicates(); GLOFAS_ISSUES = int(_iss4.groupby(_iss4.dt.year).size().median())
-_issg = L.reforecast("google_grrr").issued_time.drop_duplicates(); GOOGLE_ISSUES = int(_issg.groupby(_issg.dt.year).size().median())
+_issg = L.reforecast("google_grrr_2026_11").issued_time.drop_duplicates(); GOOGLE_ISSUES = int(_issg.groupby(_issg.dt.year).size().median())
 assert 100 <= GLOFAS_ISSUES <= 110 and GOOGLE_ISSUES >= 360, (GLOFAS_ISSUES, GOOGLE_ISSUES)
 adopted_station = [r for r in station if r["adopted"]]
 lag_min, lag_max = min(r["lag_days"] for r in adopted_station), max(r["lag_days"] for r in adopted_station)
-assert lag_min >= 0, "a chosen model trails a gauge somewhere; the page says it never does"
+# what each source's record does at the windows' rules, for the paragraph under the comparison table
+rec = {}
+for _r, _s in WINDOWS:
+    for _m in ("google_grrr_2026_11", "glofas_v5"):
+        _a = set(win[wname(_r, _s)]["models"][_m]["activations"])
+        rec[(_r, _s, _m)] = (len(_a), sorted(_a - flood[(_r, _s)]), sorted(flood[(_r, _s)] - _a))
+
+
+def rec_txt(season, m):
+    """'N years on the Juba (K without a gauge flood: years) and N on the Shabelle (...)'"""
+    out = []
+    for r_ in ("juba", "shabelle"):
+        n_, nf_, _ = rec[(r_, season, m)]
+        out.append(f"{n_} year{'s' if n_ != 1 else ''} on the {r_.title()} "
+                   + (f"({len(nf_)} without a gauge flood: {', '.join(map(str, nf_))})" if nf_ else "(none without a gauge flood)"))
+    return " and ".join(out)
 
 # ---------------------------------------------------------------- step 7: SWALIM
 both_flag = [t for t in swalim_tl if " d before " in t["vs_trigger"]]
@@ -276,7 +291,7 @@ def fig_agreement():
               (axes[1], agree, (-0.7, 1.0), "Ranking: order of the 1-in-3 floods by size", "ranking correlation, model against gauge")]
     for ax, data, xlim, title, xlabel in panels:
         for i, (r, s) in enumerate(WINDOWS):
-            for m, dy in (("google_grrr", .13), ("glofas_v5", -.13)):
+            for m, dy in (("google_grrr_2026_11", .13), ("glofas_v5", -.13)):
                 v = data[(r, s)][m]
                 chosen = (m == CAL[s])
                 ax.plot([v], [i + dy], "o", color=COL[m], ms=9 if chosen else 7, mec=("#111827" if chosen else "white"),
@@ -288,7 +303,7 @@ def fig_agreement():
         ax.set_xlabel(xlabel)
         ax.grid(axis="x", color="#eef1f4"); ax.tick_params(length=0)
     axes[0].set_yticks(range(len(labels))); axes[0].set_yticklabels(labels); axes[0].invert_yaxis()
-    handles = [Line2D([], [], marker="o", ls="none", color=COL[m], label=("Google Flood Hub" if m == "google_grrr" else "GloFAS")) for m in ("google_grrr", "glofas_v5")]
+    handles = [Line2D([], [], marker="o", ls="none", color=COL[m], label=("Google Flood Hub" if m == "google_grrr_2026_11" else "GloFAS")) for m in ("google_grrr_2026_11", "glofas_v5")]
     handles.append(Line2D([], [], marker="o", ls="none", color="white", mec="#111827", mew=1.6, ms=9, label="ringed: the source the window runs on"))
     fig.legend(handles=handles, loc="lower left", frameon=False, ncol=3, bbox_to_anchor=(0.01, 0.93), fontsize=8.6)
     fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(FIGS / "s_agreement.png", dpi=150, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
@@ -310,7 +325,7 @@ def fig_activations():
     ax.legend(handles=[Line2D([], [], marker="s", ls="none", color="#cbd5e1", ms=9, label="gauge flood season (two gauges over 1-in-3)"),
                        Line2D([], [], marker="s", ls="none", color=COL["gauge"], ms=11, label="severe (two gauges over 1-in-5)"),
                        Line2D([], [], marker="o", ls="none", color=COL["glofas_v5"], label="window activates, GloFAS"),
-                       Line2D([], [], marker="o", ls="none", color=COL["google_grrr"], label="window activates, Google Flood Hub")],
+                       Line2D([], [], marker="o", ls="none", color=COL["google_grrr_2026_11"], label="window activates, Google Flood Hub")],
               loc="lower left", frameon=False, ncol=2, bbox_to_anchor=(0, 1.0), fontsize=8.6, columnspacing=2.0)
     fig.tight_layout(); fig.savefig(FIGS / "s_activations.png", dpi=150, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
 
@@ -323,7 +338,7 @@ def fig_leads():
     labels = []
     for i, (s, r) in enumerate(rows):
         labels.append(f"{SEASON[s][0]} {r['year']}{' *' if r['severe'] else ''}")
-        for m, dy in (("google_grrr", .17), ("glofas_v4", -.17)):
+        for m, dy in (("google_grrr_2026_11", .17), ("glofas_v4", -.17)):
             v = r[m]
             if v["kind"] == "na":
                 continue
@@ -341,7 +356,7 @@ def fig_leads():
     ax.set_xlabel("days before (left) and after (right) the river's second gauge crossed its own 1-in-3 level", fontsize=8.8, color="#374151")
     ax.text(-4, -0.9, "action window", color="#166534", fontsize=8.5, ha="center"); ax.text(-10, -0.9, "readiness", color="#4d7c0f", fontsize=8.5, ha="center")
     ax.grid(axis="x", color="#f1f5f9"); ax.tick_params(length=0)
-    ax.legend(handles=[Line2D([], [], marker="o", ls="none", color=COL["google_grrr"], label="Google Flood Hub forecast, first issue meeting the rule"),
+    ax.legend(handles=[Line2D([], [], marker="o", ls="none", color=COL["google_grrr_2026_11"], label="Google Flood Hub forecast, first issue meeting the rule"),
                        Line2D([], [], marker="o", ls="none", color=COL["glofas_v4"], label="GloFAS v4 forecast (the version running live)"),
                        Line2D([], [], marker="|", ls="none", color="#6b7280", ms=9, mew=1.3, alpha=.6, label="every later issue that also met the rule"),
                        Line2D([], [], marker="x", ls="none", color="#6b7280", mew=1.6, label="rule never met (shown at right edge)")],
@@ -411,9 +426,9 @@ details{{margin:14px 0}} summary{{cursor:pointer;font-weight:600;padding:4px 0;c
 
 add("<h2>Findings</h2><ul>"
     f"<li>Four windows, one forecast source each: GloFAS in Deyr and Google Flood Hub in Gu, with thresholds between 1-in-{min(r for r, _ in RULE.values())} and 1-in-{max(r for r, _ in RULE.values())} at each gauge. Any one window activating releases the allocation.</li>"
-    f"<li>On the 1999 to 2023 gauge record the mechanism activates {n_act} times in 25 years ({rate_env}), catches all {len(severe_all)} severe seasons, and activates once in a year with no gauge flood ({yl(outside)}).</li>"
-    f"<li>GloFAS tracks the gauges more closely in Deyr ({track_season[('deyr', 'glofas_v5')]:.2f} against {track_season[('deyr', 'google_grrr')]:.2f} for Google) and Google more closely in Gu ({track_season[('gu', 'google_grrr')]:.2f} against {track_season[('gu', 'glofas_v5')]:.2f}); Google also orders the Gu floods closer to the gauges' order.</li>"
-    f"<li>On the historical forecasts, Google was first in all {FB_G['n_both']} Gu seasons both archives cover and GloFAS v4 was first in {FB_D['head_to_head']['glofas_v4']} of {FB_D['n_both']} in Deyr. The action window stops at 7 days because Google forecasts no further and GloFAS forecasts of high flow are lower beyond a week.</li>"
+    f"<li>On the 1999 to 2023 gauge record the mechanism activates {n_act} times in 25 years ({rate_env}), catches all {len(severe_all)} severe seasons, and {outside_txt}.</li>"
+    f"<li>In the gauges' flood seasons, Google's tracking correlation with the gauges is {track_season[('deyr', 'google_grrr_2026_11')]:.2f} in Deyr and {track_season[('gu', 'google_grrr_2026_11')]:.2f} in Gu, and GloFAS's is {track_season[('deyr', 'glofas_v5')]:.2f} and {track_season[('gu', 'glofas_v5')]:.2f}. On ranking the floods by size, Google reads {rank_season[('deyr', 'google_grrr_2026_11')]:.2f} in Deyr and {rank_season[('gu', 'google_grrr_2026_11')]:.2f} in Gu, and GloFAS {rank_season[('deyr', 'glofas_v5')]:.2f} and {rank_season[('gu', 'glofas_v5')]:.2f}.</li>"
+    f"<li>On the historical forecasts, in the {FB_G['n_both']} Gu seasons both archives cover, Google's first issue meeting the rule came first in {FB_G['head_to_head']['google_grrr_2026_11']} and GloFAS v4's in {FB_G['head_to_head']['glofas_v4']}; in the {FB_D['n_both']} Deyr seasons, Google's in {FB_D['head_to_head']['google_grrr_2026_11']} and GloFAS v4's in {FB_D['head_to_head']['glofas_v4']}. Google's first issue came before the second gauge crossed in {FB_G['per_model']['google_grrr_2026_11'].get('before', 0)} of its {FB_G['n_g']} Gu seasons and on the day or after in {FB_G['per_model']['google_grrr_2026_11'].get('same', 0) + FB_G['per_model']['google_grrr_2026_11'].get('after', 0)}.</li>"
     f"<li>SWALIM's bulletins were first in {sw_first} of {len(both_flag)} seasons where both flagged. A SWALIM moderate flood risk alert also reaches readiness; counting its alerts in flood seasons, readiness is reached in {len(ready_sw_years)} of the {len(RSPAN)} years {min(RSPAN)} to {max(RSPAN)} ({rate_ready_sw}), against {rate_ready} on the GloFAS forecast alone. Action needs a rule that can be backtested.</li></ul>")
 add("<h2>The trigger</h2><p>The trigger covers two rivers and two rainy seasons, which gives four windows. Each window runs on one forecast source and one rule. If any one window activates, the full allocation is released.</p>")
 add(table(["Window", "Season", "Source", "Rule", "Gauges"],
@@ -423,7 +438,7 @@ add(table(["Window", "Readiness rule, GloFAS forecast", f"Years reached, {min(RS
           [[c(wname(r, s)), c(f"{RULE[(r, s)][1]} of {4 if r == 'juba' else 3} gauges forecast over their own 1-in-{min(RULE[(r, s)][0], READINESS_RP_CAP)} level on the same day, {READINESS_LEADS[0]} to {READINESS_LEADS[1]} days ahead"), c(yl(ready_by_window[(r, s)]) if ready_by_window[(r, s)] else "none")] for r, s in WINDOWS]))
 add(table(["Readiness, GloFAS forecast", "Readiness, GloFAS forecast or SWALIM alert", "Action"], [[c(rate_ready), c(rate_ready_sw), c(rate_env)]]))
 add(f"<p class=\"note\">Return periods of the trigger, Weibull (years + 1) over activations. Action: {n_act} activations in 25 years, 1999 to 2023. Readiness on the GloFAS forecast: {len(ready_years)} activations in the {len(RSPAN)} years of forecast archive at leads {READINESS_LEADS[0]} to {READINESS_LEADS[1]}, {min(RSPAN)} to {max(RSPAN)} ({yl(sorted(ready_years))}). Readiness on either route: {len(ready_sw_years)} of the same {len(RSPAN)} years ({yl(sorted(ready_sw_years))}); the SWALIM route counts a moderate or higher flood risk bulletin in a season the two-gauge benchmark calls a flood, which adds {yl(sorted(ready_sw_years - ready_years))}. SWALIM also issued such bulletins in seasons without a two-gauge flood; the years those would add, {yl(sorted(swalim_other_years - ready_sw_years))}, are not counted.</p>")
-add(f"<p><b>Why action stops at 7 days.</b> Google Flood Hub, the Gu source, forecasts 7 days ahead and no further. GloFAS forecasts run longer, but the ensemble's high flows are lower at longer lead times. By day 7 they are about {round((1 - FADE[7]) * 100):d} per cent below the day-1 forecast, and by day 12 about {round((1 - FADE[12]) * 100):d} per cent below. On the GloFAS v4 reforecast run on all four windows over the {BAND_SPAN[1] - BAND_SPAN[0] + 1} years its archive covers at both bands, {BAND_SPAN[0]} to {BAND_SPAN[1]}, the rule activated in {BAND['1-7'][0]} years at 1 to 7 days and in {BAND['8-12'][0]} years at 8 to 12 days; it caught {BAND['1-7'][1]} of the {BAND_SEVERE} severe years at 1 to 7 days and {BAND['8-12'][1]} at 8 to 12 days. Days 8 to 12 are used for readiness rather than action.</p>")
+add(f"<p><b>Why action stops at 7 days.</b> Google Flood Hub, the Gu source, serves forecasts up to 5 days after the day of issue, and the Gu windows read it 1 to 5 days ahead. GloFAS forecasts run longer, but the ensemble's high flows are lower at longer lead times. By day 7 they are about {round((1 - FADE[7]) * 100):d} per cent below the day-1 forecast, and by day 12 about {round((1 - FADE[12]) * 100):d} per cent below. On the GloFAS v4 reforecast run on all four windows at the windows' own return periods, without the readiness cap, over the {BAND_SPAN[1] - BAND_SPAN[0] + 1} years its archive covers at both bands, {BAND_SPAN[0]} to {BAND_SPAN[1]}, the rule activated in {BAND['1-7'][0]} years at 1 to 7 days and in {BAND['8-12'][0]} years at 8 to 12 days; it caught {BAND['1-7'][1]} of the {BAND_SEVERE} severe years at 1 to 7 days and {BAND['8-12'][1]} at 8 to 12 days. Days 8 to 12 are used for readiness rather than action.</p>")
 
 add("<h2>What counts as a flood</h2><p>The trigger is scored against the SWALIM gauge record. A river has a flood season when two of its gauges reach their own 1-in-3 level, and a severe season when two reach their 1-in-5 level. Each gauge's levels are fitted on its own record from 2000 to 2023.</p>")
 gap = {}
@@ -442,7 +457,7 @@ _fb = "".join("<tr>" + f"<td>{wname(r, s)}</td><td class='n'>{len(flood[(r, s)])
 add(f"<div class='tw'><table><thead>{_fh}</thead><tbody>{_fb}</tbody></table></div>")
 add(f"<p class=\"note\">Across both rivers there are {len(flood_all)} flood years, of which {len(severe_all)} are severe. Gauges are capped at bank full, so the largest floods record the same reading. A season in which only one gauge crosses does not count, as in Gu 2021 at Belet Weyne. The flood is dated from the day the second gauge crosses; the last two columns give the median number of days by which the river's first gauge crossed earlier.</p>")
 
-add(f"<h2>Which source, and why</h2><p>Three global models were considered. GEOGloWS runs 4 to 10 times too high on the Shabelle and has no forecast archive, and was not taken further. Google Flood Hub and GloFAS were compared with the SWALIM gauges on their own records of the past, Google's retrospective run and GloFAS's version 5 reanalysis, using only the seasons in which the gauge reached its own 1-in-3 level between 2000 and 2023 ({rp3t.n_flood_seasons.min()} to {rp3t.n_flood_seasons.max()} seasons per gauge). Both measures are Spearman correlations, which compare ranks rather than raw values, and both are shown as the median across the river's gauges; ranking needs at least four seasons, which leaves Dollow out of it.</p>"
+add(f"<h2>Which source, and why</h2><p>The sources were chosen in August 2026 on the model Google served at the time, on which GloFAS tracked the gauges more closely in Deyr (0.85 against 0.66) and Google in Gu (0.86 against 0.79). Google has served a new model since 30 November 2026, and the Google figures on this page are from it.</p><p>Three global models were considered. GEOGloWS runs 4 to 10 times too high on the Shabelle and has no forecast archive, and was not taken further. Google Flood Hub and GloFAS were compared with the SWALIM gauges on their own records of the past, Google's retrospective run and GloFAS's version 5 reanalysis, using only the seasons in which the gauge reached its own 1-in-3 level between 2000 and 2023 ({rp3t.n_flood_seasons.min()} to {rp3t.n_flood_seasons.max()} seasons per gauge). Both measures are Spearman correlations, which compare ranks rather than raw values, and both are shown as the median across the river's gauges; ranking needs at least four seasons, which leaves Dollow out of it.</p>"
     "<ul><li><b>Tracking</b> correlates the model's daily flow with the gauge's daily level over every day of those seasons, allowing the model to run ahead of or behind the gauge (the best fit was within ten days for every gauge). A value of 1 means the model rises and falls exactly with the gauge, and 0 means no relation.</li>"
     "<li><b>Ranking</b> correlates how high the model went in each of those seasons with how high the gauge went. It tests whether the model orders the floods by size as the gauge did. A value of 1 means the same order, 0 means no relation, and a value below 0 means the wrong order.</li>"
     "</ul>")
@@ -452,38 +467,40 @@ for s in ("deyr", "gu"):
     for r in ("juba", "shabelle"):
         w = win[wname(r, s)]
         row = [c(wname(r, s))]
-        for m in ("google_grrr", "glofas_v5"):
+        for m in ("google_grrr_2026_11", "glofas_v5"):
             row.append(n(f"{track[(r, s)][m]:.2f}"))
-        for m in ("google_grrr", "glofas_v5"):
+        for m in ("google_grrr_2026_11", "glofas_v5"):
             row.append(n(f"{agree[(r, s)][m]:.2f}"))
         row.append(c(SOURCE[s]))
         rows.append(row)
     # season total: either river; a flood year is caught if the model's rule activated on either river
     fl_s = flood[("juba", s)] | flood[("shabelle", s)]
     row = [(f"<b>{SEASON[s][0]}, both rivers</b>", "")]
-    for m in ("google_grrr", "glofas_v5"):
+    for m in ("google_grrr_2026_11", "glofas_v5"):
         row.append((f"<b>{track_season[(s, m)]:.2f}</b>", ' class="n"'))
-    for m in ("google_grrr", "glofas_v5"):
+    for m in ("google_grrr_2026_11", "glofas_v5"):
         g_ = rp3c[rp3c.season == s]
         row.append((f"<b>{g_[m].median():.2f}</b>", ' class="n"'))
     row.append(c(SOURCE[s]))
     rows.append(row)
 _body = "".join("<tr>" + "".join(f"<td{a}>{c_}</td>" for c_, a in r) + "</tr>" for r in rows)
-_mods = "".join(f'<th class="n">{"Google Flood Hub" if m == "google_grrr" else "GloFAS"}</th>' for m in ("google_grrr", "glofas_v5"))
+_mods = "".join(f'<th class="n">{"Google Flood Hub" if m == "google_grrr_2026_11" else "GloFAS"}</th>' for m in ("google_grrr_2026_11", "glofas_v5"))
 add("<div class='tw'><table><thead>"
     "<tr><th></th><th colspan='2' class='n' style='border-bottom:1px solid var(--rule)'>Tracking</th>"
     "<th colspan='2' class='n' style='border-bottom:1px solid var(--rule)'>Ranking</th>"
     "<th></th></tr>"
     f"<tr><th>Window</th>{_mods}{_mods}<th>Chosen</th></tr></thead><tbody>{_body}</tbody></table></div>")
 add("<figure><img src=\"figs/s_agreement.png\" alt=\"Agreement with the gauges in flood seasons, by window and model\"><figcaption>Tracking on the left and ranking on the right, as in the table. The ringed dot marks the source the window runs on.</figcaption></figure>")
-add(f"<p>In Deyr, GloFAS tracks the gauges more closely than Google ({track_season[('deyr', 'glofas_v5')]:.2f} against {track_season[('deyr', 'google_grrr')]:.2f}). Google also over-activates in Deyr, with three Juba activations in years with no flood, and misses the Shabelle in 2020. In Gu, Google tracks more closely on the Juba and level with GloFAS on the Shabelle, orders the floods closer to the gauges' order, and its forecasts went out before the flood where GloFAS v4's mostly went out after it, as the next section shows. Gu Shabelle reads near zero on ranking for every model because the gauge is capped at bank full in the largest floods.</p>")
+add(f"<p>At the Deyr windows' rules, Google's record activates in {rec_txt('deyr', 'google_grrr_2026_11')}, and GloFAS's in {rec_txt('deyr', 'glofas_v5')}. At the Gu windows' rules, Google's record activates in {rec_txt('gu', 'google_grrr_2026_11')}, and GloFAS's in {rec_txt('gu', 'glofas_v5')}. The forecasts of the two sources are compared in the section after next.</p>")
 
-add("<h2>How often it activates</h2><p>Every threshold sits at 1-in-3 or rarer. The vote counts were set so that the mechanism as a whole activates about once in three years while still catching every severe season.</p>")
+add("<h2>How often it activates</h2><p>Every threshold sits at 1-in-3 or rarer. Years in which each window's rule is met on its own record, 1999 to 2023.</p>")
 add(table(["", "#Activations, 25 years", "Return period", "Years"],
           [[c(wname(r, s)), n(str(len(act[(r, s)]))), c(rp_text(len(act[(r, s)]))), c(yl(act[(r, s)]))] for r, s in WINDOWS]
           + [[c("Deyr, either window"), n(str(len(per_season["deyr"]))), c(rate_season["deyr"]), c(yl(per_season["deyr"]))],
              [c("Gu, either window"), n(str(len(per_season["gu"]))), c(rate_season["gu"]), c(yl(per_season["gu"]))],
              [c("Whole mechanism"), n(str(n_act)), c(rate_env), c(yl(env_years))]]))
+add("<p>The earlier Google model's Juba Gu levels were at 1-in-5. On the new model they are at 1-in-7, with the Shabelle at 1-in-6. Both give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>")
+assert RULE[("juba", "gu")][0] == 7 and RULE[("shabelle", "gu")][0] == 6 and len(per_season["gu"]) == 4, "the sentence above states these"
 ai = json.load(open(PAGE / "activation_impact.json"))          # the analysis page's year-by-year table data
 for row in ai["rows"]:
     for r, s in WINDOWS:
@@ -522,10 +539,15 @@ document.getElementById("aiTable").innerHTML=h.join("");
 })();</script>""")
 
 d, g = FB_D, FB_G
-add(f"<h2>Checked on the forecasts</h2><p>The tests above use each model's record of the past, whereas the trigger runs on forecasts. The historical forecasts were therefore replayed to find the day the alert would have gone out, 1 to 7 days ahead, and that day was compared with the day the flood season began at the gauges, which is the day the river's second gauge crossed its own 1-in-3 level (the first gauge may have crossed days earlier). Either river counts. Only Google Flood Hub (2016 to 2023) and GloFAS v4 (2003 to 2023, plus the live Gu 2024 forecasts) have archives. GloFAS's archive holds two issue days a week ({GLOFAS_ISSUES} a year) where Google's holds every day, so replayed GloFAS lead times are coarser by up to three days. The live GloFAS forecast is daily.</p>")
+add(f"<h2>Checked on the forecasts</h2><p>The tests above use each model's record of the past, whereas the trigger runs on forecasts. The historical forecasts were therefore replayed to find the day the alert would have gone out, 1 to 7 days ahead, and that day was compared with the day the flood season began at the gauges, which is the day the river's second gauge crossed its own 1-in-3 level (the first gauge may have crossed days earlier). Either river counts. Only Google Flood Hub (2016 to 2025) and GloFAS v4 (2003 to 2023, plus the live Gu 2024 forecasts) have archives; the seasons shown run to Deyr 2023 and Gu 2024. Google's archive holds forecasts further ahead than its live feed serves, so the replay at 1 to 7 days reads two more days than the live Gu windows do. GloFAS's archive holds two issue days a week ({GLOFAS_ISSUES} a year) where Google's holds every day, so replayed GloFAS lead times are coarser by up to three days. The live GloFAS forecast is daily.</p>")
 add("<figure><img src=\"figs/s_leads.png\" alt=\"Lead time of the first forecast issue meeting the rule, per flood season\"><figcaption>One row per flood season, with severe seasons starred. The green band is the action window and the pale green band is readiness. The dot is the first forecast issue that met the rule, and the ticks are every later issue that met it. Points left of the zero line went out before the second gauge crossed, and points to the right went out after it. Deyr 2020 is not shown: the Shabelle window does not activate that season at 1-in-5 on its design record.</figcaption></figure>")
-add(f"<p>In Deyr, GloFAS v4 activated before the second gauge crossed in {d['per_model']['glofas_v4'].get('before', 0)} of {d['n']} seasons and was first in {d['head_to_head']['glofas_v4']} of the {d['n_both']} seasons both archives cover. In Gu, Google was first in all {g['n_both']}. On the Shabelle it gave 10 to 13 days of warning in three of four seasons, where GloFAS v4 gave 3 days once and nothing in the other three. The lead-time comparison and the calibration were done independently.</p>")
-rows6 = [[c(f"{SEASON[s][0]} {r['year']}{' *' if r['severe'] else ''}"), c(" and ".join(r["rivers"])), c(r["first_onset"]), c(pill(r["google_grrr"])), c(pill(r["glofas_v4"])), c(escape(r["first"]))] for s in ("deyr", "gu") for r in fb_rows[s]]
+def _ba(tot_, m_):
+    return tot_["per_model"][m_].get("before", 0), tot_["per_model"][m_].get("same", 0) + tot_["per_model"][m_].get("after", 0), tot_["per_model"][m_].get("never", 0)
+
+
+_dv, _dg, _gv, _gg = _ba(d, "glofas_v4"), _ba(d, "google_grrr_2026_11"), _ba(g, "glofas_v4"), _ba(g, "google_grrr_2026_11")
+add(f"<p>In Deyr, the first GloFAS v4 issue meeting the rule came before the second gauge crossed in {_dv[0]} of the {d['n_v']} seasons its archive covers, on the day or after in {_dv[1]}, and never in {_dv[2]}; Google's came before in {_dg[0]} of {d['n_g']}, on the day or after in {_dg[1]}, and never in {_dg[2]}. In Gu, GloFAS v4's came before in {_gv[0]} of {g['n_v']}, on the day or after in {_gv[1]}, and never in {_gv[2]}; Google's came before in {_gg[0]} of {g['n_g']}, on the day or after in {_gg[1]}, and never in {_gg[2]}. In the seasons both archives cover, GloFAS v4 was first in {d['head_to_head']['glofas_v4']} of {d['n_both']} in Deyr and {g['head_to_head']['glofas_v4']} of {g['n_both']} in Gu, and Google in {d['head_to_head']['google_grrr_2026_11']} and {g['head_to_head']['google_grrr_2026_11']}.</p>")
+rows6 = [[c(f"{SEASON[s][0]} {r['year']}{' *' if r['severe'] else ''}"), c(" and ".join(r["rivers"])), c(r["first_onset"]), c(pill(r["google_grrr_2026_11"])), c(pill(r["glofas_v4"])), c(escape(r["first"]))] for s in ("deyr", "gu") for r in fb_rows[s]]
 add("<details><summary>Flood by flood</summary>" + table(["Season", "River(s) that flooded", "Second gauge over 1-in-3", "Google Flood Hub forecast", "GloFAS v4 forecast", "First"], rows6) + "</details>")
 
 add(f"<h2>SWALIM's alerts</h2><p>SWALIM's bulletins were first in {sw_first} of the {len(both_flag)} seasons in which both SWALIM and the window's source flagged, and SWALIM alone flagged in {len(sw_only)} further seasons. First means the bulletin date against the day the window's rule was met on the source's own record, since GloFAS version 5 has no forecast archive. The bulletins are issued ahead of the flood, and a SWALIM moderate flood risk alert for either river activates readiness. They cannot carry the action phase, because CERF needs an activation basis that can be backtested and the bulletins are expert judgement rather than a fixed rule.</p>")
@@ -533,9 +555,9 @@ rows7 = [[c(t_["season"]), c(t_["river"]), c(t_["swalim_first"] or "no bulletin"
 add("<details><summary>SWALIM against the window's source, season by season</summary>" + table(["Season", "River", "SWALIM first bulletin", "Who was first"], rows7) + "</details>")
 
 add("<h2>What runs live, and what is open</h2><ul>"
-    "<li><b>Google Flood Hub serves all seven points.</b> Dollow's design point (hybas_1121038740) was not in the live API; since 15 September 2026 Dollow reads the Juba main-stem gauge hybas_1121039440, which the API serves.</li>"
+    "<li><b>Google Flood Hub serves all seven points.</b> Since 30 November 2026 Google serves a new model, at the same seven river reaches under new identifiers; the Gu levels were refitted on that model's record. Dollow reads the Juba main stem, as it has since 15 September 2026. Each daily issue runs from 2 days before the day of issue to 5 days after it.</li>"
     "<li><b>Two gauges have stopped reporting.</b> Bardheere has not reported since 30 November 2023 and Bualle since 14 March 2024.</li>"
-    "<li><b>Impact years are not yet defined.</b> The benchmark is gauge levels rather than people affected: 2013 activates with no gauge flood, and 2021 has 400,000 people affected with no gauge flood. Each window holds three to five severe seasons, so one event changes a window's scores.</li></ul>")
+    "<li><b>Impact years are not yet defined.</b> The benchmark is gauge levels rather than people affected: 2021 has 400,000 people affected with no gauge flood. Each window holds three to five severe seasons, so one event changes a window's scores.</li></ul>")
 add("</div></body></html>")
 
 html = "".join(H)
