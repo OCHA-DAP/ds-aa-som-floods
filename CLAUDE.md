@@ -97,9 +97,9 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
   `scripts/build_monitoring_thresholds.py --source google_grrr_2026_11` after
   `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-7 and Shabelle 1-in-6: reached in 2016,
   2018, 2020 and 2023 in 1999 to 2023 (4 of 25, return period 6.5 years, as the earlier model gave with
-  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger and
-  monitoring-replay pages still state the Gu Juba rule at 1-in-5 on the earlier model
-  (`scripts/check_pages_match_config.py` lists them) until they are rebuilt. `GOOGLE_PAUSED` in
+  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The data-source review page (`pages/summary/`) still states the Gu Juba rule at 1-in-5 on the earlier
+  model (`scripts/check_pages_match_config.py` lists it) until it is rebuilt. Return periods count season
+  activations: a year reached in both Gu and Deyr counts as two (8 in 25 years, 1-in-3.2). `GOOGLE_PAUSED` in
   `src/monitoring/config.py` stops the Google fetch; the run then stops with an error on a day a window
   that reads Google is open.
 - Dollow's Google point is the Juba main-stem gauge `hybas_1121039440` (since 2026-09-15). The
@@ -119,10 +119,8 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
   the threshold and page builders.
 - Pages: one site, landing page `pages/index.html` with a card per product; nested pages link
   back via the hero crumb. Palette in `src/constants.py`; site CSS `pages/assets/site.css`.
-- `pages/monitoring-replay/` (the monitoring page re-run on Deyr 2023) is generated from
-  `pages/monitoring/index.html` and the pipeline's own evaluate/plot code by
-  `scripts/build_monitoring_replay_page.py`. It goes stale when the monitoring page, the
-  trigger config or `thresholds.json` change: re-run its `build` step, which stops if the
-  monitoring page's wording has moved or `GLOFAS_OPERATIONAL` is no longer v4. Published from
-  the reforecast (`build --source reforecast`) until the daily operational archive is fetched
-  (`fetch`, `process --upload`, `build`; EWDS serves about one day every five minutes).
+- `pages/monitoring-replay/` (the monitoring page re-run on the eight seasons the trigger reaches on its
+  record) is generated from `pages/monitoring/index.html` and the pipeline's own evaluate/plot code by
+  `scripts/build_monitoring_replay_page.py build`, from the GloFAS v4 reforecast and, in Gu, Google's archived
+  forecasts. It goes stale when the monitoring page, the trigger config or `thresholds.json` change: re-run
+  `build`, which stops if the monitoring page's wording has moved or `GLOFAS_OPERATIONAL` is no longer v4.
