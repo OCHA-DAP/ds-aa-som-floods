@@ -332,7 +332,10 @@ _same = [f"{r['window'].split()[0]} {r['year']} on the {r['window'].split()[1]}"
          if r["bank1"] and r["trigger"] and r["bank1_vs_trigger"] == 0]
 _pos = [x for x in _bt if x > 0]
 _bt_txt = f"{min(_pos)} to {max(_pos)} days earlier" + (f", and on the same day in {' and '.join(_same)}" if _same else "")
-_n_env = len(metrics["envelope"]["activations"])
+# season activations: a year reached in both Gu and Deyr counts twice
+_n_env = sum(len(set().union(*(set(w_["models"][w_["adopted_model"]]["activations"]) for w_ in metrics["windows"] if w_["season"] == s_)))
+             for s_ in ("gu", "deyr"))
+_n_add = sum(len(s_["added_outside_benchmark_by_bank_full"]) for s_ in obs["summary"])
 # the paragraph below names the seasons; it holds only while these are the facts
 assert all(not s_["recovered_by_bank_full"] for s_ in obs["summary"]), "a benchmark season is recovered by bank full: rewrite the paragraph"
 assert ({(s_["window"], tuple(s_["added_outside_benchmark_by_bank_full"])) for s_ in obs["summary"] if s_["added_outside_benchmark_by_bank_full"]}
@@ -371,7 +374,7 @@ fallback = f"""    <h2>An observational fallback: bank full at the gauges</h2>
       forecast trigger did not (Gu 2015, Deyr 2015 and Gu 2021, all on the
       Shabelle), each time at or after the point where the river was already over its banks.
       In 2015 and 2021 no window activated at all, so the envelope's activation rate would
-      rise from {_n_env} to {_n_env + 2} years in 25, about 1-in-{26 / (_n_env + 2):.1f}.</p>
+      rise from {_n_env} to {_n_env + _n_add} activations in 25 years, about 1-in-{26 / (_n_env + _n_add):.1f}.</p>
     <p>The high-risk level is too loose to release funds on its own. Two Juba gauges at the
       high-risk level occurs in seven Deyr seasons (2006, 2011, 2014, 2017, 2019, 2022,
       2023), three of them (2011, 2019, 2022) in seasons without a two-gauge flood. Two Shabelle gauges at the high-risk

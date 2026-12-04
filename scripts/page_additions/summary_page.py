@@ -104,13 +104,26 @@ for river, season in WINDOWS:
 env_years = set().union(*act.values())
 env_page = set(metrics["envelope"]["activations"])
 assert env_years == env_page, ("envelope mismatch", sorted(env_years), sorted(env_page))
-n_act = len(env_years)
 sev_caught = len(env_years & severe_all)
 outside = sorted(env_years - flood_all)
 per_river = {r: set().union(*(act[(r, s)] for s in ("deyr", "gu"))) for r in ("juba", "shabelle")}
 per_season = {s: set().union(*(act[(r, s)] for r in ("juba", "shabelle"))) for s in ("deyr", "gu")}
+# a bimodal year: a year reached in both Gu and Deyr counts as two activations (the amount is released per season)
+act_pairs = {(s_, y_) for s_ in ("deyr", "gu") for y_ in per_season[s_]}
+n_act = len(act_pairs)
+both_seasons = sorted(per_season["deyr"] & per_season["gu"])
+river_pairs = {r_: {(s_, y_) for s_ in ("deyr", "gu") for y_ in act[(r_, s_)]} for r_ in ("juba", "shabelle")}
+
+
+def pt(pairs):
+    """Years of a set of (season, year), marking a year present in both seasons."""
+    ys = sorted({y_ for _, y_ in pairs})
+    return ", ".join(f"{y_} (Gu and Deyr)" if {("gu", y_), ("deyr", y_)} <= set(pairs) else str(y_) for y_ in ys) or "none"
+
+
+twice_txt = f", with {' and '.join(map(str, both_seasons))} reached in both Gu and Deyr and counted twice" if both_seasons else ""
 rate_env = rp_text(n_act)
-rate_river = {r: rp_text(len(v)) for r, v in per_river.items()}
+rate_river = {r: rp_text(len(v)) for r, v in river_pairs.items()}
 rate_season = {s: rp_text(len(v)) for s, v in per_season.items()}
 # readiness leg as it runs live (src/monitoring/evaluate.py): GloFAS v4 ensemble median at leads 8 to 12,
 # one issue at a time, levels from the v4 reanalysis at min(window rp, cap), on the 8-12 reforecast archive
@@ -143,10 +156,13 @@ for _r, _s in WINDOWS:
 swalim_flood_years = {y for (s_, y) in _sw_seasons if (s_, y) in _flood_seasons}
 swalim_other_years = {y for (s_, y) in _sw_seasons if (s_, y) not in _flood_seasons} - swalim_flood_years
 ready_sw_years = ready_years | (swalim_flood_years & RSPAN)
-rate_ready_sw = rp_text(len(ready_sw_years), n=len(RSPAN))
+ready_pairs = {(s_, y_) for (_, s_), ys_ in ready_by_window.items() for y_ in ys_}
+sw_pairs = {(s_, y_) for (s_, y_) in _sw_seasons if (s_, y_) in _flood_seasons and y_ in RSPAN}
+ready_sw_pairs = ready_pairs | sw_pairs
+rate_ready_sw = rp_text(len(ready_sw_pairs), n=len(RSPAN))
 assert ready_sw_years == {2005, 2006, 2010, 2013, 2014, 2016, 2017, 2019, 2020, 2023}, sorted(ready_sw_years)
 assert len(RSPAN) == 21 and 5 <= len(ready_years) <= 12 and env_years <= RSPAN | {1999, 2000, 2001, 2002}, (len(ready_years), sorted(env_years))
-rate_ready, rate_either = rp_text(len(ready_years), n=len(RSPAN)), rp_text(len(either_years), n=len(RSPAN))
+rate_ready, rate_either = rp_text(len(ready_pairs), n=len(RSPAN)), rp_text(len(either_years), n=len(RSPAN))
 # cross-check against the analysis page's own headline tiles
 assert f"{rate_env} overall action return period" in index_text, rate_env
 assert f"{rate_season['deyr']} / {rate_season['gu']} per season" in index_text, rate_season
@@ -426,10 +442,10 @@ details{{margin:14px 0}} summary{{cursor:pointer;font-weight:600;padding:4px 0;c
 
 add("<h2>Findings</h2><ul>"
     f"<li>Four windows, one forecast source each: GloFAS in Deyr and Google Flood Hub in Gu, with thresholds between 1-in-{min(r for r, _ in RULE.values())} and 1-in-{max(r for r, _ in RULE.values())} at each gauge. Any one window activating releases the allocation.</li>"
-    f"<li>On the 1999 to 2023 gauge record the mechanism activates {n_act} times in 25 years ({rate_env}), catches all {len(severe_all)} severe seasons, and {outside_txt}.</li>"
+    f"<li>On the 1999 to 2023 gauge record the mechanism activates {n_act} times in 25 years ({rate_env}){twice_txt}, catches all {len(severe_all)} severe seasons, and {outside_txt}.</li>"
     f"<li>In the gauges' flood seasons, Google's tracking correlation with the gauges is {track_season[('deyr', 'google_grrr_2026_11')]:.2f} in Deyr and {track_season[('gu', 'google_grrr_2026_11')]:.2f} in Gu, and GloFAS's is {track_season[('deyr', 'glofas_v5')]:.2f} and {track_season[('gu', 'glofas_v5')]:.2f}. On ranking the floods by size, Google reads {rank_season[('deyr', 'google_grrr_2026_11')]:.2f} in Deyr and {rank_season[('gu', 'google_grrr_2026_11')]:.2f} in Gu, and GloFAS {rank_season[('deyr', 'glofas_v5')]:.2f} and {rank_season[('gu', 'glofas_v5')]:.2f}.</li>"
     f"<li>On the historical forecasts, in the {FB_G['n_both']} Gu seasons both archives cover, Google's first issue meeting the rule came first in {FB_G['head_to_head']['google_grrr_2026_11']} and GloFAS v4's in {FB_G['head_to_head']['glofas_v4']}; in the {FB_D['n_both']} Deyr seasons, Google's in {FB_D['head_to_head']['google_grrr_2026_11']} and GloFAS v4's in {FB_D['head_to_head']['glofas_v4']}. Google's first issue came before the second gauge crossed in {FB_G['per_model']['google_grrr_2026_11'].get('before', 0)} of its {FB_G['n_g']} Gu seasons and on the day or after in {FB_G['per_model']['google_grrr_2026_11'].get('same', 0) + FB_G['per_model']['google_grrr_2026_11'].get('after', 0)}.</li>"
-    f"<li>SWALIM's bulletins were first in {sw_first} of {len(both_flag)} seasons where both flagged. A SWALIM moderate flood risk alert also reaches readiness; counting its alerts in flood seasons, readiness is reached in {len(ready_sw_years)} of the {len(RSPAN)} years {min(RSPAN)} to {max(RSPAN)} ({rate_ready_sw}), against {rate_ready} on the GloFAS forecast alone. Action needs a rule that can be backtested.</li></ul>")
+    f"<li>SWALIM's bulletins were first in {sw_first} of {len(both_flag)} seasons where both flagged. A SWALIM moderate flood risk alert also reaches readiness; counting its alerts in flood seasons, readiness is reached {len(ready_sw_pairs)} times in the {len(RSPAN)} years {min(RSPAN)} to {max(RSPAN)} ({rate_ready_sw}), against {rate_ready} on the GloFAS forecast alone. Action needs a rule that can be backtested.</li></ul>")
 add("<h2>The trigger</h2><p>The trigger covers two rivers and two rainy seasons, which gives four windows. Each window runs on one forecast source and one rule. If any one window activates, the full allocation is released.</p>")
 add(table(["Window", "Season", "Source", "Rule", "Gauges"],
           [[c(wname(r, s)), c(SEASON[s][1]), c(SOURCE[s]), c(f"{RULE[(r, s)][1]} of {4 if r == 'juba' else 3} gauges forecast over their own 1-in-{RULE[(r, s)][0]} level on the same day"), c(STATIONS[r])] for r, s in WINDOWS]))
@@ -437,7 +453,7 @@ add(f"<p class=\"note\">Readiness activates {READINESS_LEADS[0]} to {READINESS_L
 add(table(["Window", "Readiness rule, GloFAS forecast", f"Years reached, {min(RSPAN)} to {max(RSPAN)}"],
           [[c(wname(r, s)), c(f"{RULE[(r, s)][1]} of {4 if r == 'juba' else 3} gauges forecast over their own 1-in-{min(RULE[(r, s)][0], READINESS_RP_CAP)} level on the same day, {READINESS_LEADS[0]} to {READINESS_LEADS[1]} days ahead"), c(yl(ready_by_window[(r, s)]) if ready_by_window[(r, s)] else "none")] for r, s in WINDOWS]))
 add(table(["Readiness, GloFAS forecast", "Readiness, GloFAS forecast or SWALIM alert", "Action"], [[c(rate_ready), c(rate_ready_sw), c(rate_env)]]))
-add(f"<p class=\"note\">Return periods of the trigger, Weibull (years + 1) over activations. Action: {n_act} activations in 25 years, 1999 to 2023. Readiness on the GloFAS forecast: {len(ready_years)} activations in the {len(RSPAN)} years of forecast archive at leads {READINESS_LEADS[0]} to {READINESS_LEADS[1]}, {min(RSPAN)} to {max(RSPAN)} ({yl(sorted(ready_years))}). Readiness on either route: {len(ready_sw_years)} of the same {len(RSPAN)} years ({yl(sorted(ready_sw_years))}); the SWALIM route counts a moderate or higher flood risk bulletin in a season the two-gauge benchmark calls a flood, which adds {yl(sorted(ready_sw_years - ready_years))}. SWALIM also issued such bulletins in seasons without a two-gauge flood; the years those would add, {yl(sorted(swalim_other_years - ready_sw_years))}, are not counted.</p>")
+add(f"<p class=\"note\">Return periods of the trigger, Weibull (years + 1) over activations. A year reached in both Gu and Deyr counts as two activations. Action: {n_act} activations in 25 years, 1999 to 2023. Readiness on the GloFAS forecast: {len(ready_pairs)} activations in the {len(RSPAN)} years of forecast archive at leads {READINESS_LEADS[0]} to {READINESS_LEADS[1]}, {min(RSPAN)} to {max(RSPAN)} ({pt(ready_pairs)}). Readiness on either route: {len(ready_sw_pairs)} activations in the same {len(RSPAN)} years ({pt(ready_sw_pairs)}); the SWALIM route counts a moderate or higher flood risk bulletin in a season the two-gauge benchmark calls a flood, which adds {', '.join(f'{s_.title()} {y_}' for s_, y_ in sorted(ready_sw_pairs - ready_pairs, key=lambda p_: (p_[1], p_[0])))}. SWALIM also issued such bulletins in seasons without a two-gauge flood; the years those would add, {yl(sorted(swalim_other_years - ready_sw_years))}, are not counted.</p>")
 add(f"<p><b>Why action stops at 7 days.</b> Google Flood Hub, the Gu source, serves forecasts up to 5 days after the day of issue, and the Gu windows read it 1 to 5 days ahead. GloFAS forecasts run longer, but the ensemble's high flows are lower at longer lead times. By day 7 they are about {round((1 - FADE[7]) * 100):d} per cent below the day-1 forecast, and by day 12 about {round((1 - FADE[12]) * 100):d} per cent below. On the GloFAS v4 reforecast run on all four windows at the windows' own return periods, without the readiness cap, over the {BAND_SPAN[1] - BAND_SPAN[0] + 1} years its archive covers at both bands, {BAND_SPAN[0]} to {BAND_SPAN[1]}, the rule activated in {BAND['1-7'][0]} years at 1 to 7 days and in {BAND['8-12'][0]} years at 8 to 12 days; it caught {BAND['1-7'][1]} of the {BAND_SEVERE} severe years at 1 to 7 days and {BAND['8-12'][1]} at 8 to 12 days. Days 8 to 12 are used for readiness rather than action.</p>")
 
 add("<h2>What counts as a flood</h2><p>The trigger is scored against the SWALIM gauge record. A river has a flood season when two of its gauges reach their own 1-in-3 level, and a severe season when two reach their 1-in-5 level. Each gauge's levels are fitted on its own record from 2000 to 2023.</p>")
@@ -498,7 +514,7 @@ add(table(["", "#Activations, 25 years", "Return period", "Years"],
           [[c(wname(r, s)), n(str(len(act[(r, s)]))), c(rp_text(len(act[(r, s)]))), c(yl(act[(r, s)]))] for r, s in WINDOWS]
           + [[c("Deyr, either window"), n(str(len(per_season["deyr"]))), c(rate_season["deyr"]), c(yl(per_season["deyr"]))],
              [c("Gu, either window"), n(str(len(per_season["gu"]))), c(rate_season["gu"]), c(yl(per_season["gu"]))],
-             [c("Whole mechanism"), n(str(n_act)), c(rate_env), c(yl(env_years))]]))
+             [c("Whole mechanism"), n(str(n_act)), c(rate_env), c(pt(act_pairs))]]))
 add("<p>The earlier Google model's Juba Gu levels were at 1-in-5. On the new model they are at 1-in-7, with the Shabelle at 1-in-6. Both give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>")
 assert RULE[("juba", "gu")][0] == 7 and RULE[("shabelle", "gu")][0] == 6 and len(per_season["gu"]) == 4, "the sentence above states these"
 ai = json.load(open(PAGE / "activation_impact.json"))          # the analysis page's year-by-year table data

@@ -65,10 +65,15 @@ for k in WIN:
     flood_all |= fl
     severe_all |= sv
 outside = sorted(env - flood_all)
+# a bimodal year: a year reached in both Gu and Deyr counts as two activations (the amount is released per season)
+n_env = len(season["gu"]) + len(season["deyr"])
+n_river = {r: len(years[(r, "gu")]) + len(years[(r, "deyr")]) for r in river}
+twice = sorted(season["gu"] & season["deyr"])
+twice_txt = f" ({' and '.join(map(str, twice))} is reached in both Gu and Deyr and counts twice)" if twice else ""
 
 # ------------------------------------------------------------------ headline tiles
 t, k1 = re.subn(r'(<span class="v vswap" data-alt="[^"]*">)1-in-[\d.]+(</span><span class="l">overall action return period \(either river\)</span>)',
-                rf"\g<1>1-in-{rp(len(env))}\g<2>", t)
+                rf"\g<1>1-in-{rp(n_env)}\g<2>", t)
 t, k2 = re.subn(r'(<span class="v vswap" data-alt="[^"]*">)1-in-[\d.]+ / 1-in-[\d.]+(</span><span class="l">per season, Deyr / Gu</span>)',
                 rf"\g<1>1-in-{rp(len(season['deyr']))} / 1-in-{rp(len(season['gu']))}\g<2>", t)
 assert (k1, k2) == (1, 1), (k1, k2)
@@ -89,8 +94,8 @@ for k in (("juba", "gu"), ("shabelle", "gu")):
 block("envelope-callout", f"""    <div class="callout">
       <strong>The envelope.</strong> The full amount is released whenever any window
       activates, so the union is what the 1-in-3 target applies to. As configured it would
-      have released in <strong>{len(env)} of {N} years, once every
-      {rp(len(env))} years</strong>, in {len(env & severe_all)} of the
+      have released <strong>{n_env} times in {N} years, once every
+      {rp(n_env)} years</strong>{twice_txt}, in {len(env & severe_all)} of the
       {len(severe_all)} years in which two or more of a river's gauges recorded a 1-in-5 or rarer season.
       {('It activates in ' + yl(outside) + ', which the two-gauge benchmark does not record as a flood.') if outside
        else 'It does not activate in a year the two-gauge benchmark does not record as a flood.'}
@@ -107,15 +112,15 @@ for s, y in shared:
     rows.append(f"<tr><td>{s.title()} {y}</td><td>{fmt(dj)}</td><td>{fmt(ds)}</td><td>"
                 + ("same day" if n == 0 else f"{'Juba' if n > 0 else 'Shabelle'} first, {abs(n)} d") + "</td></tr>")
 only = {r: sorted(river[r] - river["shabelle" if r == "juba" else "juba"]) for r in river}
-more, less = sorted(river, key=lambda r: -len(river[r]))
+more, less = sorted(river, key=lambda r: -n_river[r])
 adds = (f"There is no year in which the {less.title()} activates and the {more.title()} does not; the {more.title()} alone adds {yl(only[more])}."
         if not only[less] else f"The {more.title()} alone adds {yl(only[more])} and the {less.title()} alone {yl(only[less])}.")
 order = "; ".join(f"the {r.title()} first in {len(first[r])} ({', '.join(first[r])})" for r in ("juba", "shabelle") if first[r])
 if first["same"]:
     order += f"; both on the same day in {', '.join(first['same'])}"
 block("two-rivers", f"""    <h3 id="how-the-two-rivers-behave-together">How the two rivers behave together</h3>
-    <p>The {more.title()} activates more often: {len(river[more])} of {N} years (1-in-{rp(len(river[more]))}) against the {less.title()}'s {len(river[less])}
-      (1-in-{rp(len(river[less]))}). {adds} {len(shared)} activations fall in the same season on
+    <p>The {more.title()} activates more often: {n_river[more]} times in {N} years (1-in-{rp(n_river[more])}) against the {less.title()}'s {n_river[less]}
+      (1-in-{rp(n_river[less])}). {adds} {len(shared)} activations fall in the same season on
       both rivers: {order}.</p>
 <div class="tablewrap">
 <table class="data">
@@ -140,10 +145,11 @@ def cell(label, value_html):
 for k in WIN:
     cell(f"{k[0].title()} {k[1].title()} action", (f"{len(years[k])}: {yl(years[k])}", f"{rp(len(years[k]))} yr"))
 for r in river:
-    cell(f"{r.title()} (Gu or Deyr)", (str(len(river[r])), f"{rp(len(river[r]))} yr"))
-cell("action, either river", (str(len(env)), f"{rp(len(env))} yr"))
+    cell(f"{r.title()} (Gu or Deyr)", (str(n_river[r]), f"{rp(n_river[r])} yr"))
+cell("action, either river", (str(n_env), f"{rp(n_env)} yr"))
 block("all-in", f"""    <p>Under all-in funding, where any activation releases the full envelope, the
-      effective return period is the overall row: <strong>1-in-{rp(len(env))}</strong>.
+      effective return period is the overall row: <strong>1-in-{rp(n_env)}</strong>.
+      A year reached in both Gu and Deyr counts as two activations.
       The individual windows are set
       rarer than that on purpose, because four windows each calibrated to 1-in-3 give a
       union of roughly 1-in-1.5.</p>""", "    <p>Under all-in funding,", "union of roughly 1-in-1.5.</p>")
@@ -225,7 +231,7 @@ assert t.count(RV) == 1
 t = t.replace(RV, RV + RV_NOTE)
 
 PAGE.write_text(t, encoding="utf-8")
-print(f"envelope {len(env)} of {N} (1-in-{rp(len(env))}): {yl(env)} | outside {outside} | severe {len(env & severe_all)} of {len(severe_all)}")
+print(f"envelope {n_env} activations in {N} years (1-in-{rp(n_env)}), {len(env)} different years: {yl(env)} | outside {outside} | severe {len(env & severe_all)} of {len(severe_all)}")
 print("rivers", {r: yl(v) for r, v in river.items()}, "| shared", shared, "| first", first)
 print("readiness covered", n_cov, "of", n_act, "| Gu", gu_cov, "of", gu_act, "| Deyr", de_cov, "of", de_act)
 print("Gu 2024: Google record", G24T["juba"][:2], "| Google forecast issue", gi["juba"], "| v4", v4[:3])
