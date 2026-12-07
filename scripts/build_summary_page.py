@@ -776,7 +776,7 @@ if no_google:
 else:
     ng_html, ng, ng_verdict, ng_sources = "", None, "", ""
 # the sentence under the configuration table states these figures
-assert TRIGGER_CONFIG[("juba", "gu")]["rp"] == 7 and TRIGGER_CONFIG[("shabelle", "gu")]["rp"] == 6
+assert TRIGGER_CONFIG[("juba", "gu")]["rp"] == 5 and TRIGGER_CONFIG[("shabelle", "gu")]["rp"] == 6
 assert len(set(per_window[("juba", "gu")]) | set(per_window[("shabelle", "gu")])) == 4 and len(span) == 25
 # the whole section, so it simply disappears if the variant cannot be built
 takeaway_ng = (f"The search does not single out one source per window: without Google it still reaches "
@@ -1092,7 +1092,7 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">11</span>Best configuration</h2>
 {trigger_html}
-    <p>The earlier Google model's Juba Gu levels were at 1-in-5. On the new model they are at 1-in-7, with the Shabelle at 1-in-6. Both give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>
+    <p>The Gu return periods are those used with the earlier Google model: Juba 1-in-5 and Shabelle 1-in-6. The levels are refitted on the new model. Both models give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>
     <p>The full amount is released whenever the trigger is reached along either river in
       either season, so the combined rate across all four windows is what the budget must
       be sized on. As configured it would have released {adopted['fires']} times in

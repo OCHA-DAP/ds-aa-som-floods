@@ -6,7 +6,7 @@
     "label": "Google GRRR at 4 points",
     "n_req": 3,
     "pool": 4,
-    "rp": 7
+    "rp": 5
    },
    "juba_deyr": {
     "label": "GloFAS v5 at 4 points",
@@ -32,7 +32,7 @@
     "label": "Google GRRR at 4 points",
     "n_req": 3,
     "pool": 4,
-    "rp": 7
+    "rp": 5
    },
    "juba_deyr": {
     "label": "GloFAS v5 at 4 points",
@@ -756,8 +756,8 @@
    "basins": {
     "juba": {
      "gu": {
-      "n": 0,
-      "nv": 0,
+      "n": 2,
+      "nv": 2,
       "adopted": false,
       "adopted_v": false,
       "bench": "",
@@ -1277,8 +1277,8 @@
    "basins": {
     "juba": {
      "gu": {
-      "n": 0,
-      "nv": 0,
+      "n": 2,
+      "nv": 2,
       "adopted": false,
       "adopted_v": false,
       "bench": "severe",

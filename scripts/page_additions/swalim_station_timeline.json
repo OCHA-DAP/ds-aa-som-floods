@@ -346,7 +346,7 @@
   "season": "gu",
   "year": 2020,
   "station": "dollow",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2020-04-27",
@@ -366,8 +366,8 @@
   },
   "gauge3": "2020-05-09",
   "gauge5": "2020-05-12",
-  "google": "2020-05-01",
-  "glofas_v5": null,
+  "google": "2020-04-30",
+  "glofas_v5": "2020-05-11",
   "v4_issue": "2020-05-01"
  },
  {
@@ -375,7 +375,7 @@
   "season": "gu",
   "year": 2020,
   "station": "luuq",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2020-04-27",
@@ -395,8 +395,8 @@
   },
   "gauge3": "2020-04-26",
   "gauge5": "2020-05-13",
-  "google": "2020-05-02",
-  "glofas_v5": null,
+  "google": "2020-05-01",
+  "glofas_v5": "2020-04-30",
   "v4_issue": "2020-05-01"
  },
  {
@@ -404,7 +404,7 @@
   "season": "gu",
   "year": 2020,
   "station": "bardheere",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2020-04-27",
@@ -424,8 +424,8 @@
   },
   "gauge3": "2020-04-22",
   "gauge5": "2020-04-22",
-  "google": "2020-05-05",
-  "glofas_v5": null,
+  "google": "2020-05-04",
+  "glofas_v5": "2020-04-27",
   "v4_issue": "2020-05-01"
  },
  {
@@ -433,7 +433,7 @@
   "season": "gu",
   "year": 2020,
   "station": "bualle",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2020-05-18",
@@ -454,15 +454,15 @@
   "gauge3": "2020-04-22",
   "gauge5": "2020-05-14",
   "google": "2020-05-07",
-  "glofas_v5": null,
-  "v4_issue": "2020-05-02"
+  "glofas_v5": "2020-04-29",
+  "v4_issue": "2020-05-01"
  },
  {
   "river": "juba",
   "season": "gu",
   "year": 2021,
   "station": "dollow",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2021-05-10",
@@ -486,7 +486,7 @@
   "season": "gu",
   "year": 2021,
   "station": "luuq",
-  "rp": 7,
+  "rp": 5,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -499,7 +499,7 @@
   "season": "gu",
   "year": 2021,
   "station": "bardheere",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2021-05-10",
@@ -523,7 +523,7 @@
   "season": "gu",
   "year": 2021,
   "station": "bualle",
-  "rp": 7,
+  "rp": 5,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -536,7 +536,7 @@
   "season": "gu",
   "year": 2024,
   "station": "dollow",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2024-05-09",
@@ -555,7 +555,7 @@
   "season": "gu",
   "year": 2024,
   "station": "luuq",
-  "rp": 7,
+  "rp": 5,
   "swalim": {
    "1": [
     "2024-05-09",
@@ -574,7 +574,7 @@
   "season": "gu",
   "year": 2024,
   "station": "bardheere",
-  "rp": 7,
+  "rp": 5,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,
@@ -587,7 +587,7 @@
   "season": "gu",
   "year": 2024,
   "station": "bualle",
-  "rp": 7,
+  "rp": 5,
   "swalim": {},
   "gauge3": null,
   "gauge5": null,

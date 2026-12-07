@@ -279,12 +279,15 @@ READINESS_MODEL = "glofas_v4"
 # evidence.
 # Gu, from 2026-12: Google moved its live forecasts to a new model on 2026-11-30, so the Gu windows
 # read that model (google_grrr_2026_11, the November 2026 reanalysis and reforecast) with levels
-# refitted on its Gu maxima, 1999 to 2023. Juba 1-in-7 and Shabelle 1-in-6 reach the threshold in
-# 2016, 2018, 2020 (both rivers) and 2023 (Shabelle): four Gu seasons in 25, a return period of 6.5
-# years, as the earlier model gave at Juba 1-in-5 and Shabelle 1-in-6 (2013, 2016, 2018, 2020).
-# After the fit years the Juba also reaches it in Gu 2024.
+# refitted on its Gu maxima, 1999 to 2023. Juba 1-in-5 and Shabelle 1-in-6, the return periods of the
+# earlier model, reach the threshold in 2016, 2018, 2020 (both rivers) and 2023 (Shabelle): four Gu
+# seasons in 25, a return period of 6.5 years, as the earlier model gave (2013, 2016, 2018, 2020).
+# After the fit years the Juba also reaches it in Gu 2024. On the Juba every level from 1-in-5 to
+# 1-in-8 reaches the same Gu seasons; the refit of 2026-12-02 set 1-in-7, and 1-in-5 was chosen on
+# 2026-12-07 (the forecast meets it 1 to 2 days sooner; Gu 2013 and Gu 2023 peak at 101 to 104 per
+# cent of the 1-in-5 levels at single stations, without three over on the same day).
 TRIGGER_CONFIG = {
-    ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 7, "n_req": 3},
+    ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 5, "n_req": 3},
     ("juba", "deyr"): {"source": "glofas_v5", "rp": 4, "n_req": 3},
     ("shabelle", "gu"): {"source": "google_grrr_2026_11", "rp": 6, "n_req": 2},
     ("shabelle", "deyr"): {"source": "glofas_v5", "rp": 5, "n_req": 2},

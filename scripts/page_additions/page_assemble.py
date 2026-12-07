@@ -299,7 +299,7 @@ tl_summary = "".join(_tl)
 timeline = f"""    <h2>When each model would have flagged, year by year</h2>
     <p>One timeline per window, one row per year from 1999 to 2023, on calendar dates within
       the season. Each model runs the window's point count over 1-in-3 station levels fitted
-      on its own reanalysis, rather than the adopted 1-in-4 to 1-in-7, so this is the earliest
+      on its own reanalysis, rather than at the adopted return periods, so this is the earliest
       a flag could reasonably have come; the years without a gauge flood show what that
       costs in extra flags. Diamonds are the first day the reanalysis crossed (Google in blue,
       GloFAS v5 in teal). Triangles are the first forecast issue that crossed at leads 1 to 7 (1 to 5 for Google, the days its live feed serves):

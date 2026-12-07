@@ -530,8 +530,8 @@ add(table(["", "#Activations, 25 years", "Return period", "Years"],
           + [[c("Deyr, either window"), n(str(len(per_season["deyr"]))), c(rate_season["deyr"]), c(yl(per_season["deyr"]))],
              [c("Gu, either window"), n(str(len(per_season["gu"]))), c(rate_season["gu"]), c(yl(per_season["gu"]))],
              [c("Whole mechanism"), n(str(n_act)), c(rate_env), c(pt(act_pairs))]]))
-add("<p>The earlier Google model's Juba Gu levels were at 1-in-5. On the new model they are at 1-in-7, with the Shabelle at 1-in-6. Both give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>")
-assert RULE[("juba", "gu")][0] == 7 and RULE[("shabelle", "gu")][0] == 6 and len(per_season["gu"]) == 4, "the sentence above states these"
+add("<p>The Gu return periods are those used with the earlier Google model: Juba 1-in-5 and Shabelle 1-in-6. The levels are refitted on the new model. Both models give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>")
+assert RULE[("juba", "gu")][0] == 5 and RULE[("shabelle", "gu")][0] == 6 and len(per_season["gu"]) == 4, "the sentence above states these"
 ai = json.load(open(PAGE / "activation_impact.json"))          # the analysis page's year-by-year table data
 for row in ai["rows"]:
     for r, s in WINDOWS:

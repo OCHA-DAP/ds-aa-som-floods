@@ -95,7 +95,7 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
   `google_grrr_2026_11` rows of `thresholds.json`: the new model's own reanalysis at those ids, seasonal
   maxima 1999 to 2023 (Gu March to May, Deyr October to December), refit with
   `scripts/build_monitoring_thresholds.py --source google_grrr_2026_11` after
-  `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-7 and Shabelle 1-in-6: reached in 2016,
+  `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-5 and Shabelle 1-in-6 (Juba moved from 1-in-7 on 2026-12-07; 1-in-5 to 1-in-8 reach the same Gu seasons): reached in 2016,
   2018, 2020 and 2023 in 1999 to 2023 (4 of 25, return period 6.5 years, as the earlier model gave with
   2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger, data-source review and monitoring-replay pages were rebuilt on the new
   model on 2026-12-04 (`scripts/page_additions/README.md` has the order). Return periods count season

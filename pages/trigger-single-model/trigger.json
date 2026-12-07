@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-07",
  "conditions": {
   "stations": {
    "juba": [
@@ -69,7 +69,7 @@
    "windows": {
     "juba_gu": {
      "source": "google_grrr_2026_11",
-     "rp": 7,
+     "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "stations": [
@@ -531,7 +531,7 @@
    "windows": {
     "juba_gu": {
      "source": "google_grrr_2026_11",
-     "rp": 7,
+     "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "stations": [
@@ -744,19 +744,22 @@
    ],
    "windows": {
     "juba_gu": {
-     "rp": 7,
+     "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "fires": [
+      2010,
       2016,
+      2018,
       2020
      ],
      "covers": [
       2016,
+      2018,
       2020
      ],
      "n_action": 3,
-     "severe_caught": 2
+     "severe_caught": 3
     },
     "juba_deyr": {
      "rp": 4,
@@ -926,19 +929,22 @@
    ],
    "windows": {
     "juba_gu": {
-     "rp": 7,
+     "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "fires": [
+      2010,
       2016,
+      2018,
       2020
      ],
      "covers": [
       2016,
+      2018,
       2020
      ],
      "n_action": 3,
-     "severe_caught": 2
+     "severe_caught": 3
     },
     "juba_deyr": {
      "rp": 4,

@@ -213,7 +213,9 @@ assert (N_SW_FIRST, N_MODEL_FIRST) == (8, 2), "the paragraph on who was first li
 N_SW_FIRST, N_MODEL_FIRST = "eight", "two"
 _only = sorted((t_["season"], t_["river"]) for t_ in TL.values() if t_["vs_trigger"].startswith("SWALIM only"))
 assert _only == [("Deyr 2014", "Juba"), ("Deyr 2019", "Juba"), ("Gu 2021", "Juba"), ("Gu 2021", "Shabelle"), ("Gu 2024", "Shabelle")], _only
-assert lag("2024-05-09", G24["juba"]["v4_fc_issue"][0], 2024) == "-3", G24["juba"]["v4_fc_issue"]
+_lead = {(t_["season"], t_["river"]): t_["vs_trigger"] for t_ in TL.values()}
+assert [_lead[k].split(" d ")[0] for k in (("Gu 2020", "Juba"), ("Gu 2020", "Shabelle"), ("Gu 2023", "Shabelle"), ("Gu 2024", "Juba"))] ==     ["SWALIM 7", "SWALIM 12", "SWALIM 1", "SWALIM 1"], "the paragraph on SWALIM's lead states these days: rewrite it"
+assert lag("2024-05-09", G24["juba"]["v4_fc_issue"][0], 2024) == "-4", G24["juba"]["v4_fc_issue"]   # "4 days ahead in 2024" in the prose
 
 
 def _station_counts():
@@ -329,8 +331,8 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
       forecast has to close; and it was never reached in Deyr 2014 on the Juba and in Deyr 2020 and
       Gu 2024 on the Shabelle.</p>
     <p>Where both flagged, SWALIM was first in {N_SW_FIRST} river-seasons and the window's model in
-      {N_MODEL_FIRST}. SWALIM's lead was 2 days in Deyr 2006 and Deyr 2014 on the Shabelle, 8 and 12 days in
-      Gu 2020, 1 day in Gu 2023 on the Shabelle, 2 days in Gu 2024 on the Juba, and 9 and 20 days in Deyr 2023, when its 20 October
+      {N_MODEL_FIRST}. SWALIM's lead was 2 days in Deyr 2006 and Deyr 2014 on the Shabelle, 7 and 12 days in
+      Gu 2020, 1 day in Gu 2023 on the Shabelle and in Gu 2024 on the Juba, and 9 and 20 days in Deyr 2023, when its 20 October
       alert asked for anticipatory action and GloFAS v5 crossed on 29 October on the Juba and 10
       November on the Shabelle. GloFAS v5 led in Deyr 2019 on the Shabelle by 9 days and in Deyr
       2006 on the Juba by 2 days, where SWALIM's earlier issues are missing. In five river-seasons
@@ -341,7 +343,7 @@ section = """    <h3>SWALIM's alerts against the trigger</h3>
     <p>The GloFAS v4 forecast, which is what would run live, is earlier than SWALIM where it crosses at all
       in Deyr: by 3 days in Deyr 2014 and 20 days in Deyr 2019 on the Shabelle, with SWALIM ahead
       in Deyr 2014 on the Juba (8 days) and Deyr 2023 on the Juba (1 day). On the Juba in Gu, where
-      v4 is not the window's model, the same replay was 4 days behind SWALIM in 2020 and 3 days
+      v4 is not the window's model, the same replay was 4 days behind SWALIM in 2020 and 4 days
       ahead in 2024. No v4 issue had a point over its level in Gu 2020, Deyr 2023 or Gu 2024 on the
       Shabelle, three seasons in which SWALIM reported bank full at Belet Weyne. Most of SWALIM's
       archived bulletins up to 2021 are Flood Updates written once a river was already at the high

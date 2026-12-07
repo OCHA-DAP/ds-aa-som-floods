@@ -245,6 +245,12 @@ def _fix(pattern, new, done):
 
 
 assert 2013 not in env, "2013 is reached again: restore the sentences on Gu 2013"
+# the Gu levels sentence under the return-period table (Juba at 1-in-5 since 2026-12-07)
+assert (cj["rp"], cs["rp"]) == (5, 6), "the Gu levels sentence states Juba 1-in-5 and Shabelle 1-in-6: rewrite it"
+_GU_LEVELS = ("The Gu return periods are those used with the earlier Google model: Juba 1-in-5 and Shabelle 1-in-6. The levels are refitted "
+              "on the new model. Both models give four Gu seasons in 1999 to 2023, a return period of 6.5 years.")
+_fix(r"The earlier Google model's Juba Gu levels were at 1-in-5\. On the new model they are at 1-in-7, with the Shabelle at 1-in-6\. "
+     r"Both give four Gu seasons in 1999 to 2023, a return period of 6\.5 years\.", _GU_LEVELS, _GU_LEVELS)
 _fix(r"EM-DAT 50,000 affected; adopted trigger activated on both rivers", "EM-DAT 50,000 affected", "<td>EM-DAT 50,000 affected</td>")
 _fix(r"In Gu 2013, when the adopted trigger activated without the gauge benchmark, SWALIM held\s+high risk for four weeks; in Deyr 2013, when it did not activate, for five weeks\.",
      "In Gu 2013 SWALIM held high risk for four weeks, and in Deyr 2013 for five weeks. The adopted trigger does not activate in either season.",

@@ -1,13 +1,12 @@
 {
  "juba": {
   "v4_fc_issue": [
+   "05 May",
    "06 May",
-   "07 May",
    [
     "Dollow",
     "Luuq",
-    "Bardheere",
-    "Bualle"
+    "Bardheere"
    ],
    4,
    "06 May",
@@ -18,21 +17,21 @@
     "Bardheere",
     "Bualle"
    ],
-   11
+   13
   ],
   "n_points": 4,
-  "rp": 7,
+  "rp": 5,
   "peak_pct_of_level": {
-   "Dollow": 117,
-   "Luuq": 117,
-   "Bardheere": 117,
-   "Bualle": 117
+   "Dollow": 123,
+   "Luuq": 123,
+   "Bardheere": 123,
+   "Bualle": 119
   },
   "thr_v4": {
-   "Dollow": 2298.8,
-   "Luuq": 2293.6,
-   "Bardheere": 2292.1,
-   "Bualle": 2275.8
+   "Dollow": 2176.8,
+   "Luuq": 2176.1,
+   "Bardheere": 2175.4,
+   "Bualle": 2239.9
   }
  },
  "shabelle": {

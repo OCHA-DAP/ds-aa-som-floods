@@ -543,9 +543,9 @@
   "year": 2020,
   "n_req": 3,
   "n_points": 4,
-  "rp": 7,
+  "rp": 5,
   "trigger": [
-   "05 May",
+   "04 May",
    [
     "Dollow",
     "Luuq",
@@ -559,10 +559,10 @@
     "Bardheere",
     "Bualle"
    ],
-   20
+   22
   ],
   "v4_fc": [
-   "04 May",
+   "03 May",
    [
     "Dollow",
     "Luuq",
@@ -570,6 +570,49 @@
    ],
    4,
    "05 May",
+   [
+    "Dollow",
+    "Luuq",
+    "Bardheere",
+    "Bualle"
+   ],
+   14
+  ],
+  "v4_fc_issue": [
+   "01 May",
+   "06 May",
+   [
+    "Dollow",
+    "Luuq",
+    "Bardheere",
+    "Bualle"
+   ],
+   4,
+   "01 May",
+   "06 May",
+   [
+    "Dollow",
+    "Luuq",
+    "Bardheere",
+    "Bualle"
+   ],
+   10
+  ],
+  "thr_v4": {
+   "Dollow": 2176.8,
+   "Luuq": 2176.1,
+   "Bardheere": 2175.4,
+   "Bualle": 2239.9
+  },
+  "v5": [
+   "30 Apr",
+   [
+    "Luuq",
+    "Bardheere",
+    "Bualle"
+   ],
+   4,
+   "11 May",
    [
     "Dollow",
     "Luuq",
@@ -577,39 +620,6 @@
     "Bualle"
    ],
    11
-  ],
-  "v4_fc_issue": [
-   "01 May",
-   "05 May",
-   [
-    "Dollow",
-    "Luuq",
-    "Bardheere"
-   ],
-   4,
-   "02 May",
-   "05 May",
-   [
-    "Dollow",
-    "Luuq",
-    "Bardheere",
-    "Bualle"
-   ],
-   8
-  ],
-  "thr_v4": {
-   "Dollow": 2298.8,
-   "Luuq": 2293.6,
-   "Bardheere": 2292.1,
-   "Bualle": 2275.8
-  },
-  "v5": [
-   null,
-   [],
-   0,
-   null,
-   [],
-   0
   ]
  },
  {
@@ -679,7 +689,7 @@
   "year": 2021,
   "n_req": 3,
   "n_points": 4,
-  "rp": 7,
+  "rp": 5,
   "trigger": [
    null,
    [],
@@ -707,10 +717,10 @@
    0
   ],
   "thr_v4": {
-   "Dollow": 2298.8,
-   "Luuq": 2293.6,
-   "Bardheere": 2292.1,
-   "Bualle": 2275.8
+   "Dollow": 2176.8,
+   "Luuq": 2176.1,
+   "Bardheere": 2175.4,
+   "Bualle": 2239.9
   },
   "v5": [
    null,

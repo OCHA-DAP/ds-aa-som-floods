@@ -82,9 +82,9 @@
   "inundation": null,
   "gauge_date": "2016-05-01",
   "gauge_lead": null,
-  "reanalysis_date": "2016-05-15",
+  "reanalysis_date": "2016-05-14",
   "reanalysis_lead": null,
-  "forecast_date": "2016-05-10",
+  "forecast_date": "2016-05-09",
   "forecast_lead": null
  },
  {
@@ -93,10 +93,10 @@
   "inundation": "2018-04-19",
   "gauge_date": "2018-04-17",
   "gauge_lead": 2,
-  "reanalysis_date": "2018-04-25",
-  "reanalysis_lead": -6,
-  "forecast_date": "2018-04-20",
-  "forecast_lead": -1
+  "reanalysis_date": "2018-04-24",
+  "reanalysis_lead": -5,
+  "forecast_date": "2018-04-19",
+  "forecast_lead": 0
  },
  {
   "season": "gu",
@@ -104,9 +104,9 @@
   "inundation": null,
   "gauge_date": "2020-04-22",
   "gauge_lead": null,
-  "reanalysis_date": "2020-05-05",
+  "reanalysis_date": "2020-05-04",
   "reanalysis_lead": null,
-  "forecast_date": "2020-04-30",
+  "forecast_date": "2020-04-29",
   "forecast_lead": null
  },
  {
