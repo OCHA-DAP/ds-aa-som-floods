@@ -650,7 +650,8 @@ BUILDERS = [
      "Moderate band means very different things from gauge to gauge, which is why "
      "the trigger monitors the computed RP3 instead."),
     ("map", fig_map,
-     "Seven gauges still reporting: four on the Juba, three on the Shabelle."),
+     "Seven gauges: four on the Juba, three on the Shabelle. Bardheere and Bualle have "
+     "stopped reporting."),
     ("crossings", fig_crossings,
      "How often each gauge crosses its RP3 level. Most gauges reach it in roughly "
      "one season-year in three, by construction."),

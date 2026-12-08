@@ -38,6 +38,7 @@ from src.constants import (  # noqa: E402
     REFERENCE_GAUGE,
     WINDOW_MODEL,
     SEASONS,
+    STATIONS,
     TRIGGER_CONFIG,
     TRIGGER_STATIONS,
     TRIGGER_YEARS,
@@ -831,6 +832,14 @@ if not _sc.empty:
             n_v5_ahead += 1
 
 n_juba, n_shab = len(TRIGGER_STATIONS["juba"]), len(TRIGGER_STATIONS["shabelle"])
+# gauges whose record ends before the others': stated on the page with the date of the last reading
+_last = lv.dropna(subset=["level_m"]).groupby("station").date.max()
+_last = _last[[s for r_ in ("juba", "shabelle") for s in TRIGGER_STATIONS[r_]]]
+_stopped = _last[_last < _last.max()].sort_values()
+assert list(_stopped.index) == ["bardheere", "bualle"], _stopped      # the map caption names these two
+STOPPED_TXT = " and ".join(
+    (f"{STATIONS[s].name} has not reported since " if i == 0 else f"{STATIONS[s].name} since ") + f"{d.day} {d:%B %Y}"
+    for i, (s, d) in enumerate(_stopped.items()))
 models_used = sorted({w["source"] for w in win_rows})
 model_tile = " + ".join(NICE.get(m, m) for m in models_used)
 env = data["envelope"]
@@ -1024,9 +1033,8 @@ HTML = f"""<!DOCTYPE html>
       <li><strong>Accuracy holds from one to seven days ahead,</strong> so a one-week
         action window is defensible. Models still miss a share of floods, so SWALIM
         guidance belongs in the trigger design.</li>
-      <li><strong>The gauge record is the reference,</strong> and only the reporting
-        gauges can serve a live trigger: {n_juba} on the Juba, {n_shab} on the
-        Shabelle. Thresholds are fitted on post-2000 data, because flooding has been
+      <li><strong>The gauge record is the reference:</strong> {n_juba} gauges on the Juba
+        and {n_shab} on the Shabelle. {STOPPED_TXT}. Thresholds are fitted on post-2000 data, because flooding has been
         recorded far more often in recent decades.</li>
       <li><strong>A flood is defined by the computed 1-in-3-year level at the
         gauge,</strong> not by an official SWALIM mark: it is frequency-calibrated, so
