@@ -208,6 +208,10 @@ for season in ("deyr", "gu"):
     years = sorted({y for r in onset for y in onset[r] if y in SPAN and (season == "gu" or y <= 2023)})
     # the 1999-2023 flood years must agree with the benchmark used everywhere else
     assert {y for y in years if y <= 2023} == set().union(*(flood[(r, season)] for r in ("juba", "shabelle"))), season
+    # Deyr 2020 is not shown (decided 2026-12-08): the Shabelle window does not activate that season
+    # on its design record at 1-in-5
+    if season == "deyr":
+        years = [y for y in years if y != 2020]
     rows, tot, h2h, n_both = [], {k: {} for k in fc}, {k: 0 for k in fc}, 0
     for y in years:
         flooded = [r for r in onset if y in onset[r]]
@@ -571,7 +575,7 @@ document.getElementById("aiTable").innerHTML=h.join("");
 
 d, g = FB_D, FB_G
 add(f"<h2>Checked on the forecasts</h2><p>The tests above use each model's record of the past, whereas the trigger runs on forecasts. The historical forecasts were therefore replayed to find the day the alert would have gone out, 1 to 7 days ahead, and that day was compared with the day the flood season began at the gauges, which is the day the river's second gauge crossed its own 1-in-3 level (the first gauge may have crossed days earlier). Either river counts. Only Google Flood Hub (2016 to 2025) and GloFAS v4 (2003 to 2023, plus the live Gu 2024 forecasts) have archives. The seasons shown run to Deyr 2023 and Gu 2024. Google's archive is read as its live feed serves it, 1 to 5 days after the day of issue. GloFAS's archive holds two issue days a week ({GLOFAS_ISSUES} a year) where Google's holds every day, so replayed GloFAS lead times are coarser by up to three days. The live GloFAS forecast is daily.</p>")
-add("<figure><img src=\"figs/s_leads.png\" alt=\"Lead time of the first forecast issue meeting the rule, per flood season\"><figcaption>One row per flood season, with severe seasons starred. The green band is the action window and the pale green band is readiness. The dot is the first forecast issue that met the rule, and the ticks are every later issue that met it. Points left of the zero line went out before the second gauge crossed, and points to the right went out after it.</figcaption></figure>")
+add("<figure><img src=\"figs/s_leads.png\" alt=\"Lead time of the first forecast issue meeting the rule, per flood season\"><figcaption>One row per flood season, with severe seasons starred. The green band is the action window and the pale green band is readiness. The dot is the first forecast issue that met the rule, and the ticks are every later issue that met it. Points left of the zero line went out before the second gauge crossed, and points to the right went out after it. Deyr 2020 is not shown: the Shabelle window does not activate that season at 1-in-5 on its design record.</figcaption></figure>")
 def _ba(tot_, m_):
     return tot_["per_model"][m_].get("before", 0), tot_["per_model"][m_].get("same", 0) + tot_["per_model"][m_].get("after", 0), tot_["per_model"][m_].get("never", 0)
 

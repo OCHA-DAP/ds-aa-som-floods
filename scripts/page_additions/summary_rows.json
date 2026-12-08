@@ -208,67 +208,6 @@
     "first": "Google"
    },
    {
-    "year": 2020,
-    "rivers": [
-     "Shabelle"
-    ],
-    "severe": true,
-    "first_onset": "1 Oct",
-    "first_gauge_before": 0,
-    "google_grrr_2026_11": {
-     "kind": "before",
-     "text": "5 d before",
-     "river": "Shabelle",
-     "when": "26 Sep",
-     "lead": 5,
-     "all_leads": [
-      5,
-      4,
-      3,
-      2,
-      1,
-      0,
-      -1,
-      -2,
-      -3,
-      -4,
-      -5,
-      -6,
-      -7,
-      -8,
-      -9,
-      -10,
-      -11,
-      -12,
-      -21,
-      -22,
-      -23,
-      -24,
-      -25,
-      -26,
-      -27,
-      -28,
-      -29
-     ],
-     "n_issues": 27
-    },
-    "glofas_v4": {
-     "kind": "after",
-     "text": "1 d after",
-     "river": "Shabelle",
-     "when": "2 Oct",
-     "lead": -1,
-     "all_leads": [
-      -1,
-      -2,
-      -4,
-      -6
-     ],
-     "n_issues": 4
-    },
-    "first": "Google"
-   },
-   {
     "year": 2023,
     "rivers": [
      "Juba",
@@ -753,24 +692,23 @@
     "google_grrr_2026_11": {
      "na": 3,
      "never": 1,
-     "before": 2,
+     "before": 1,
      "after": 1
     },
     "glofas_v4": {
      "never": 2,
-     "before": 4,
-     "after": 1
+     "before": 4
     }
    },
    "head_to_head": {
-    "google_grrr_2026_11": 2,
+    "google_grrr_2026_11": 1,
     "glofas_v4": 2
    },
-   "n_both": 4,
-   "n": 7,
-   "n_severe": 5,
-   "n_g": 4,
-   "n_v": 7
+   "n_both": 3,
+   "n": 6,
+   "n_severe": 4,
+   "n_g": 3,
+   "n_v": 6
   },
   "gu": {
    "per_model": {
