@@ -79,7 +79,13 @@
      2016,
      2018
     ]
-   }
+   },
+   "n_seasons": 14,
+   "severe_seasons": 7,
+   "missed_severe_seasons": [
+    "Deyr 2006",
+    "Gu 2023"
+   ]
   },
   "8-12": {
    "n": 7,
@@ -118,7 +124,16 @@
      2005,
      2016
     ]
-   }
+   },
+   "n_seasons": 7,
+   "severe_seasons": 4,
+   "missed_severe_seasons": [
+    "Deyr 2006",
+    "Deyr 2014",
+    "Gu 2018",
+    "Deyr 2020",
+    "Gu 2023"
+   ]
   },
   "1-12": {
    "n": 11,
@@ -172,7 +187,13 @@
      2016,
      2018
     ]
-   }
+   },
+   "n_seasons": 14,
+   "severe_seasons": 7,
+   "missed_severe_seasons": [
+    "Deyr 2006",
+    "Gu 2023"
+   ]
   }
  },
  "by_lead": {
@@ -761,5 +782,6 @@
   "10": 0.811,
   "11": 0.787,
   "12": 0.761
- }
+ },
+ "n_severe_seasons": 9
 }

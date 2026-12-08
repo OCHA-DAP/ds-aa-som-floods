@@ -386,6 +386,15 @@ for _k in sorted(_best):
 _stored = tuple((TRIGGER_CONFIG[k]["rp"], TRIGGER_CONFIG[k]["n_req"]) for k in _keys)
 adopted = envelope_search.evaluate(_opts, _stored, _keys, _any_flood, _severe)
 data["severe_years"] = sorted(_severe)
+# severe coverage is counted by season (decided 2026-12-08), the way activations are: a year severe
+# in both Gu and Deyr is two severe seasons
+_sev_pairs = {(s_, y_) for (r_, s_) in TRIGGER_CONFIG for y_ in severe_window_years(r_, s_) if y_ in span}
+assert {y_ for _, y_ in _sev_pairs} == set(_severe), "severe seasons and severe years disagree"
+_act_pairs = {(s_, y_) for (r_, s_), ys_ in per_window.items() for y_ in ys_}
+assert len(_act_pairs) == adopted["fires"], (len(_act_pairs), adopted["fires"])
+SEV_SEASONS = (len(_sev_pairs & _act_pairs), len(_sev_pairs))
+data["severe_seasons"] = sorted(f"{s_} {y_}" for s_, y_ in _sev_pairs)
+data["severe_seasons_reached"] = SEV_SEASONS[0]
 data["frontier"] = frontier
 data["adopted"] = adopted
 print(f"  adopted configuration: 1-in-{adopted['env_rp']} | "
@@ -626,6 +635,8 @@ if _ng_best is not None:
     print(f"  without Google: 1-in-{_ng_r['env_rp']} | "
           f"severe {_ng_r['severe_caught']}/{len(_severe)}")
 data["no_google"] = no_google
+NG_SEV_SEASONS = (len(_sev_pairs & {(w["season"], y_) for w in no_google["windows"] for y_ in w["years"]})
+                  if no_google else None)
 print(f"  model assignments tying the adopted result: {n_tied}")
 
 # ---- the four selections, as tabs
@@ -779,8 +790,8 @@ else:
 assert TRIGGER_CONFIG[("juba", "gu")]["rp"] == 5 and TRIGGER_CONFIG[("shabelle", "gu")]["rp"] == 6
 assert len(set(per_window[("juba", "gu")]) | set(per_window[("shabelle", "gu")])) == 4 and len(span) == 25
 # the whole section, so it simply disappears if the variant cannot be built
-takeaway_ng = (f"The search does not single out one source per window: without Google it still reaches "
-               f"1-in-{ng['env_rp']} with {ng['severe_caught']} of the {len(data['severe_years'])} severe years."
+takeaway_ng = (f"The search does not single out one source per window. Without Google it reaches "
+               f"1-in-{ng['env_rp']} with {NG_SEV_SEASONS} of the {SEV_SEASONS[1]} severe seasons, against {SEV_SEASONS[0]} of {SEV_SEASONS[1]} with Google."
                if ng else "")
 no_google_html = ""
 if no_google:
@@ -827,8 +838,8 @@ tiles = [
         "",
     ),
     (
-        f"{adopted['severe_caught']} of {len(data['severe_years'])}",
-        f"severe years caught (1-in-{SEVERE_RP} or rarer at the gauge)",
+        f"{SEV_SEASONS[0]} of {SEV_SEASONS[1]}",
+        f"severe seasons reached (1-in-{SEVERE_RP} or rarer at the gauge)",
         "",
     ),
     (f"{n_juba} + {n_shab}", "gauges monitored: Juba and Shabelle", ""),
@@ -1096,8 +1107,8 @@ HTML = f"""<!DOCTYPE html>
     <p>The full amount is released whenever the trigger is reached along either river in
       either season, so the combined rate across all four windows is what the budget must
       be sized on. As configured it would have released {adopted['fires']} times in
-      {env['n_years_in_span']} years, once every {adopted['env_rp']} years, catching
-      {adopted['severe_caught']} of the {len(data['severe_years'])} severe years.</p>
+      {env['n_years_in_span']} years, once every {adopted['env_rp']} years, reaching
+      {SEV_SEASONS[0]} of the {SEV_SEASONS[1]} severe seasons.</p>
     <div class="callout warn">
       <strong>GEOGloWS is excluded from the adopted design.</strong> Its forecasts run
       below its own retrospective, so thresholds would have to be refitted on its

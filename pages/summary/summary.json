@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "years": [
   1999,
   2023
@@ -459,6 +459,18 @@
   2020,
   2023
  ],
+ "severe_seasons": [
+  "deyr 2006",
+  "deyr 2014",
+  "deyr 2019",
+  "deyr 2020",
+  "deyr 2023",
+  "gu 2016",
+  "gu 2018",
+  "gu 2020",
+  "gu 2023"
+ ],
+ "severe_seasons_reached": 8,
  "frontier": [
   {
    "env_rp": 5.2,

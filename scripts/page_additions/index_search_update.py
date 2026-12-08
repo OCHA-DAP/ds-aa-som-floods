@@ -162,7 +162,7 @@ def rule_cell(wname, m):
     w = win[wname]
     a = acts(wname, m)
     nf = sorted(a - set(w["flood_years"]))
-    return (f"{yl(sorted(a)) or 'no year'}<br><span class=\"muted\">{len(a & set(w['severe_years']))} of {len(w['severe_years'])} severe years"
+    return (f"{yl(sorted(a)) or 'no year'}<br><span class=\"muted\">{len(a & set(w['severe_years']))} of {len(w['severe_years'])} severe seasons"
             + (f"; without a gauge flood: {yl(nf)}" if nf else "") + "</span>")
 
 
@@ -174,7 +174,7 @@ def rule_row(wname):
 
 block("source-facts", f"""    <div class="callout">
       <strong>Google and GloFAS v5 at each window's rule.</strong> The table lists the years each model's own
-      record activates, 1999 to 2023, and how many of the window's severe years are among them.
+      record activates, 1999 to 2023, and how many of the window's severe seasons are among them.
       <div class="tablewrap"><table class="data"><thead><tr><th>window</th><th>rule</th><th>Google</th><th>GloFAS v5</th></tr></thead>
       <tbody>{''.join(rule_row(w) for w in ("Gu Juba", "Gu Shabelle", "Deyr Juba", "Deyr Shabelle"))}</tbody></table></div>
       <p><strong>Forecast archives.</strong> Google's reforecast covers 2016 to 2025. GloFAS v5 has no
@@ -218,11 +218,17 @@ rows = "".join(f"<tr><td>{WNAME[w].split()[1]} {WNAME[w].split()[0]}</td><td>{NI
                for w in ("juba_gu", "juba_deyr", "shabelle_gu", "shabelle_deyr"))
 resub(r"<tbody><tr><td>Juba Gu</td><td>GloFAS v4</td><td>1-in-\d+</td><td>\d of 4</td><td>[\d, ]+</td></tr><tr><td>Juba Deyr</td><td>GloFAS v4</td>.*?</tbody>",
       lambda m_: f"<tbody>{rows}</tbody>")
-_missed = [str(y) for y in fe["severe_missed"]]
+# severe coverage by season: a year severe in both Gu and Deyr is two
+_fr_span = set(range(fr["years"][0], fr["years"][1] + 1))
+assert len(_fr_span) == fe["n_years"], (fr["years"], fe["n_years"])
+_fsev = {(w.split("_")[1], y) for w in fr["windows"] for y in win[WNAME[w]]["severe_years"] if y in _fr_span}
+_fact = {(w.split("_")[1], y) for w in fr["windows"] for y in fr["windows"][w]["years"]}
+assert {y for _, y in _fsev} - {y for _, y in _fact} <= set(fe["severe_missed"]), (sorted(_fsev - _fact), fe["severe_missed"])
+_missed = [f"{s_.title()} {y_}" for s_, y_ in sorted(_fsev - _fact, key=lambda p_: (p_[1], p_[0]))]
 _missed_txt = (", ".join(_missed[:-1]) + " and " + _missed[-1]) if len(_missed) > 1 else "".join(_missed)
 resub(r"<p><strong>Envelope 1-in-[\d.]+</strong>.*?</p>",
       f"<p><strong>Envelope 1-in-{fe['env_rp']}</strong>: {fe['fires']} activations in {fe['n_years']} years, counting a year reached in "
-      f"both Gu and Deyr twice. It reaches {fe['severe_caught']} of the {fe['n_severe']} severe years"
+      f"both Gu and Deyr twice. It reaches {len(_fsev & _fact)} of the {len(_fsev)} severe seasons"
       + (f"; {_missed_txt} {'is' if len(_missed) == 1 else 'are'} not reached" if _missed else "") + ".</p>")
 resub(r"thresholds from 1-in-3 to 1-in-\d+\.", f"thresholds from 1-in-{fr['rps_available'][0]} to 1-in-{fr['rps_available'][-1]}.")
 

@@ -78,9 +78,10 @@ for k in WIN:
     sev_pairs |= {(k[1], y) for y in L.benchmark(*k)[1]}
     act_pairs |= {(k[1], y) for y in years[k]}
 _sm = sorted(sev_pairs - act_pairs, key=lambda p_: (p_[1], p_[0]))
-sev_season_txt = (f"Counted by season, {len(sev_pairs & act_pairs)} of the {len(sev_pairs)} severe seasons are reached: "
-                  + ", ".join(f"{s_.title()} {y_}" for s_, y_ in _sm) + (" is" if len(_sm) == 1 else " are") + " not."
-                  if _sm else f"Counted by season, all {len(sev_pairs)} severe seasons are reached.")
+_sev_def = "the seasons in which two or more of a river's gauges recorded a 1-in-5 or rarer level"
+sev_season_txt = (f"It reaches {len(sev_pairs & act_pairs)} of the {len(sev_pairs)} severe seasons, {_sev_def}: "
+                  + ", ".join(f"{s_.title()} {y_}" for s_, y_ in _sm) + (" is" if len(_sm) == 1 else " are") + " not reached."
+                  if _sm else f"It reaches all {len(sev_pairs)} severe seasons, {_sev_def}.")
 
 # ------------------------------------------------------------------ headline tiles
 t, k1 = re.subn(r'(<span class="v vswap" data-alt="[^"]*">)1-in-[\d.]+(</span><span class="l">overall action return period \(either river\)</span>)',
@@ -106,8 +107,7 @@ block("envelope-callout", f"""    <div class="callout">
       <strong>The envelope.</strong> The full amount is released whenever any window
       activates, so the union is what the 1-in-3 target applies to. As configured it would
       have released <strong>{n_env} times in {N} years, once every
-      {rp(n_env)} years</strong>.{twice_txt} It activates in {'all ' + str(len(severe_all)) if env >= severe_all else str(len(env & severe_all)) + ' of the ' + str(len(severe_all))}
-      years in which two or more of a river's gauges recorded a 1-in-5 or rarer season.
+      {rp(n_env)} years</strong>.{twice_txt}
       {sev_season_txt}
       {('It also activates in ' + yl(outside) + ', which the two-gauge benchmark does not record as a flood.') if outside
        else 'It never activates in a year the two-gauge benchmark does not record as a flood.'}

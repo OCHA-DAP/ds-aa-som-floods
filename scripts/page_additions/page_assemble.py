@@ -90,7 +90,7 @@ def auc_table():
     head = "".join(f"<th>{x}</th>" for x in ("Google", "GloFAS v5", "GloFAS v4"))
     rows = "".join(f"<tr><td>{w['window']}</td>" + "".join(f"<td>{w['models'][m][k]:.2f}</td>" for k in ("auc_severe", "auc_flood") for m in ms_) + "</tr>"
                    for w in metrics["windows"])
-    return ('    <div class="tablewrap">\n    <table class="data"><thead><tr><th rowspan="2">window</th><th colspan="3">AUC against the severe years</th>'
+    return ('    <div class="tablewrap">\n    <table class="data"><thead><tr><th rowspan="2">window</th><th colspan="3">AUC against the severe seasons</th>'
             f'<th colspan="3">AUC against the 1-in-3 flood years</th></tr><tr>{head}{head}</tr></thead>\n    <tbody>{rows}</tbody></table></div>')
 
 
@@ -104,10 +104,12 @@ def yl(ys):
 
 
 # ------------------------------------------------------------------ 1. skill scores
-E = metrics["envelope"]["vs_severe"]
-_fa = sorted(set(metrics["envelope"]["activations"]) - set(metrics["envelope"]["severe_years"]))
-_outside = (f"{len(_fa)} activation{'s' if len(_fa) != 1 else ''} outside the severe years ({yl(_fa)})" if _fa
-            else "no activation outside the severe years")
+E = metrics["envelope"]["vs_severe_seasons"]            # counted by season (decided 2026-12-08)
+_fa = metrics["envelope"]["activations_outside_severe_seasons"]
+_ms = metrics["envelope"]["missed_severe_seasons"]
+_outside = (f"{len(_fa)} activation{'s' if len(_fa) != 1 else ''} outside the severe seasons ({', '.join(_fa)})" if _fa
+            else "no activation outside the severe seasons")
+_misses = f"{E['misses']} miss{'' if E['misses'] == 1 else 'es'}" + (f" ({', '.join(_ms)})" if _ms else "")
 skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
     <p>The sections above score the models with POD (probability of detection, the same
       quantity as recall), FAR (false alarm ratio: activations with no flood behind them, as
@@ -133,17 +135,17 @@ skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
         every non-flood year.</li>
     </ul>
     <figure><img src="figs/l_roc.png{V}" alt="ROC curves per window and model, against severe and flood years">
-      <figcaption>Top row against the severe years (two gauges over 1-in-5), bottom row
-        against the flood years (two gauges over 1-in-3). Each curve is one model's window
+      <figcaption>Top row against the severe seasons (two gauges over 1-in-5), bottom row
+        against the flood seasons (two gauges over 1-in-3). Each curve is one model's window
         rule as its station return period is relaxed; the diamond is the adopted model at its
         adopted return period. With three to seven flood years per window the curves are
         coarse, and the AUC ranks the models rather than measuring them precisely.</figcaption></figure>
 """ + metrics_tables + f"""
-    <p>Against the severe years the envelope has POD {E['POD']:.2f}, FAR {E['FAR']:.2f} and POFD
-      {E['POFD']:.2f}: {E['hits']} hits, {E['misses']} misses, {_outside}.
+    <p>Against the severe seasons the envelope has POD {E['POD']:.2f}, FAR {E['FAR']:.2f} and POFD
+      {E['POFD']:.2f}: {E['hits']} hits, {_misses}, {_outside}.
       CSI {E['CSI']:.2f}, bias {E['bias']:.2f}, PSS {E['PSS']:.2f}, HSS {E['HSS']:.2f}. Window
       scores are lower than the envelope's because a window is judged on its own
-      river-season, while the envelope is credited with a year whichever window caught it.
+      river-season, while the envelope is credited with a season whichever river's window reached it.
       The table gives the area under the curve for each window and model.</p>
 {auc_table()}
     <div class="callout warn">

@@ -4117,6 +4117,38 @@
    "F1": 1.0,
    "accuracy": 1.0,
    "precision": 1.0
-  }
+  },
+  "vs_severe_seasons": {
+   "hits": 8,
+   "false_alarms": 0,
+   "misses": 1,
+   "correct_negatives": 41,
+   "n": 50,
+   "POD": 0.8888888888888888,
+   "FAR": 0.0,
+   "POFD": 0.0,
+   "CSI": 0.8888888888888888,
+   "bias": 0.8888888888888888,
+   "PSS": 0.8888888888888888,
+   "HSS": 0.9291784702549575,
+   "F1": 0.9411764705882353,
+   "accuracy": 0.98,
+   "precision": 1.0
+  },
+  "severe_seasons": [
+   "Deyr 2006",
+   "Deyr 2014",
+   "Gu 2016",
+   "Gu 2018",
+   "Deyr 2019",
+   "Deyr 2020",
+   "Gu 2020",
+   "Deyr 2023",
+   "Gu 2023"
+  ],
+  "missed_severe_seasons": [
+   "Deyr 2020"
+  ],
+  "activations_outside_severe_seasons": []
  }
 }

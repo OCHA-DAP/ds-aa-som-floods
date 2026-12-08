@@ -306,9 +306,8 @@ html { scroll-behavior:smooth; }
       <strong>The envelope.</strong> The full amount is released whenever any window
       activates, so the union is what the 1-in-3 target applies to. As configured it would
       have released <strong>8 times in 25 years, once every
-      3.2 years</strong>. 2023 counts twice, because it activates in both Gu and Deyr. It activates in all 7
-      years in which two or more of a river's gauges recorded a 1-in-5 or rarer season.
-      Counted by season, 8 of the 9 severe seasons are reached: Deyr 2020 is not.
+      3.2 years</strong>. 2023 counts twice, because it activates in both Gu and Deyr.
+      It reaches 8 of the 9 severe seasons, the seasons in which two or more of a river's gauges recorded a 1-in-5 or rarer level: Deyr 2020 is not reached.
       It never activates in a year the two-gauge benchmark does not record as a flood.
     </div>
 <!-- end envelope-callout -->
@@ -519,9 +518,9 @@ html { scroll-behavior:smooth; }
 <!-- begin source-facts -->
     <div class="callout">
       <strong>Google and GloFAS v5 at each window's rule.</strong> The table lists the years each model's own
-      record activates, 1999 to 2023, and how many of the window's severe years are among them.
+      record activates, 1999 to 2023, and how many of the window's severe seasons are among them.
       <div class="tablewrap"><table class="data"><thead><tr><th>window</th><th>rule</th><th>Google</th><th>GloFAS v5</th></tr></thead>
-      <tbody><tr><td>Gu Juba</td><td>3 of 4 over 1-in-5</td><td>2016, 2018, 2020<br><span class="muted">2 of 3 severe years</span></td><td>2010, 2016, 2018, 2020<br><span class="muted">2 of 3 severe years</span></td></tr><tr><td>Gu Shabelle</td><td>2 of 3 over 1-in-6</td><td>2016, 2018, 2020, 2023<br><span class="muted">3 of 3 severe years</span></td><td>2005, 2016, 2018, 2020<br><span class="muted">2 of 3 severe years</span></td></tr><tr><td>Deyr Juba</td><td>3 of 4 over 1-in-4</td><td>2008, 2019, 2020, 2023<br><span class="muted">1 of 3 severe years; without a gauge flood: 2019, 2020</span></td><td>2006, 2023<br><span class="muted">2 of 3 severe years</span></td></tr><tr><td>Deyr Shabelle</td><td>2 of 3 over 1-in-5</td><td>2010, 2014, 2019, 2020, 2023<br><span class="muted">4 of 5 severe years; without a gauge flood: 2010</span></td><td>2006, 2014, 2019, 2023<br><span class="muted">4 of 5 severe years</span></td></tr></tbody></table></div>
+      <tbody><tr><td>Gu Juba</td><td>3 of 4 over 1-in-5</td><td>2016, 2018, 2020<br><span class="muted">2 of 3 severe seasons</span></td><td>2010, 2016, 2018, 2020<br><span class="muted">2 of 3 severe seasons</span></td></tr><tr><td>Gu Shabelle</td><td>2 of 3 over 1-in-6</td><td>2016, 2018, 2020, 2023<br><span class="muted">3 of 3 severe seasons</span></td><td>2005, 2016, 2018, 2020<br><span class="muted">2 of 3 severe seasons</span></td></tr><tr><td>Deyr Juba</td><td>3 of 4 over 1-in-4</td><td>2008, 2019, 2020, 2023<br><span class="muted">1 of 3 severe seasons; without a gauge flood: 2019, 2020</span></td><td>2006, 2023<br><span class="muted">2 of 3 severe seasons</span></td></tr><tr><td>Deyr Shabelle</td><td>2 of 3 over 1-in-5</td><td>2010, 2014, 2019, 2020, 2023<br><span class="muted">4 of 5 severe seasons; without a gauge flood: 2010</span></td><td>2006, 2014, 2019, 2023<br><span class="muted">4 of 5 severe seasons</span></td></tr></tbody></table></div>
       <p><strong>Forecast archives.</strong> Google's reforecast covers 2016 to 2025. GloFAS v5 has no
         reforecast. The only GloFAS lead-time archive is v4 (2003 to 2023). The Deyr windows keep their
         thresholds on the v5 reanalysis record. Until GloFAS ships a v5 forecast they are
@@ -588,12 +587,12 @@ html { scroll-behavior:smooth; }
         every non-flood year.</li>
     </ul>
     <figure><img src="figs/l_roc.png?v=202609190000" alt="ROC curves per window and model, against severe and flood years">
-      <figcaption>Top row against the severe years (two gauges over 1-in-5), bottom row
-        against the flood years (two gauges over 1-in-3). Each curve is one model's window
+      <figcaption>Top row against the severe seasons (two gauges over 1-in-5), bottom row
+        against the flood seasons (two gauges over 1-in-3). Each curve is one model's window
         rule as its station return period is relaxed; the diamond is the adopted model at its
         adopted return period. With three to seven flood years per window the curves are
         coarse, and the AUC ranks the models rather than measuring them precisely.</figcaption></figure>
-<p class="muted" style="margin:14px 0 4px"><em>Against the severe years: a year counts as a flood when two of the river's gauges crossed their own 1-in-5 level in that season. A hit is an activation in such a year, a miss is a severe year with no activation, a false alarm is an activation in any other year.</em></p>
+<p class="muted" style="margin:14px 0 4px"><em>Against the severe seasons: a season is severe when two of the river's gauges crossed their own 1-in-5 level in it. A hit is an activation in such a season, a miss is a severe season with no activation, a false alarm is an activation in any other season.</em></p>
 <div class="tablewrap">
 <table class="data" style="font-size:12px">
 <thead><tr><th>window</th><th>model</th><th>hits</th><th>misses</th><th>false alarms</th><th>correct negatives</th><th>POD</th><th>FAR</th><th>POFD</th><th>CSI</th><th>bias</th><th>PSS</th><th>HSS</th><th>F1</th><th>AUC</th></tr></thead>
@@ -611,14 +610,14 @@ html { scroll-behavior:smooth; }
 </div>
 </div></details>
 
-    <p>Against the severe years the envelope has POD 1.00, FAR 0.00 and POFD
-      0.00: 7 hits, 0 misses, no activation outside the severe years.
-      CSI 1.00, bias 1.00, PSS 1.00, HSS 1.00. Window
+    <p>Against the severe seasons the envelope has POD 0.89, FAR 0.00 and POFD
+      0.00: 8 hits, 1 miss (Deyr 2020), no activation outside the severe seasons.
+      CSI 0.89, bias 0.89, PSS 0.89, HSS 0.93. Window
       scores are lower than the envelope's because a window is judged on its own
-      river-season, while the envelope is credited with a year whichever window caught it.
+      river-season, while the envelope is credited with a season whichever river's window reached it.
       The table gives the area under the curve for each window and model.</p>
     <div class="tablewrap">
-    <table class="data"><thead><tr><th rowspan="2">window</th><th colspan="3">AUC against the severe years</th><th colspan="3">AUC against the 1-in-3 flood years</th></tr><tr><th>Google</th><th>GloFAS v5</th><th>GloFAS v4</th><th>Google</th><th>GloFAS v5</th><th>GloFAS v4</th></tr></thead>
+    <table class="data"><thead><tr><th rowspan="2">window</th><th colspan="3">AUC against the severe seasons</th><th colspan="3">AUC against the 1-in-3 flood years</th></tr><tr><th>Google</th><th>GloFAS v5</th><th>GloFAS v4</th><th>Google</th><th>GloFAS v5</th><th>GloFAS v4</th></tr></thead>
     <tbody><tr><td>Deyr Juba</td><td>0.89</td><td>0.80</td><td>0.88</td><td>0.93</td><td>0.75</td><td>0.83</td></tr><tr><td>Deyr Shabelle</td><td>0.93</td><td>0.99</td><td>0.75</td><td>0.88</td><td>0.92</td><td>0.72</td></tr><tr><td>Gu Juba</td><td>0.97</td><td>0.89</td><td>0.91</td><td>0.98</td><td>0.98</td><td>0.99</td></tr><tr><td>Gu Shabelle</td><td>1.00</td><td>0.89</td><td>0.80</td><td>0.97</td><td>0.96</td><td>0.82</td></tr></tbody></table></div>
     <div class="callout warn">
       <strong>Benchmark note.</strong> These tables use the two-gauge benchmark as the repo's
@@ -673,6 +672,8 @@ html { scroll-behavior:smooth; }
         Left: the share of observed events the model caught. Right: the share of the
         model's own crossings with no observed event behind them.</figcaption>
     </figure>
+
+
 
 
 
@@ -897,7 +898,7 @@ html { scroll-behavior:smooth; }
 <thead><tr><th>window</th><th>source</th><th>gauge threshold</th><th>points that must agree</th><th>would have activated in</th></tr></thead>
 <tbody><tr><td>Juba Gu</td><td>GloFAS v4</td><td>1-in-6</td><td>3 of 4</td><td>2010, 2020</td></tr><tr><td>Juba Deyr</td><td>GloFAS v4</td><td>1-in-8</td><td>2 of 4</td><td>2017, 2023</td></tr><tr><td>Shabelle Gu</td><td>GloFAS v4</td><td>1-in-8</td><td>2 of 3</td><td>2010, 2016</td></tr><tr><td>Shabelle Deyr</td><td>GloFAS v4</td><td>1-in-8</td><td>2 of 3</td><td>2013, 2019</td></tr></tbody>
 </table>
-</div><p><strong>Envelope 1-in-3.1</strong>: 7 activations in 21 years, counting a year reached in both Gu and Deyr twice. It reaches 4 of the 7 severe years; 2006, 2014 and 2018 are not reached.</p>
+</div><p><strong>Envelope 1-in-3.1</strong>: 7 activations in 21 years, counting a year reached in both Gu and Deyr twice. It reaches 4 of the 9 severe seasons; Deyr 2006, Deyr 2014, Gu 2018, Deyr 2020 and Gu 2023 are not reached.</p>
 <details class="supp"><summary>Supporting evidence: the tuning surface</summary>
 <div class="supp-body">
 <h3 id="the-tuning-surface">The tuning surface</h3>

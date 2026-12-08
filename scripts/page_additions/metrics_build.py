@@ -22,10 +22,12 @@ UNIVERSE = set(L.SPAN)
 out = {"windows": [], "envelope": {}}
 roc = {}
 env_years = set(); any_flood = set(); any_severe = set()
+env_pairs = set(); severe_pairs = set()          # (season, year): severe coverage is counted by season
 for river, season in L.WINDOWS:
     cfg = TRIGGER_CONFIG[(river, season)]
     flood, severe, ok = L.benchmark(river, season)
     any_flood |= flood; any_severe |= severe
+    severe_pairs |= {(season, y) for y in severe}
     w = {"window": L.wname(river, season), "river": river, "season": season, "rp": cfg["rp"], "n_req": cfg["n_req"],
          "adopted_model": cfg["source"], "flood_years": sorted(flood), "severe_years": sorted(severe),
          "not_assessable": sorted(UNIVERSE - ok), "models": {}}
@@ -33,6 +35,7 @@ for river, season in L.WINDOWS:
         yrs = L.activation_years(model, river, season, cfg["rp"], cfg["n_req"])
         if model == cfg["source"]:
             env_years |= yrs
+            env_pairs |= {(season, y) for y in yrs}
         rec = {"activations": sorted(yrs),
                "vs_flood": L.contingency(yrs, flood, UNIVERSE),
                "vs_severe": L.contingency(yrs, severe, UNIVERSE)}
@@ -55,6 +58,14 @@ for river, season in L.WINDOWS:
 out["envelope"] = {"activations": sorted(env_years), "flood_years": sorted(any_flood), "severe_years": sorted(any_severe),
                    "vs_flood": L.contingency(env_years, any_flood, UNIVERSE),
                    "vs_severe": L.contingency(env_years, any_severe, UNIVERSE)}
+# the same envelope counted by season: a year reached, or severe, in both Gu and Deyr is two
+_universe_pairs = {(s_, y_) for s_ in ("gu", "deyr") for y_ in UNIVERSE}
+_order = lambda p_: (p_[1], p_[0])
+out["envelope"]["vs_severe_seasons"] = L.contingency(env_pairs, severe_pairs, _universe_pairs)
+out["envelope"]["severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs, key=_order)]
+out["envelope"]["missed_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs - env_pairs, key=_order)]
+out["envelope"]["activations_outside_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(env_pairs - severe_pairs, key=_order)]
+print("envelope by season:", out["envelope"]["vs_severe_seasons"], "missed", out["envelope"]["missed_severe_seasons"])
 print("envelope:", out["envelope"]["activations"], "severe", out["envelope"]["vs_severe"])
 (S / "metrics.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
@@ -129,7 +140,7 @@ def table(key, auc_key, title):
             '</tr></thead>\n<tbody>' + "".join(rows) + "</tbody>\n</table>\n</div>")
 
 
-html = (table("vs_severe", "auc_severe", "Against the severe years: a year counts as a flood when two of the river's gauges crossed their own 1-in-5 level in that season. A hit is an activation in such a year, a miss is a severe year with no activation, a false alarm is an activation in any other year.")
+html = (table("vs_severe", "auc_severe", "Against the severe seasons: a season is severe when two of the river's gauges crossed their own 1-in-5 level in it. A hit is an activation in such a season, a miss is a severe season with no activation, a false alarm is an activation in any other season.")
         + "\n" + table("vs_flood", "auc_flood", "The same activations, scored against the wider benchmark: two gauges over their own 1-in-3 level in that season."))
 (S / "metrics_tables.html").write_text(html, encoding="utf-8")
 print("wrote metrics_tables.html")
