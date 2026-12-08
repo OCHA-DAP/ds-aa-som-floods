@@ -86,6 +86,12 @@ fallback = json.load(open(S / "obs_fallback.json"))["rows"]
 G24 = json.load(open(S / "gu2024_issue.json"))
 rp3c = pd.DataFrame(json.load(open(S / "rp3_corr.json")))
 rp3t = pd.DataFrame(json.load(open(S / "rp3_track.json")))          # tracking, 1-in-3 seasons only
+# range of each window value when the flood seasons are drawn again with replacement
+_tci, _cci = json.load(open(S / "rp3_track_ci.json")), json.load(open(S / "rp3_corr_ci.json"))
+assert _tci["n_boot"] == _cci["n_boot"] and _tci["percentiles"] == _cci["percentiles"] == [5, 95], (_tci["n_boot"], _cci["n_boot"])
+CI_N = _tci["n_boot"]
+track_ci = {tuple(k.split("|")): (v["lo"], v["hi"]) for k, v in _tci["windows"].items()}
+agree_ci = {tuple(k.split("|")): (v["lo"], v["hi"]) for k, v in _cci["windows"].items()}
 index_html = (PAGE / "index.html").read_text(encoding="utf-8")
 index_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", " ", index_html, flags=re.S)))
 
@@ -315,12 +321,15 @@ plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.ri
 def fig_agreement():
     fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.3), sharey=True)
     labels = [wname(r, s) for r, s in WINDOWS]
-    panels = [(axes[0], track, (0.3, 1.0), "Tracking: day to day, in the 1-in-3 flood seasons", "tracking correlation, model against gauge"),
-              (axes[1], agree, (-0.7, 1.0), "Ranking: order of the 1-in-3 floods by size", "ranking correlation, model against gauge")]
-    for ax, data, xlim, title, xlabel in panels:
+    panels = [(axes[0], track, track_ci, (0.3, 1.0), "Tracking: day to day, in the 1-in-3 flood seasons", "tracking correlation, model against gauge"),
+              (axes[1], agree, agree_ci, (-1.05, 1.05), "Ranking: order of the 1-in-3 floods by size", "ranking correlation, model against gauge")]
+    for ax, data, ci, xlim, title, xlabel in panels:
         for i, (r, s) in enumerate(WINDOWS):
             for m, dy in (("google_grrr_2026_11", .13), ("glofas_v5", -.13)):
                 v = data[(r, s)][m]
+                lo, hi = ci[(r, s, m)]
+                assert xlim[0] <= lo <= v <= hi <= xlim[1], (r, s, m, lo, v, hi, xlim)
+                ax.plot([lo, hi], [i + dy, i + dy], "-", color=COL[m], lw=2.2, alpha=.55, solid_capstyle="butt", zorder=2)
                 chosen = (m == CAL[s])
                 ax.plot([v], [i + dy], "o", color=COL[m], ms=9 if chosen else 7, mec=("#111827" if chosen else "white"),
                         mew=(1.6 if chosen else .8), zorder=4 if chosen else 3)
@@ -333,7 +342,8 @@ def fig_agreement():
     axes[0].set_yticks(range(len(labels))); axes[0].set_yticklabels(labels); axes[0].invert_yaxis()
     handles = [Line2D([], [], marker="o", ls="none", color=COL[m], label=("Google Flood Hub" if m == "google_grrr_2026_11" else "GloFAS")) for m in ("google_grrr_2026_11", "glofas_v5")]
     handles.append(Line2D([], [], marker="o", ls="none", color="white", mec="#111827", mew=1.6, ms=9, label="ringed: the source the window runs on"))
-    fig.legend(handles=handles, loc="lower left", frameon=False, ncol=3, bbox_to_anchor=(0.01, 0.93), fontsize=8.6)
+    handles.append(Line2D([], [], ls="-", color="#6b7280", lw=2.2, alpha=.55, label="line: range over redrawn seasons"))
+    fig.legend(handles=handles, loc="lower left", frameon=False, ncol=4, bbox_to_anchor=(0.01, 0.93), fontsize=8.6)
     fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(FIGS / "s_agreement.png", dpi=150, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
 
 
@@ -518,7 +528,7 @@ add("<div class='tw'><table><thead>"
     "<th colspan='2' class='n' style='border-bottom:1px solid var(--rule)'>Ranking</th>"
     "<th></th></tr>"
     f"<tr><th>Window</th>{_mods}{_mods}<th>Chosen</th></tr></thead><tbody>{_body}</tbody></table></div>")
-add("<figure><img src=\"figs/s_agreement.png\" alt=\"Agreement with the gauges in flood seasons, by window and model\"><figcaption>Tracking on the left and ranking on the right, as in the table. The ringed dot marks the source the window runs on.</figcaption></figure>")
+add(f"<figure><img src=\"figs/s_agreement.png\" alt=\"Agreement with the gauges in flood seasons, by window and model\"><figcaption>Tracking on the left and ranking on the right, as in the table. The ringed dot marks the source the window runs on. The line through each dot is the range the value takes when the flood seasons are redrawn at random {CI_N:,} times (middle 90%).</figcaption></figure>")
 def rec_cell(r_, s_, m_):
     n_, nf_, _ = rec[(r_, s_, m_)]
     return f"{n_} year{'s' if n_ != 1 else ''}" + (f", {len(nf_)} without a gauge flood ({', '.join(map(str, nf_))})" if nf_ else "")

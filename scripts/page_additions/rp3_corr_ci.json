@@ -1,0 +1,69 @@
+{
+ "n_boot": 1000,
+ "percentiles": [
+  5,
+  95
+ ],
+ "windows": {
+  "juba|deyr|google_grrr_2026_11": {
+   "lo": -0.49,
+   "hi": 1.0,
+   "draws_with_a_value": 981
+  },
+  "juba|deyr|glofas_v5": {
+   "lo": -0.78,
+   "hi": 1.0,
+   "draws_with_a_value": 981
+  },
+  "juba|deyr|glofas_v4": {
+   "lo": -0.67,
+   "hi": 1.0,
+   "draws_with_a_value": 981
+  },
+  "juba|gu|google_grrr_2026_11": {
+   "lo": -0.17,
+   "hi": 0.82,
+   "draws_with_a_value": 972
+  },
+  "juba|gu|glofas_v5": {
+   "lo": -0.78,
+   "hi": 0.85,
+   "draws_with_a_value": 972
+  },
+  "juba|gu|glofas_v4": {
+   "lo": -0.76,
+   "hi": 0.77,
+   "draws_with_a_value": 972
+  },
+  "shabelle|deyr|google_grrr_2026_11": {
+   "lo": -0.33,
+   "hi": 0.96,
+   "draws_with_a_value": 999
+  },
+  "shabelle|deyr|glofas_v5": {
+   "lo": 0.22,
+   "hi": 1.0,
+   "draws_with_a_value": 999
+  },
+  "shabelle|deyr|glofas_v4": {
+   "lo": -0.75,
+   "hi": 0.76,
+   "draws_with_a_value": 999
+  },
+  "shabelle|gu|google_grrr_2026_11": {
+   "lo": -0.5,
+   "hi": 0.87,
+   "draws_with_a_value": 999
+  },
+  "shabelle|gu|glofas_v5": {
+   "lo": -0.72,
+   "hi": 0.68,
+   "draws_with_a_value": 999
+  },
+  "shabelle|gu|glofas_v4": {
+   "lo": -0.94,
+   "hi": 0.17,
+   "draws_with_a_value": 999
+  }
+ }
+}
