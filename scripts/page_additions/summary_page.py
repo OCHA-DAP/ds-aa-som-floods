@@ -342,7 +342,7 @@ def fig_agreement():
     axes[0].set_yticks(range(len(labels))); axes[0].set_yticklabels(labels); axes[0].invert_yaxis()
     handles = [Line2D([], [], marker="o", ls="none", color=COL[m], label=("Google Flood Hub" if m == "google_grrr_2026_11" else "GloFAS")) for m in ("google_grrr_2026_11", "glofas_v5")]
     handles.append(Line2D([], [], marker="o", ls="none", color="white", mec="#111827", mew=1.6, ms=9, label="ringed: the source the window runs on"))
-    handles.append(Line2D([], [], ls="-", color="#6b7280", lw=2.2, alpha=.55, label="line: range over redrawn seasons"))
+    handles.append(Line2D([], [], ls="-", color="#6b7280", lw=2.2, alpha=.55, label="line: 90% confidence interval"))
     fig.legend(handles=handles, loc="lower left", frameon=False, ncol=4, bbox_to_anchor=(0.01, 0.93), fontsize=8.6)
     fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(FIGS / "s_agreement.png", dpi=150, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
 
@@ -528,7 +528,7 @@ add("<div class='tw'><table><thead>"
     "<th colspan='2' class='n' style='border-bottom:1px solid var(--rule)'>Ranking</th>"
     "<th></th></tr>"
     f"<tr><th>Window</th>{_mods}{_mods}<th>Chosen</th></tr></thead><tbody>{_body}</tbody></table></div>")
-add(f"<figure><img src=\"figs/s_agreement.png\" alt=\"Agreement with the gauges in flood seasons, by window and model\"><figcaption>Tracking on the left and ranking on the right, as in the table. The ringed dot marks the source the window runs on. The line through each dot is the range the value takes when the flood seasons are redrawn at random {CI_N:,} times (middle 90%).</figcaption></figure>")
+add(f"<figure><img src=\"figs/s_agreement.png\" alt=\"Agreement with the gauges in flood seasons, by window and model\"><figcaption>Tracking on the left and ranking on the right, as in the table. The ringed dot marks the source the window runs on. The line through each dot is the 90% confidence interval, from redrawing the flood seasons at random {CI_N:,} times.</figcaption></figure>")
 def rec_cell(r_, s_, m_):
     n_, nf_, _ = rec[(r_, s_, m_)]
     return f"{n_} year{'s' if n_ != 1 else ''}" + (f", {len(nf_)} without a gauge flood ({', '.join(map(str, nf_))})" if nf_ else "")
