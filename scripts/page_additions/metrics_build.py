@@ -22,12 +22,13 @@ UNIVERSE = set(L.SPAN)
 out = {"windows": [], "envelope": {}}
 roc = {}
 env_years = set(); any_flood = set(); any_severe = set()
-env_pairs = set(); severe_pairs = set()          # (season, year): severe coverage is counted by season
+env_pairs = set(); severe_pairs = set(); flood_pairs = set()   # (season, year): the envelope is scored by season
 for river, season in L.WINDOWS:
     cfg = TRIGGER_CONFIG[(river, season)]
     flood, severe, ok = L.benchmark(river, season)
     any_flood |= flood; any_severe |= severe
     severe_pairs |= {(season, y) for y in severe}
+    flood_pairs |= {(season, y) for y in flood}
     w = {"window": L.wname(river, season), "river": river, "season": season, "rp": cfg["rp"], "n_req": cfg["n_req"],
          "adopted_model": cfg["source"], "flood_years": sorted(flood), "severe_years": sorted(severe),
          "not_assessable": sorted(UNIVERSE - ok), "models": {}}
@@ -62,6 +63,7 @@ out["envelope"] = {"activations": sorted(env_years), "flood_years": sorted(any_f
 _universe_pairs = {(s_, y_) for s_ in ("gu", "deyr") for y_ in UNIVERSE}
 _order = lambda p_: (p_[1], p_[0])
 out["envelope"]["vs_severe_seasons"] = L.contingency(env_pairs, severe_pairs, _universe_pairs)
+out["envelope"]["vs_flood_seasons"] = L.contingency(env_pairs, flood_pairs, _universe_pairs)
 out["envelope"]["severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs, key=_order)]
 out["envelope"]["missed_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs - env_pairs, key=_order)]
 out["envelope"]["activations_outside_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(env_pairs - severe_pairs, key=_order)]
@@ -128,7 +130,7 @@ def table(key, auc_key, title):
                         f"<td>{f2(c['POD'])}</td><td>{f2(c['FAR'])}</td><td>{f2(c['POFD'])}</td><td>{f2(c['CSI'])}</td>"
                         f"<td>{f2(c['bias'])}</td><td>{f2(c['PSS'])}</td><td>{f2(c['HSS'])}</td><td>{f2(c['F1'])}</td>"
                         f"<td>{f2(r[auc_key])}</td></tr>")
-    e = out["envelope"][key]
+    e = out["envelope"][key + "_seasons"]      # either river, counted by season, as the text below the tables states
     rows.append(f"<tr style='border-top:2px solid #cbd5e1'><td><strong>Envelope</strong> (any window)</td><td>adopted assignment</td>"
                 f"<td>{e['hits']}</td><td>{e['misses']}</td><td>{e['false_alarms']}</td><td>{e['correct_negatives']}</td>"
                 f"<td>{f2(e['POD'])}</td><td>{f2(e['FAR'])}</td><td>{f2(e['POFD'])}</td><td>{f2(e['CSI'])}</td>"

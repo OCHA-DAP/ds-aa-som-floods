@@ -4135,6 +4135,23 @@
    "accuracy": 0.98,
    "precision": 1.0
   },
+  "vs_flood_seasons": {
+   "hits": 8,
+   "false_alarms": 0,
+   "misses": 6,
+   "correct_negatives": 36,
+   "n": 50,
+   "POD": 0.5714285714285714,
+   "FAR": 0.0,
+   "POFD": 0.0,
+   "CSI": 0.5714285714285714,
+   "bias": 0.5714285714285714,
+   "PSS": 0.5714285714285714,
+   "HSS": 0.6575342465753425,
+   "F1": 0.7272727272727273,
+   "accuracy": 0.88,
+   "precision": 1.0
+  },
   "severe_seasons": [
    "Deyr 2006",
    "Deyr 2014",
