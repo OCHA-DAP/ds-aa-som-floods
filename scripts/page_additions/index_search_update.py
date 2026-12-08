@@ -80,7 +80,8 @@ def sources(s):
 def best(s):
     b = s["best"]
     nf = "none in a year without a gauge flood" if b["no_flood"] == 0 else f"{b['no_flood']} in years without a gauge flood"
-    sev = f"all {b['severe']} severe years" if b["severe"] == T["n_severe"] else f"{b['severe']} of the {T['n_severe']} severe years"
+    assert T["severe_unit"] == "seasons"
+    sev = f"all {b['severe']} severe seasons" if b["severe"] == T["n_severe"] else f"{b['severe']} of the {T['n_severe']} severe seasons"
     return f"{b['activations']} activations in 25 years (1-in-{b['rp']}), {sev}, {nf}"
 
 
@@ -103,9 +104,9 @@ block("no-google", f"""    <h3 id="what-happens-if-google-flood-hub-goes-away">W
 # ------------------------------------------------------------------ how the model was chosen
 block("search-steps", f"""<ol>
 <li><strong>Build the candidate rules.</strong> For a window and a candidate model, put a threshold at every one of the river's points, taken from that model's own annual maxima ({RNG}). The window activates in a year when at least N points cross in that season.</li>
-<li><strong>Score the envelope, not the window.</strong> The money is released when any of the four windows activates, so candidates are judged on that union: how often it activates, how many of the severe years it catches, and how often it activates in a year with no recorded flood. The amount is released per season, so a year reached in both Gu and Deyr counts as two activations.</li>
+<li><strong>Score the envelope, not the window.</strong> The money is released when any of the four windows activates, so candidates are judged on that union: how often it activates, how many of the severe seasons it reaches, and how often it activates in a year with no recorded flood. The amount is released per season, so a year reached in both Gu and Deyr counts as two activations.</li>
 <li><strong>Apply the constraints.</strong> Thresholds never below 1-in-{T['rps'][0]} nor above 1-in-{T['rps'][-1]}; all seven points monitored; at least two must agree but never all of them; every window must activate at least twice in 25 years.</li>
-<li><strong>Pick.</strong> Nearest 1-in-3 overall with the most severe years caught. Ties break on fewer no-flood activations, then on tracking correlation.</li>
+<li><strong>Pick.</strong> Nearest 1-in-3 overall with the most severe seasons reached. Ties break on fewer no-flood activations, then on tracking correlation.</li>
 </ol>
     <p><strong>The search was re-run on 4 December 2026,</strong> on the model Google has served since
       30 November 2026. It tries {A['scored']:,} combinations of the GloFAS and Google sources. {A['in_range']:,} fall
@@ -223,8 +224,9 @@ _fr_span = set(range(fr["years"][0], fr["years"][1] + 1))
 assert len(_fr_span) == fe["n_years"], (fr["years"], fe["n_years"])
 _fsev = {(w.split("_")[1], y) for w in fr["windows"] for y in win[WNAME[w]]["severe_years"] if y in _fr_span}
 _fact = {(w.split("_")[1], y) for w in fr["windows"] for y in fr["windows"][w]["years"]}
-assert {y for _, y in _fsev} - {y for _, y in _fact} <= set(fe["severe_missed"]), (sorted(_fsev - _fact), fe["severe_missed"])
 _missed = [f"{s_.title()} {y_}" for s_, y_ in sorted(_fsev - _fact, key=lambda p_: (p_[1], p_[0]))]
+# the builder scores the same envelope by season: the two counts must agree
+assert (len(_fsev & _fact), len(_fsev), _missed) == (fe["severe_caught"], fe["n_severe"], fe["severe_missed"]), (_missed, fe)
 _missed_txt = (", ".join(_missed[:-1]) + " and " + _missed[-1]) if len(_missed) > 1 else "".join(_missed)
 resub(r"<p><strong>Envelope 1-in-[\d.]+</strong>.*?</p>",
       f"<p><strong>Envelope 1-in-{fe['env_rp']}</strong>: {fe['fires']} activations in {fe['n_years']} years, counting a year reached in "

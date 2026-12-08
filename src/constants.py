@@ -286,6 +286,9 @@ READINESS_MODEL = "glofas_v4"
 # 1-in-8 reaches the same Gu seasons; the refit of 2026-12-02 set 1-in-7, and 1-in-5 was chosen on
 # 2026-12-07 (the forecast meets it 1 to 2 days sooner; Gu 2013 and Gu 2023 peak at 101 to 104 per
 # cent of the 1-in-5 levels at single stations, without three over on the same day).
+# Severe coverage is counted by season from 2026-12-08, the way activations are (a year severe in both
+# Gu and Deyr is two): this configuration reaches 8 of the 9 severe seasons of 1999 to 2023, and Deyr
+# 2020 is not reached. The history above counts severe years, as it was written.
 TRIGGER_CONFIG = {
     ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 5, "n_req": 3},
     ("juba", "deyr"): {"source": "glofas_v5", "rp": 4, "n_req": 3},

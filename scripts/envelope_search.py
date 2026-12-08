@@ -119,6 +119,29 @@ def benchmark_years_from_gauges(lv, flood_rp=3, severe_rp=SEVERE_RP):
     return flood, severe
 
 
+def benchmark_seasons_from_gauges(lv, flood_rp=3, severe_rp=SEVERE_RP):
+    """(flood seasons, severe seasons) as sets of (season, year), either river. Severe coverage is
+    counted by season, the way activations are: a year severe in both Gu and Deyr is two."""
+    flood, severe = set(), set()
+    for river, season in WINDOWS:
+        flood |= {(season, y) for y in gauge_consensus_years(lv, river, season, flood_rp)}
+        severe |= {(season, y) for y in gauge_consensus_years(lv, river, season, severe_rp)}
+    return flood, severe
+
+
+def is_seasons(s):
+    """True for a set of (season, year) pairs, False for a set of years."""
+    return bool(s) and isinstance(next(iter(s)), tuple)
+
+
+def season_label(p):
+    return f"{p[0].title()} {p[1]}"
+
+
+def by_year_then_season(p):
+    return (p[1], p[0])
+
+
 def window_options(dd, bench):
     """{(river, season): {(station_rp, votes): frozenset(activation years)}}."""
     out = {}
@@ -150,18 +173,26 @@ def window_options(dd, bench):
 
 def evaluate(options, combo, keys, any_flood, severe):
     # activations are counted by season: the amount is released per season, so a year reached in
-    # both Gu and Deyr counts as two (a bimodal year). Severe coverage and no-flood years stay by year.
+    # both Gu and Deyr counts as two (a bimodal year). Severe coverage is counted the same way when
+    # `severe` holds (season, year) pairs (benchmark_seasons_from_gauges); a set of years is still
+    # scored by year. No-flood years stay by year.
     union, by_season = set(), {}
     for k, setting in zip(keys, combo):
         union |= options[k][setting]
         by_season.setdefault(k[1], set()).update(options[k][setting])
     fires = sum(len(v) for v in by_season.values())
+    if is_seasons(severe):
+        pairs = {(s, y) for s, ys in by_season.items() for y in ys}
+        caught, missed = len(pairs & severe), [season_label(p) for p in sorted(severe - pairs, key=by_year_then_season)]
+    else:
+        caught, missed = len(union & severe), sorted(severe - union)
     return {
         "fires": fires,
         "n_distinct_years": len(union),
         "env_rp": round((N + 1) / fires, 1) if fires else None,
-        "severe_caught": len(union & severe),
-        "severe_missed": sorted(severe - union),
+        "severe_caught": caught,
+        "severe_missed": missed,
+        "n_severe": len(severe),
         "no_flood_years": len(union - any_flood),
         "votes": sum(n for _, n in combo),
         "years": sorted(union),
@@ -203,11 +234,12 @@ def main():
     dd["date"] = pd.to_datetime(dd["date"])
 
     options = window_options(dd, bench)
-    any_flood, severe = benchmark_years_from_gauges(lv)
+    any_flood, _ = benchmark_years_from_gauges(lv)
+    _, severe = benchmark_seasons_from_gauges(lv)          # severe coverage by season
     keys, best = search(options, any_flood, severe)
 
     print(f"\n{N} years ({Y0}-{Y1}) | {len(any_flood)} with a flood at RP3 or rarer "
-          f"| {len(severe)} severe (RP{SEVERE_RP}+): {sorted(severe)}")
+          f"| {len(severe)} severe seasons (RP{SEVERE_RP}+): {[season_label(p) for p in sorted(severe, key=by_year_then_season)]}")
     print(f"envelope target 1-in-{ENVELOPE_TARGET_RP} = about "
           f"{(N + 1) / ENVELOPE_TARGET_RP:.1f} activations in {N} years\n")
 
@@ -228,14 +260,14 @@ def main():
     pick = min(near, key=lambda k: (abs((N + 1) / k - ENVELOPE_TARGET_RP), -k))
     _, combo, r = best[pick]
     print(f"\nchosen: 1-in-{r['env_rp']} envelope, "
-          f"{r['severe_caught']} of {len(severe)} severe years caught, "
+          f"{r['severe_caught']} of {len(severe)} severe seasons reached, "
           f"{r['no_flood_years']} activations in years with no recorded flood")
     for (river, season), (rp, n) in zip(keys, combo):
         yrs = sorted(options[(river, season)][(rp, n)])
         print(f"  {river:9s} {season:5s} station RP {rp:>2} | {n} of "
               f"{len(TRIGGER_STATIONS[river])} gauges | fires {yrs}")
     print(f"  envelope years: {r['years']}")
-    print(f"  severe years missed: {r['severe_missed']}")
+    print(f"  severe seasons not reached: {r['severe_missed']}")
 
     # a uniform rule is easier to operate: report what it costs
     print("\nsimpler alternatives, for comparison")

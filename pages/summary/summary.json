@@ -475,91 +475,91 @@
   {
    "env_rp": 5.2,
    "fires": 5,
-   "severe_caught": 4,
+   "severe_caught": 5,
    "no_flood_years": 0
   },
   {
    "env_rp": 4.3,
    "fires": 6,
-   "severe_caught": 5,
+   "severe_caught": 6,
    "no_flood_years": 0
   },
   {
    "env_rp": 3.7,
    "fires": 7,
-   "severe_caught": 6,
+   "severe_caught": 7,
    "no_flood_years": 0
   },
   {
    "env_rp": 3.2,
    "fires": 8,
-   "severe_caught": 7,
+   "severe_caught": 8,
    "no_flood_years": 0
   },
   {
    "env_rp": 2.9,
    "fires": 9,
-   "severe_caught": 7,
+   "severe_caught": 8,
    "no_flood_years": 0
   },
   {
    "env_rp": 2.6,
    "fires": 10,
-   "severe_caught": 7,
-   "no_flood_years": 0
+   "severe_caught": 9,
+   "no_flood_years": 1
   },
   {
    "env_rp": 2.4,
    "fires": 11,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 1
   },
   {
    "env_rp": 2.2,
    "fires": 12,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 1
   },
   {
    "env_rp": 2.0,
    "fires": 13,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 1
   },
   {
    "env_rp": 1.9,
    "fires": 14,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 1
   },
   {
    "env_rp": 1.7,
    "fires": 15,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 2
   },
   {
    "env_rp": 1.6,
    "fires": 16,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 2
   },
   {
    "env_rp": 1.5,
    "fires": 17,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 3
   },
   {
    "env_rp": 1.4,
    "fires": 18,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 3
   },
   {
    "env_rp": 1.4,
    "fires": 19,
-   "severe_caught": 7,
+   "severe_caught": 9,
    "no_flood_years": 4
   }
  ],
@@ -567,8 +567,11 @@
   "fires": 8,
   "n_distinct_years": 7,
   "env_rp": 3.2,
-  "severe_caught": 7,
-  "severe_missed": [],
+  "severe_caught": 8,
+  "severe_missed": [
+   "Deyr 2020"
+  ],
+  "n_severe": 9,
   "no_flood_years": 0,
   "votes": 10,
   "years": [
@@ -593,8 +596,10 @@
     "n_distinct_years": 7,
     "n_years": 25,
     "env_rp": 3.2,
-    "severe_caught": 7,
-    "severe_missed": [],
+    "severe_caught": 8,
+    "severe_missed": [
+     "Deyr 2020"
+    ],
     "no_flood_years": [],
     "years": [
      2006,
@@ -605,7 +610,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": [
     {
@@ -697,7 +702,10 @@
     "n_years": 25,
     "env_rp": 3.2,
     "severe_caught": 7,
-    "severe_missed": [],
+    "severe_missed": [
+     "Deyr 2020",
+     "Gu 2023"
+    ],
     "no_flood_years": [],
     "years": [
      2006,
@@ -709,7 +717,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": [
     {
@@ -804,9 +812,11 @@
     "env_rp": 3.1,
     "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2014,
-     2018
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Deyr 2020",
+     "Gu 2023"
     ],
     "no_flood_years": [
      2013
@@ -820,7 +830,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": [
     {
@@ -1023,7 +1033,7 @@
   "skill",
   "thresholds"
  ],
- "n_tied_assignments": 34,
+ "n_tied_assignments": 18,
  "no_google": {
   "envelope": {
    "fires": 8,
@@ -1031,7 +1041,10 @@
    "n_years": 25,
    "env_rp": 3.2,
    "severe_caught": 7,
-   "severe_missed": [],
+   "severe_missed": [
+    "Deyr 2020",
+    "Gu 2023"
+   ],
    "no_flood_years": [],
    "years": [
     2006,
@@ -1043,7 +1056,7 @@
     2020,
     2023
    ],
-   "n_severe": 7
+   "n_severe": 9
   },
   "windows": [
    {

@@ -126,7 +126,7 @@ for river, season in L.WINDOWS:
     ax.spines["bottom"].set_color("#d1d5db")
     ax.tick_params(length=0)
     ax.set_title(f"{L.wname(river, season)}: {n_req} of {len(L.TRIGGER_STATIONS[river])} points over their 1-in-3 level "
-                 f"(adopted rule uses 1-in-{cfg['rp']}); * severe year", loc="left", fontsize=11, fontweight="bold", color="#111827", pad=8)
+                 f"(adopted rule uses 1-in-{cfg['rp']}); * severe season", loc="left", fontsize=11, fontweight="bold", color="#111827", pad=8)
     handles = [
         Line2D([], [], marker="D", color=C_G, ls="none", ms=7.5, label="Google reanalysis: first day crossed"),
         Line2D([], [], marker="D", color=C_V5, ls="none", ms=7.5, label="GloFAS v5 reanalysis: first day crossed"),

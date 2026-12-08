@@ -162,6 +162,9 @@ dd = pd.concat([load(f"discharge_daily_{m}").assign(src=m) for m in MODELS],
 dd["date"] = pd.to_datetime(dd["date"])
 # a flood year needs two or more of the river's gauges, not one reference
 any_flood, severe = envelope_search.benchmark_years_from_gauges(lv)
+# severe coverage is counted by season (decided 2026-12-08), the way activations are: the search
+# and every envelope score take the (season, year) pairs
+_, severe_seasons = envelope_search.benchmark_seasons_from_gauges(lv)
 
 
 def reforecast_band(lead_lo, lead_hi, sources):
@@ -250,14 +253,14 @@ def action_leg(basis, drop_google=False, drop_geoglows=False):
                 break
             combo.append(hit[0])
         if combo is not None:
-            res = model_selection.evaluate(tuple(combo), any_flood, severe, span=span)
+            res = model_selection.evaluate(tuple(combo), any_flood, severe_seasons, span=span)
     if not pinned:
         # one source per river AND season (directive 2026-08-27): four choices,
         # never mixed inside a window
         # never more often than the target: the record quantises the
         # achievable rates, so 1-in-3.2 is the nearest at or rarer than 1-in-3
         _, best, frontier = model_selection.choose(
-            cands, any_flood, severe, span=span,
+            cands, any_flood, severe_seasons, span=span,
             min_rp=float(ENVELOPE_TARGET_RP))
         if best is None and frontier:
             best = min(frontier.values(),
@@ -396,7 +399,7 @@ def ctx_for(act):
         "per_window": {k: v["years"] for k, v in act["windows"].items()},
         "reference_gauge": REFERENCE_GAUGE, "station_scores": [], "rho": {},
         "reforecast": lambda: None, "exposure": lambda: None,
-        "frontier": [], "adopted_point": None, "n_severe": len(severe),
+        "frontier": [], "adopted_point": None, "n_severe": len(severe_seasons),
         "target_rp": ENVELOPE_TARGET_RP,
     }
 
@@ -580,7 +583,7 @@ def window_fires(model, river, season, rp, n_req):
 def draw_window_scores(path, models=None):
     """POD / FAR / F1 of each window's vote rule per model.
 
-    POD counts SEVERE years caught, the objective the envelope is sized on:
+    POD counts SEVERE seasons reached (a window is one river-season), the objective the envelope is sized on:
     at a 1-in-3 rate the trigger cannot catch every RP3 flood, so it is
     judged on the worst ones. FAR counts activations with no RP3 flood at
     all behind them. F1 combines the two.
@@ -616,7 +619,7 @@ def draw_window_scores(path, models=None):
             ax, mats[met], [NICE[m].replace(" ", chr(10)) for m in models],
             ylab if met == "POD" else [""] * len(ylab),
             reverse=(met == "FAR"))
-        ax.set_title({"POD": "POD: share of SEVERE years caught",
+        ax.set_title({"POD": "POD: SEVERE seasons reached",
                       "FAR": "FAR: activations with no RP3 flood",
                       "F1": "F1"}[met] + "\n(dark = better)", fontsize=10)
     fig.subplots_adjust(wspace=0.06)
@@ -653,7 +656,7 @@ def draw_window_scores_fc(path):
         sev = envelope_search.gauge_consensus_years(lv, river, season,
                                                     SEVERE_RP) & span
         if not sev:
-            ylab.append(f"{WLABEL[k]}  no severe year in covered span "
+            ylab.append(f"{WLABEL[k]}  no severe season in covered span "
                         f"{min(span)}-{max(span)}")
             for m_ in mats:
                 mats[m_].append([np.nan] * len(fmods))
@@ -705,7 +708,7 @@ def draw_window_scores_fc(path):
             ax, mats[met], [labels[m] for m in fmods],
             ylab if met == "POD" else [""] * len(ylab),
             reverse=(met == "FAR"))
-        ax.set_title({"POD": "POD: share of SEVERE years caught",
+        ax.set_title({"POD": "POD: SEVERE seasons reached",
                       "FAR": "FAR: activations with no RP3 flood",
                       "F1": "F1"}[met] + "\n(dark = better)", fontsize=10)
     fig.suptitle("The swap test on the forecasts, leads 1-7: reanalysis-fitted "
@@ -1091,8 +1094,8 @@ def forecast_panel():
         + data_table(["window", "source", "gauge threshold", "points that must agree",
                       "would have activated in"], rows)
         + f"<p><strong>Envelope 1-in-{e['env_rp']}</strong> ({e['fires']} of "
-        f"{use['n_years']} years), catching {e['severe_caught']} of the "
-        f"{e['n_severe']} severe years.{note}</p>"
+        f"{use['n_years']} years), reaching {e['severe_caught']} of the "
+        f"{e['n_severe']} severe seasons.{note}</p>"
     )
 
 
@@ -1119,8 +1122,8 @@ SECTIONS = {
       <strong>The envelope.</strong> The full amount is released whenever any window
       activates, so the union is what the 1-in-3 target applies to. As configured it would
       have released in <strong>{env['fires']} of {N_YEARS} years, once every
-      {env['env_rp']} years</strong>, catching {env['severe_caught']} of the
-      {env['n_severe']} years in which two or more of a river's gauges recorded a 1-in-{SEVERE_RP} or rarer season,
+      {env['env_rp']} years</strong>, reaching {env['severe_caught']} of the
+      {env['n_severe']} severe seasons, the seasons in which two or more of a river's gauges recorded a 1-in-{SEVERE_RP} or rarer level,
       and never activating in a year with no recorded flood.
     </div>
     <div class="callout warn altonly">
@@ -1163,9 +1166,8 @@ SECTIONS = {
     <h3>What happens without Google Flood Hub</h3>
     <p>Use the provider switch above to see it. With Google removed the windows run on
       GloFAS, the envelope sits at <strong>1-in-{env_alt['env_rp']}</strong>
-      ({env_alt['fires']} of {N_YEARS} years) and severe-year coverage is
-      {env_alt['severe_caught']} of {env_alt['n_severe']}: the same coverage, so on this
-      evidence dropping Google costs nothing measurable.</p>
+      ({env_alt['fires']} of {N_YEARS} years) and it reaches
+      {env_alt['severe_caught']} of the {env_alt['n_severe']} severe seasons, against {env['severe_caught']} with Google.</p>
     <figure><img src="figs/map_stations.png" alt="The seven monitored points">
       <figcaption>The seven points the trigger watches, four on the Juba and three on
         the Shabelle.</figcaption></figure>
@@ -1210,7 +1212,7 @@ SECTIONS = {
     <ul>
       <li><strong>Impact years are still undefined.</strong> The trigger is scored
         against gauge levels, not against recorded humanitarian impact. Until impact
-        years exist, severe-year coverage is a proxy.</li>
+        years exist, severe-season coverage is a proxy.</li>
       <li><strong>The reanalysis cannot pick the model.</strong> Many assignments tie,
         so the model per window rests on lead-time skill and on operational
         considerations, not on the backtest.</li>
@@ -1287,14 +1289,14 @@ SECTION_EDITS = {
          "when at least N points cross in that season.</li>\n"
          "<li><strong>Score the envelope, not the window.</strong> The money is "
          "released when any of the four windows activates, so candidates are judged on "
-         "that union: how often it activates, how many of the severe years it "
-         "catches, and how often it activates in a year with no recorded flood.</li>\n"
+         "that union: how often it activates, how many of the severe seasons it "
+         "reaches, and how often it activates in a year with no recorded flood.</li>\n"
          "<li><strong>Apply the constraints.</strong> Thresholds never below 1-in-3 nor "
          "above a quarter of the record; all seven points monitored; at least two must "
          "agree but never all of them; every window must activate at least twice in 25 "
          "years.</li>\n"
-         "<li><strong>Pick.</strong> Nearest 1-in-3 overall with the most severe years "
-         "caught. Ties break on fewer no-flood activations, then on tracking "
+         "<li><strong>Pick.</strong> Nearest 1-in-3 overall with the most severe seasons "
+         "reached. Ties break on fewer no-flood activations, then on tracking "
          "correlation.</li>\n"
          "</ol>"),
         (r"<p>\s*<strong>Multi-model representation.*?</p>",
@@ -1524,8 +1526,8 @@ if "error" not in _ng:
         "archive, which GEOGloWS's cannot yet be: its forecast record begins in "
         "July 2024. The whole report below is recalibrated with GEOGloWS excluded, "
         f"under the same rules. The envelope becomes 1-in-{_nge['env_rp']} "
-        f"({_nge['fires']} of {N_YEARS} years), catching {_nge['severe_caught']} of the "
-        f"{_nge['n_severe']} severe years"
+        f"({_nge['fires']} of {N_YEARS} years), reaching {_nge['severe_caught']} of the "
+        f"{_nge['n_severe']} severe seasons"
         + " What changes with the provider set is the configuration: the mechanism table, the return periods and the backtest. The comparison sections further down (tracking correlation, seasonal peaks, per-point detail) still show every candidate model including GEOGloWS, because they are evidence about the models rather than a statement of what was chosen."
         + (f", and it activates in {', '.join(str(y) for y in _nge['no_flood_years'])}, "
            "where two gauges did not record a flood"
@@ -1707,6 +1709,7 @@ def jsonable(obj):
                        for (b, g), a in action.items()},
             "readiness": {SET_KEY[g]: jsonable(r) for g, r in ready.items()},
             "severe_years": sorted(severe),
+            "severe_seasons": [envelope_search.season_label(p_) for p_ in sorted(severe_seasons, key=envelope_search.by_year_then_season)],
         },
         indent=1,
         default=str,

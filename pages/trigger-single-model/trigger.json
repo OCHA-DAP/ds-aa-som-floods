@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "conditions": {
   "stations": {
    "juba": [
@@ -52,8 +52,10 @@
     "n_distinct_years": 7,
     "n_years": 25,
     "env_rp": 3.2,
-    "severe_caught": 7,
-    "severe_missed": [],
+    "severe_caught": 8,
+    "severe_missed": [
+     "Deyr 2020"
+    ],
     "no_flood_years": [],
     "years": [
      2006,
@@ -64,7 +66,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": {
     "juba_gu": {
@@ -167,7 +169,10 @@
     "n_years": 25,
     "env_rp": 3.2,
     "severe_caught": 7,
-    "severe_missed": [],
+    "severe_missed": [
+     "Deyr 2020",
+     "Gu 2023"
+    ],
     "no_flood_years": [],
     "years": [
      2006,
@@ -179,7 +184,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": {
     "juba_gu": {
@@ -284,9 +289,11 @@
     "env_rp": 3.1,
     "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2014,
-     2018
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Deyr 2020",
+     "Gu 2023"
     ],
     "no_flood_years": [
      2013
@@ -300,7 +307,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": {
     "juba_gu": {
@@ -401,9 +408,11 @@
     "env_rp": 3.1,
     "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2014,
-     2018
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Deyr 2020",
+     "Gu 2023"
     ],
     "no_flood_years": [
      2013
@@ -417,7 +426,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": {
     "juba_gu": {
@@ -514,8 +523,10 @@
     "n_distinct_years": 7,
     "n_years": 25,
     "env_rp": 3.2,
-    "severe_caught": 7,
-    "severe_missed": [],
+    "severe_caught": 8,
+    "severe_missed": [
+     "Deyr 2020"
+    ],
     "no_flood_years": [],
     "years": [
      2006,
@@ -526,7 +537,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": {
     "juba_gu": {
@@ -632,9 +643,11 @@
     "env_rp": 3.1,
     "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2014,
-     2018
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Deyr 2020",
+     "Gu 2023"
     ],
     "no_flood_years": [
      2013
@@ -648,7 +661,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 9
    },
    "windows": {
     "juba_gu": {
@@ -1007,5 +1020,16 @@
   2019,
   2020,
   2023
+ ],
+ "severe_seasons": [
+  "Deyr 2006",
+  "Deyr 2014",
+  "Gu 2016",
+  "Gu 2018",
+  "Deyr 2019",
+  "Deyr 2020",
+  "Gu 2020",
+  "Deyr 2023",
+  "Gu 2023"
  ]
 }

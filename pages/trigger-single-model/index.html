@@ -244,8 +244,8 @@ html { scroll-behavior:smooth; }
 <!-- begin all-providers -->
     <div class="callout warn altonly" style="margin-top:18px">
       <strong>You are viewing the all-providers view.</strong> With GEOGloWS allowed to compete, the search
-      tries 113,696 combinations. 92 share the best score: 8 activations in 25 years (1-in-3.2), all 7 severe years, none in a year without a gauge flood. The configured
-      mechanism is one of them. By window, the 92 run on: Gu Juba: Google 35, GloFAS v5 30, GEOGloWS 27; Gu Shabelle: GloFAS v5 37, Google 32, GloFAS v4 18, GEOGloWS 5; Deyr Juba: GloFAS v5 66, Google 23, GloFAS v4 3; Deyr Shabelle: GloFAS v5 46, Google 46. The tables show the configured
+      tries 113,696 combinations. 48 share the best score: 8 activations in 25 years (1-in-3.2), 8 of the 9 severe seasons, none in a year without a gauge flood. The configured
+      mechanism is one of them. By window, the 48 run on: Gu Juba: Google 26, GEOGloWS 11, GloFAS v5 11; Gu Shabelle: Google 40, GloFAS v5 8; Deyr Juba: GloFAS v5 30, Google 18; Deyr Shabelle: Google 30, GloFAS v5 18. The tables show the configured
       mechanism in both views. The comparison sections further down show every candidate model whatever the
       setting here: they are evidence about models, not statements about what was chosen.
     </div>
@@ -277,7 +277,7 @@ html { scroll-behavior:smooth; }
       <div class="stat"><span class="v">4 + 3</span><span class="l">points monitored, Juba and Shabelle</span></div>
       <div class="stat"><span class="v">1&ndash;7 / 8&ndash;12 d</span><span class="l">action / readiness lead time</span></div>
     </div>
-    <p class="muted" style="margin-top:10px"><em>One label to keep in mind while reading: the benchmark that decides which years count as severe was refitted after the figures below were generated. On the current fit there are seven severe years and the trigger catches all of them; the older figures and prose count 2008 as an eighth severe year and the one miss. The activation years are identical either way. See the benchmark note under <a href="#skill-scores-beyond-pod-far-and-f1">Skill scores</a>.</em></p>
+    <p class="muted" style="margin-top:10px"><em>One label to keep in mind while reading: the benchmark that decides which seasons count as severe was refitted after the figures below were generated. On the current fit there are nine severe seasons and the trigger reaches eight of them; the older figures and prose count by year, and count 2008 as severe and as the one miss. The activation years are identical either way. See the benchmark note under <a href="#skill-scores-beyond-pod-far-and-f1">Skill scores</a>.</em></p>
 
 
     
@@ -383,7 +383,7 @@ html { scroll-behavior:smooth; }
 <!-- begin no-google -->
     <h3 id="what-happens-if-google-flood-hub-goes-away">What happens if Google Flood Hub goes away</h3>
     <p>Without Google, the search tries 29,172 combinations of GloFAS v5, GloFAS v4 and GEOGloWS.
-      704 fall between 1-in-3.0 and 1-in-3.6. 10 share the best score: 8 activations in 25 years (1-in-3.2), all 7 severe years, none in a year without a gauge flood.
+      704 fall between 1-in-3.0 and 1-in-3.6. 10 share the best score: 8 activations in 25 years (1-in-3.2), 7 of the 9 severe seasons, none in a year without a gauge flood.
       The first table counts, for each window, how many of the 10 run on each source. The second lists the
       seasons they reach.</p>
     <div class="tablewrap"><table class="data"><thead><tr><th>window</th><th>GloFAS v5</th><th>GloFAS v4</th><th>GEOGloWS</th></tr></thead><tbody><tr><td>Gu Juba</td><td>5</td><td>0</td><td>5</td></tr><tr><td>Gu Shabelle</td><td>7</td><td>3</td><td>0</td></tr><tr><td>Deyr Juba</td><td>8</td><td>2</td><td>0</td></tr><tr><td>Deyr Shabelle</td><td>10</td><td>0</td><td>0</td></tr></tbody></table></div>
@@ -426,19 +426,19 @@ html { scroll-behavior:smooth; }
 <!-- begin search-steps -->
 <ol>
 <li><strong>Build the candidate rules.</strong> For a window and a candidate model, put a threshold at every one of the river's points, taken from that model's own annual maxima (1-in-3 to 1-in-10). The window activates in a year when at least N points cross in that season.</li>
-<li><strong>Score the envelope, not the window.</strong> The money is released when any of the four windows activates, so candidates are judged on that union: how often it activates, how many of the severe years it catches, and how often it activates in a year with no recorded flood. The amount is released per season, so a year reached in both Gu and Deyr counts as two activations.</li>
+<li><strong>Score the envelope, not the window.</strong> The money is released when any of the four windows activates, so candidates are judged on that union: how often it activates, how many of the severe seasons it reaches, and how often it activates in a year with no recorded flood. The amount is released per season, so a year reached in both Gu and Deyr counts as two activations.</li>
 <li><strong>Apply the constraints.</strong> Thresholds never below 1-in-3 nor above 1-in-10; all seven points monitored; at least two must agree but never all of them; every window must activate at least twice in 25 years.</li>
-<li><strong>Pick.</strong> Nearest 1-in-3 overall with the most severe years caught. Ties break on fewer no-flood activations, then on tracking correlation.</li>
+<li><strong>Pick.</strong> Nearest 1-in-3 overall with the most severe seasons reached. Ties break on fewer no-flood activations, then on tracking correlation.</li>
 </ol>
     <p><strong>The search was re-run on 4 December 2026,</strong> on the model Google has served since
       30 November 2026. It tries 73,695 combinations of the GloFAS and Google sources. 1,108 fall
-      between 1-in-3.0 and 1-in-3.6. 87 share the best score: 8 activations in 25 years (1-in-3.2), all 7 severe years, none in a year without a gauge flood. The configured mechanism is one of
-      the 87. The tie-break in step 4 does not single it out: among the tied combinations, the sources follow the
+      between 1-in-3.0 and 1-in-3.6. 48 share the best score: 8 activations in 25 years (1-in-3.2), 8 of the 9 severe seasons, none in a year without a gauge flood. The configured mechanism is one of
+      the 48. The tie-break in step 4 does not single it out: among the tied combinations, the sources follow the
       choice made in August 2026, and the Gu levels were set on 3 December 2026 so that Gu keeps four seasons.
       The first table lists the seasons they reach. The second counts, for each window, how many of
-      the 87 run on each source: the search does not single out one source per window.</p>
-    <div class="tablewrap"><table class="data"><thead><tr><th>combinations</th><th>Gu seasons reached</th><th>Deyr seasons reached</th></tr></thead><tbody><tr><td>36</td><td>2016, 2018, 2020, 2023</td><td>2006, 2014, 2019, 2023</td></tr><tr><td>28</td><td>2010, 2016, 2018, 2020</td><td>2006, 2014, 2019, 2023</td></tr><tr><td>12</td><td>2005, 2016, 2018, 2020</td><td>2006, 2014, 2019, 2023</td></tr><tr><td>3</td><td>2016, 2018, 2020</td><td>2006, 2008, 2014, 2019, 2023</td></tr><tr><td>3</td><td>2016, 2018, 2020</td><td>2006, 2014, 2019, 2020, 2023</td></tr><tr><td>3</td><td>2016, 2018, 2020</td><td>2006, 2014, 2017, 2019, 2023</td></tr><tr><td>2</td><td>2010, 2016, 2018</td><td>2006, 2014, 2019, 2020, 2023</td></tr></tbody></table></div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>window</th><th>Google</th><th>GloFAS v5</th><th>GloFAS v4</th></tr></thead><tbody><tr><td>Gu Juba</td><td>50</td><td>29</td><td>8</td></tr><tr><td>Gu Shabelle</td><td>32</td><td>37</td><td>18</td></tr><tr><td>Deyr Juba</td><td>22</td><td>62</td><td>3</td></tr><tr><td>Deyr Shabelle</td><td>43</td><td>44</td><td>0</td></tr></tbody></table></div>
+      the 48 run on each source: the search does not single out one source per window.</p>
+    <div class="tablewrap"><table class="data"><thead><tr><th>combinations</th><th>Gu seasons reached</th><th>Deyr seasons reached</th></tr></thead><tbody><tr><td>36</td><td>2016, 2018, 2020, 2023</td><td>2006, 2014, 2019, 2023</td></tr><tr><td>9</td><td>2016, 2018, 2020, 2023</td><td>2014, 2019, 2020, 2023</td></tr><tr><td>3</td><td>2016, 2018, 2020</td><td>2006, 2014, 2019, 2020, 2023</td></tr></tbody></table></div>
+    <div class="tablewrap"><table class="data"><thead><tr><th>window</th><th>Google</th><th>GloFAS v5</th></tr></thead><tbody><tr><td>Gu Juba</td><td>37</td><td>11</td></tr><tr><td>Gu Shabelle</td><td>40</td><td>8</td></tr><tr><td>Deyr Juba</td><td>18</td><td>30</td></tr><tr><td>Deyr Shabelle</td><td>30</td><td>18</td></tr></tbody></table></div>
 <!-- end search-steps -->
 
     <figure>
@@ -495,7 +495,7 @@ html { scroll-behavior:smooth; }
 
     <p>The same comparison at the level the trigger operates: each window's vote rule,
       3 of 4 points on the Juba and 2 of 3 on the Shabelle at the adopted return periods,
-      with each model swapped in. POD (probability of detection) counts <strong>severe</strong> years caught, the objective the envelope is sized on. FAR (false alarm ratio) counts activations with no 1-in-3 flood behind them. Skill scores below defines both in full, with the rest of the contingency table:</p>
+      with each model swapped in. POD (probability of detection) counts <strong>severe</strong> seasons reached, the objective the envelope is sized on. FAR (false alarm ratio) counts activations with no 1-in-3 flood behind them. Skill scores below defines both in full, with the rest of the contingency table:</p>
     <figure>
       <img src="figs/j_window_scores.png?v=202612040000" data-alt-src="figs/j_window_scores_all.png?v=202612040000" alt="Severe-year POD, false-alarm rate and F1 of each window rule per model">
       <figcaption>Each window's rule run on each model, 1999-2023, against the two-gauge
@@ -622,9 +622,9 @@ html { scroll-behavior:smooth; }
     <div class="callout warn">
       <strong>Benchmark note.</strong> These tables use the two-gauge benchmark as the repo's
       code now computes it, with gauge levels fitted on 2000 to 2023. On that record there
-      are seven severe years (2006, 2014, 2016, 2018, 2019, 2020, 2023); 2008 is a flood year
+      are 9 severe seasons (Deyr 2006, Deyr 2014, Gu 2016, Gu 2018, Deyr 2019, Deyr 2020, Gu 2020, Deyr 2023, Gu 2023); Deyr 2008 is a flood season
       but not a severe one. Earlier sections of this page were generated before the fit
-      window was corrected and still count 2008 as the eighth severe year and the one miss.
+      window was corrected; they count by year, and still count 2008 as severe and as the one miss.
       The activation years are the same in both; only the label on 2008 differs.
     </div>
 
@@ -672,6 +672,7 @@ html { scroll-behavior:smooth; }
         Left: the share of observed events the model caught. Right: the share of the
         model's own crossings with no observed event behind them.</figcaption>
     </figure>
+
 
 
 
@@ -771,13 +772,13 @@ html { scroll-behavior:smooth; }
     <figure>
       <img src="figs/c_backtest_strip.png?v=202609011455" class="vswap" data-alt-src="figs/c_backtest_strip_all.png?v=202609011455" data-alt2-src="figs/c_backtest_strip_nogoogle.png?v=202609011455" alt="Heat strip of activation years per trigger leg, per river versus severe years, and overall, 1999 to 2023">
       <figcaption><span class="stdonly">The adopted configuration's backtest. River rows
-        compare activations with the severe (1-in-5) years of the two-gauge benchmark.
-        On the benchmark fitted 2000&ndash;2023 the envelope catches all 7 severe years and
-        activates once outside the benchmark, in 2013; the figure was generated on the earlier
-        fit and still shows 2008 as an eighth severe year and the one miss. The Juba river adds nothing to the envelope:
+        compare activations with the severe (1-in-5) seasons of the two-gauge benchmark, drawn by year.
+        On the benchmark fitted 2000&ndash;2023 the August configuration reaches 7 of the 9 severe seasons (Deyr 2020 and Gu 2023 are not reached) and
+        activates once outside the benchmark, in Gu 2013; the figure was generated on the earlier
+        fit and still shows 2008 as severe and as the one miss. The Juba river adds nothing to the envelope:
         every year it activates, the Shabelle activates too (review note R4).</span><span
         class="altonly">The all-providers configuration, same layout, with GEOGloWS
-        carrying Juba Gu: the same envelope (8 years, 1-in-3.2) and the same severe-year coverage, but no activation outside the benchmark: it does not activate in 2013.</span> With 25-year records, one hit moves coverage by about 12 to 15 points, so differences under about 0.15 are noise.</figcaption>
+        carrying Juba Gu: the same envelope (8 years, 1-in-3.2), but no activation outside the benchmark: it does not activate in 2013.</span> With 25-year records, one hit moves coverage by about 12 to 15 points, so differences under about 0.15 are noise.</figcaption>
     </figure>
 
         <h3 id="how-far-apart-do-the-points-cross">How far apart do the points cross?</h3>
@@ -801,7 +802,7 @@ html { scroll-behavior:smooth; }
       add 2018, 2019, 2015 and 2004, and Juba Gu would add 2010. The envelope would move
       from <strong>1-in-3.2 to 1-in-2.4</strong> (8 activations to 11) and activations in
       years two gauges did not record a flood would go from one (2013) to three (2004,
-      2013, 2015). Severe-year coverage would <em>not</em> improve, staying at all seven severe years, because 2018 and 2019 are already covered by the Shabelle windows. Widening beyond
+      2013, 2015). Severe coverage would <em>not</em> improve: of the seasons added, only Deyr 2019 is severe, and the Shabelle window already reaches it. Widening beyond
       5 days changes nothing further: crossings are either within 5 days or 20 days
       apart. The same-day rule is therefore kept, and a tolerance is a lever for later if
       the activation rate is allowed to rise.
@@ -906,8 +907,8 @@ html { scroll-behavior:smooth; }
     <p>The Nigeria-style grid search (per state there; per river and season here, the same recipe as P. Wairimu's
        <a href="https://github.com/OCHA-DAP/ds-aa-som-floods/blob/main/analysis/08_trigger_grid.ipynb">notebook 08</a>):
        every (station return period, gauges required) cell is scored against the seasonal
-       SWALIM benchmark for the window's adopted model. The adopted cell is <em>not</em> always the best single-window score: it is the cell the envelope search picked under this page's constraints (thresholds 1-in-3 to 1-in-6, at least two gauges but never all of them, the union of the four windows at 1-in-3 or rarer with the most severe years caught). The neighbours show what loosening a window would cost in
-       false activations, or tightening one in missed severe years.</p>
+       SWALIM benchmark for the window's adopted model. The adopted cell is <em>not</em> always the best single-window score: it is the cell the envelope search picked under this page's constraints (thresholds 1-in-3 to 1-in-6, at least two gauges but never all of them, the union of the four windows at 1-in-3 or rarer with the most severe seasons reached). The neighbours show what loosening a window would cost in
+       false activations, or tightening one in severe seasons not reached.</p>
 
     <figure>
       <img src="figs/c_grid_heatmaps.png?v=202609190000" alt="Twelve heatmaps: for each of the four windows, POD, FAR and F1 over the station return period by gauges-required grid, with the adopted cell outlined">
@@ -1217,7 +1218,7 @@ html { scroll-behavior:smooth; }
       GloFAS v5 in teal). Triangles are the first forecast issue that crossed at leads 1 to 7 (1 to 5 for Google, the days its live feed serves):
       the Google reforecast covers 2016 onwards, the GloFAS v4 reforecast 2003 to 2023 at
       two issues a week. The grey band runs from the gauges' two-gauge 1-in-3 crossing to
-      their 1-in-5 crossing, and an asterisk marks a severe year. The text at right gives
+      their 1-in-5 crossing, and an asterisk marks a severe season. The text at right gives
       days before or after the gauges' 1-in-3 crossing, or, in years without a gauge flood,
       which models flagged. The Juba gauges did not report in 1999 to 2001 and the Shabelle
       gauges in 1999.</p>
@@ -1291,7 +1292,7 @@ html { scroll-behavior:smooth; }
     <p>The high-risk level is too loose to release funds on its own. Two Juba gauges at the
       high-risk level occurs in seven Deyr seasons (2006, 2011, 2014, 2017, 2019, 2022,
       2023), three of them (2011, 2019, 2022) in seasons without a two-gauge flood. Two Shabelle gauges at the high-risk
-      level in Deyr matches the five severe years exactly; in Gu it adds 2005, 2010 and 2018.
+      level in Deyr matches the five severe Deyr seasons exactly; in Gu it adds 2005, 2010 and 2018.
       It is the level at which SWALIM's own bulletins escalate, and the SWALIM section above
       shows that step arriving 1 to 7 days before onset in six of the twelve seasons with a
       bulletin and a gauge event. On this record the
@@ -1306,7 +1307,7 @@ html { scroll-behavior:smooth; }
     <ul>
       <li><strong>Impact years are still undefined.</strong> The trigger is scored
         against gauge levels, not against recorded humanitarian impact. Until impact
-        years exist, severe-year coverage is a proxy.</li>
+        years exist, severe-season coverage is a proxy.</li>
       <li><strong>The reanalysis cannot pick the model.</strong> Many assignments tie,
         so the model per window rests on lead-time skill and on operational
         considerations, not on the backtest.</li>

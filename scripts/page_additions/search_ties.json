@@ -9,7 +9,8 @@
   9,
   10
  ],
- "n_severe": 7,
+ "n_severe": 9,
+ "severe_unit": "seasons",
  "adopted": {
   "models": [
    "google_grrr_2026_11",
@@ -18,33 +19,36 @@
   ],
   "scored": 73695,
   "in_range": 1108,
-  "ties": 87,
+  "ties": 48,
   "best": {
-   "severe": 7,
+   "severe": 8,
    "no_flood": 0,
    "activations": 8,
-   "rp": 3.2
+   "rp": 3.2,
+   "severe_missed": [
+    "Deyr 2006",
+    "Deyr 2020",
+    "Gu 2023"
+   ],
+   "severe_missed_all": []
   },
   "configured_among_ties": true,
   "sources": {
    "juba_gu": {
-    "google_grrr_2026_11": 50,
-    "glofas_v5": 29,
-    "glofas_v4": 8
+    "google_grrr_2026_11": 37,
+    "glofas_v5": 11
    },
    "juba_deyr": {
-    "google_grrr_2026_11": 22,
-    "glofas_v5": 62,
-    "glofas_v4": 3
+    "google_grrr_2026_11": 18,
+    "glofas_v5": 30
    },
    "shabelle_gu": {
-    "glofas_v5": 37,
-    "google_grrr_2026_11": 32,
-    "glofas_v4": 18
+    "google_grrr_2026_11": 40,
+    "glofas_v5": 8
    },
    "shabelle_deyr": {
-    "glofas_v5": 44,
-    "google_grrr_2026_11": 43
+    "google_grrr_2026_11": 30,
+    "glofas_v5": 18
    }
   },
   "season_sets": [
@@ -64,59 +68,14 @@
     ]
    },
    {
-    "n": 28,
+    "n": 9,
     "gu": [
-     2010,
      2016,
      2018,
-     2020
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2019,
+     2020,
      2023
-    ]
-   },
-   {
-    "n": 12,
-    "gu": [
-     2005,
-     2016,
-     2018,
-     2020
     ],
     "deyr": [
-     2006,
-     2014,
-     2019,
-     2023
-    ]
-   },
-   {
-    "n": 3,
-    "gu": [
-     2016,
-     2018,
-     2020
-    ],
-    "deyr": [
-     2006,
-     2008,
-     2014,
-     2019,
-     2023
-    ]
-   },
-   {
-    "n": 3,
-    "gu": [
-     2016,
-     2018,
-     2020
-    ],
-    "deyr": [
-     2006,
      2014,
      2019,
      2020,
@@ -129,21 +88,6 @@
      2016,
      2018,
      2020
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2017,
-     2019,
-     2023
-    ]
-   },
-   {
-    "n": 2,
-    "gu": [
-     2010,
-     2016,
-     2018
     ],
     "deyr": [
      2006,
@@ -170,41 +114,42 @@
    {
     "window": "juba_deyr",
     "model": "google_grrr_2026_11",
-    "rp": 6,
+    "rp": 7,
     "n_req": 3,
     "n_of": 4,
     "years": [
-     2008,
      2019,
      2023
     ]
    },
    {
     "window": "shabelle_gu",
-    "model": "glofas_v5",
-    "rp": 7,
+    "model": "google_grrr_2026_11",
+    "rp": 6,
     "n_req": 2,
     "n_of": 3,
     "years": [
      2016,
-     2020
+     2018,
+     2020,
+     2023
     ]
    },
    {
     "window": "shabelle_deyr",
-    "model": "glofas_v5",
-    "rp": 5,
+    "model": "google_grrr_2026_11",
+    "rp": 6,
     "n_req": 2,
     "n_of": 3,
     "years": [
-     2006,
      2014,
      2019,
+     2020,
      2023
     ]
    }
   ],
-  "first_distinct_years": 8
+  "first_distinct_years": 6
  },
  "all": {
   "models": [
@@ -215,34 +160,37 @@
   ],
   "scored": 113696,
   "in_range": 2266,
-  "ties": 92,
+  "ties": 48,
   "best": {
-   "severe": 7,
+   "severe": 8,
    "no_flood": 0,
    "activations": 8,
-   "rp": 3.2
+   "rp": 3.2,
+   "severe_missed": [
+    "Deyr 2006",
+    "Deyr 2020",
+    "Gu 2023"
+   ],
+   "severe_missed_all": []
   },
   "configured_among_ties": true,
   "sources": {
    "juba_gu": {
-    "google_grrr_2026_11": 35,
-    "geoglows": 27,
-    "glofas_v5": 30
+    "google_grrr_2026_11": 26,
+    "geoglows": 11,
+    "glofas_v5": 11
    },
    "juba_deyr": {
-    "google_grrr_2026_11": 23,
-    "glofas_v5": 66,
-    "glofas_v4": 3
+    "google_grrr_2026_11": 18,
+    "glofas_v5": 30
    },
    "shabelle_gu": {
-    "glofas_v5": 37,
-    "google_grrr_2026_11": 32,
-    "glofas_v4": 18,
-    "geoglows": 5
+    "google_grrr_2026_11": 40,
+    "glofas_v5": 8
    },
    "shabelle_deyr": {
-    "glofas_v5": 46,
-    "google_grrr_2026_11": 46
+    "google_grrr_2026_11": 30,
+    "glofas_v5": 18
    }
   },
   "season_sets": [
@@ -262,59 +210,14 @@
     ]
    },
    {
-    "n": 28,
+    "n": 9,
     "gu": [
-     2010,
      2016,
      2018,
-     2020
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2019,
+     2020,
      2023
-    ]
-   },
-   {
-    "n": 16,
-    "gu": [
-     2005,
-     2016,
-     2018,
-     2020
     ],
     "deyr": [
-     2006,
-     2014,
-     2019,
-     2023
-    ]
-   },
-   {
-    "n": 3,
-    "gu": [
-     2016,
-     2018,
-     2020
-    ],
-    "deyr": [
-     2006,
-     2008,
-     2014,
-     2019,
-     2023
-    ]
-   },
-   {
-    "n": 3,
-    "gu": [
-     2016,
-     2018,
-     2020
-    ],
-    "deyr": [
-     2006,
      2014,
      2019,
      2020,
@@ -327,36 +230,6 @@
      2016,
      2018,
      2020
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2017,
-     2019,
-     2023
-    ]
-   },
-   {
-    "n": 2,
-    "gu": [
-     2010,
-     2016,
-     2018
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2019,
-     2020,
-     2023
-    ]
-   },
-   {
-    "n": 1,
-    "gu": [
-     2005,
-     2016,
-     2018
     ],
     "deyr": [
      2006,
@@ -383,41 +256,42 @@
    {
     "window": "juba_deyr",
     "model": "google_grrr_2026_11",
-    "rp": 6,
+    "rp": 7,
     "n_req": 3,
     "n_of": 4,
     "years": [
-     2008,
      2019,
      2023
     ]
    },
    {
     "window": "shabelle_gu",
-    "model": "glofas_v5",
-    "rp": 7,
+    "model": "google_grrr_2026_11",
+    "rp": 6,
     "n_req": 2,
     "n_of": 3,
     "years": [
      2016,
-     2020
+     2018,
+     2020,
+     2023
     ]
    },
    {
     "window": "shabelle_deyr",
-    "model": "glofas_v5",
-    "rp": 5,
+    "model": "google_grrr_2026_11",
+    "rp": 6,
     "n_req": 2,
     "n_of": 3,
     "years": [
-     2006,
      2014,
      2019,
+     2020,
      2023
     ]
    }
   ],
-  "first_distinct_years": 8
+  "first_distinct_years": 6
  },
  "nogoogle": {
   "models": [
@@ -432,7 +306,15 @@
    "severe": 7,
    "no_flood": 0,
    "activations": 8,
-   "rp": 3.2
+   "rp": 3.2,
+   "severe_missed": [
+    "Deyr 2020",
+    "Gu 2023"
+   ],
+   "severe_missed_all": [
+    "Deyr 2020",
+    "Gu 2023"
+   ]
   },
   "configured_among_ties": null,
   "sources": {

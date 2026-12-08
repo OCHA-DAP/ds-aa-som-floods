@@ -375,7 +375,10 @@ data["station_scores"] = station_scores
 print("searching the envelope frontier ...")
 _opts = envelope_search.window_options(dd, bench)
 _any_flood, _severe = envelope_search.benchmark_years_from_gauges(lv)
-_keys, _best = envelope_search.search(_opts, _any_flood, _severe)
+# severe coverage is counted by season (decided 2026-12-08), the way activations are: the search and
+# every envelope score take the (season, year) pairs
+_, _severe_seasons = envelope_search.benchmark_seasons_from_gauges(lv)
+_keys, _best = envelope_search.search(_opts, _any_flood, _severe_seasons)
 frontier = []
 for _k in sorted(_best):
     _, _combo, _r = _best[_k]
@@ -384,7 +387,7 @@ for _k in sorted(_best):
                          "severe_caught": _r["severe_caught"],
                          "no_flood_years": _r["no_flood_years"]})
 _stored = tuple((TRIGGER_CONFIG[k]["rp"], TRIGGER_CONFIG[k]["n_req"]) for k in _keys)
-adopted = envelope_search.evaluate(_opts, _stored, _keys, _any_flood, _severe)
+adopted = envelope_search.evaluate(_opts, _stored, _keys, _any_flood, _severe_seasons)
 data["severe_years"] = sorted(_severe)
 # severe coverage is counted by season (decided 2026-12-08), the way activations are: a year severe
 # in both Gu and Deyr is two severe seasons
@@ -393,12 +396,13 @@ assert {y_ for _, y_ in _sev_pairs} == set(_severe), "severe seasons and severe 
 _act_pairs = {(s_, y_) for (r_, s_), ys_ in per_window.items() for y_ in ys_}
 assert len(_act_pairs) == adopted["fires"], (len(_act_pairs), adopted["fires"])
 SEV_SEASONS = (len(_sev_pairs & _act_pairs), len(_sev_pairs))
+assert _sev_pairs == _severe_seasons and SEV_SEASONS == (adopted["severe_caught"], adopted["n_severe"]), (SEV_SEASONS, adopted)
 data["severe_seasons"] = sorted(f"{s_} {y_}" for s_, y_ in _sev_pairs)
 data["severe_seasons_reached"] = SEV_SEASONS[0]
 data["frontier"] = frontier
 data["adopted"] = adopted
 print(f"  adopted configuration: 1-in-{adopted['env_rp']} | "
-      f"severe {adopted['severe_caught']}/{len(_severe)} | "
+      f"severe seasons {adopted['severe_caught']}/{len(_severe_seasons)} | "
       f"no-flood years {adopted['no_flood_years']}")
 
 # ---- four selections, evidence never mixed, Google in or out of each
@@ -469,12 +473,12 @@ for basis, field, frame, basis_span in FIELDS:
                 combo.append(match[0])
             best = None if combo is None else (
                 None, tuple(combo),
-                model_selection.evaluate(tuple(combo), _any_flood, _severe,
+                model_selection.evaluate(tuple(combo), _any_flood, _severe_seasons,
                                          span=use_span),
             )
         else:
             keys, best, _frontier = model_selection.choose(
-                cands, _any_flood, _severe, span=use_span, min_rp=float(ENVELOPE_TARGET_RP)
+                cands, _any_flood, _severe_seasons, span=use_span, min_rp=float(ENVELOPE_TARGET_RP)
             )
             # nothing on target is a finding, not a dead end: show the closest
             # rate this evidence can actually support, labelled as such
@@ -580,7 +584,7 @@ figs = summary_figures.build(
         "window_model": WINDOW_MODEL,
         "frontier": frontier,
         "adopted_point": adopted,
-        "n_severe": len(_severe),
+        "n_severe": len(_severe_seasons),
         "target_rp": ENVELOPE_TARGET_RP,
         "reforecast": load_reforecast,
         "exposure": load_exposure,
@@ -610,7 +614,7 @@ _cands = {
     (river, season): model_selection.window_candidates(dd, lv, river, season)
     for river, season in TRIGGER_CONFIG
 }
-_score, _assigns = model_selection.ties(_cands, _any_flood, _severe, min_rp=float(ENVELOPE_TARGET_RP))
+_score, _assigns = model_selection.ties(_cands, _any_flood, _severe_seasons, min_rp=float(ENVELOPE_TARGET_RP))
 n_tied = len(_assigns)
 data["n_tied_assignments"] = n_tied
 
@@ -619,7 +623,7 @@ data["n_tied_assignments"] = n_tied
 # so the cost of dropping it is worth stating.
 _no_google = {k: [c for c in v if c["model"] != "google_grrr_2026_11"]
               for k, v in _cands.items()}
-_ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe, min_rp=float(ENVELOPE_TARGET_RP))
+_ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe_seasons, min_rp=float(ENVELOPE_TARGET_RP))
 no_google = None
 if _ng_best is not None:
     _, _ng_combo, _ng_r = _ng_best
@@ -633,10 +637,11 @@ if _ng_best is not None:
         ],
     }
     print(f"  without Google: 1-in-{_ng_r['env_rp']} | "
-          f"severe {_ng_r['severe_caught']}/{len(_severe)}")
+          f"severe seasons {_ng_r['severe_caught']}/{len(_severe_seasons)}")
 data["no_google"] = no_google
 NG_SEV_SEASONS = (len(_sev_pairs & {(w["season"], y_) for w in no_google["windows"] for y_ in w["years"]})
                   if no_google else None)
+assert no_google is None or NG_SEV_SEASONS == no_google["envelope"]["severe_caught"], (NG_SEV_SEASONS, no_google["envelope"])
 print(f"  model assignments tying the adopted result: {n_tied}")
 
 # ---- the four selections, as tabs
@@ -702,11 +707,11 @@ for i, (key, lab) in enumerate(TAB_LABELS.items()):
         f"{body}\n"
         f'        <p><strong>Envelope: 1-in-{e["env_rp"]}</strong>'
         f'{" (the closest this evidence supports; nothing lands on the target)" if v.get("off_target") else ""} '
-        f'({e["fires"]} of {v["n_years"]} years), catching '
-        f'{e["severe_caught"]} of the {e["n_severe"]} severe years, on {srcs}. '
+        f'({e["fires"]} of {v["n_years"]} years), reaching '
+        f'{e["severe_caught"]} of the {e["n_severe"]} severe seasons, on {srcs}. '
         f'Activated with no recorded flood: '
         f'{", ".join(str(y) for y in e["no_flood_years"]) or "never"}. '
-        f'Severe years missed: '
+        f'Severe seasons not reached: '
         f'{", ".join(str(y) for y in e["severe_missed"]) or "none"}.</p>\n'
         f"      </div>"
     )
@@ -755,10 +760,10 @@ if no_google:
     ng = no_google["envelope"]
     ng_delta = ng["severe_caught"] - adopted["severe_caught"]
     ng_verdict = (
-        "the same severe-year coverage" if ng_delta == 0 else
-        f"{abs(ng_delta)} fewer severe year{'s' if abs(ng_delta) != 1 else ''}"
+        "the same severe-season coverage" if ng_delta == 0 else
+        f"{abs(ng_delta)} fewer severe season{'s' if abs(ng_delta) != 1 else ''}"
         if ng_delta < 0 else
-        f"{ng_delta} more severe year{'s' if ng_delta != 1 else ''}"
+        f"{ng_delta} more severe season{'s' if ng_delta != 1 else ''}"
     )
     ng_sources = ", ".join(
         sorted({NICE.get(w["source"], w["source"]) for w in no_google["windows"]})
@@ -800,8 +805,8 @@ if no_google:
       in 2016, so it is worth knowing what the trigger looks like if it is set aside. The
       same search, over the remaining products only:</p>
 {ng_html}
-    <p>That envelope is <strong>1-in-{ng['env_rp']}</strong>, catching
-      {ng['severe_caught']} of the {len(data['severe_years'])} severe years, which is
+    <p>That envelope is <strong>1-in-{ng['env_rp']}</strong>, reaching
+      {ng['severe_caught']} of the {SEV_SEASONS[1]} severe seasons, which is
       {ng_verdict} than the adopted design, on {ng_sources}. So dropping Google costs
       nothing measurable in the backtest, which is the same lesson as the tie count
       above: the activation years do not separate the products. The cost is

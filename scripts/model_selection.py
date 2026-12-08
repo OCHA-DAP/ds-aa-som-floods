@@ -210,7 +210,9 @@ def rule_years(dd, river, season, model, rp, n_req, span=None):
 def evaluate(combo, any_flood, severe, span=None):
     """Score one combination of window rules. The mechanism's activations are counted by season:
     the amount is released per season, so a year reached in both Gu and Deyr counts as two
-    (a bimodal year). Severe-year coverage and the years without a gauge flood stay by year."""
+    (a bimodal year). Severe coverage is counted the same way when `severe` holds (season, year)
+    pairs (envelope_search.benchmark_seasons_from_gauges); a set of years is still scored by year.
+    The years without a gauge flood stay by year."""
     span = span or SPAN
     n = len(span)
     union = set().union(*[set(c["years"]) for c in combo])
@@ -218,16 +220,22 @@ def evaluate(combo, any_flood, severe, span=None):
     for c in combo:
         by_season.setdefault(c.get("season"), set()).update(c["years"])
     fires = sum(len(v) for v in by_season.values())
+    if es.is_seasons(severe):
+        sev = {p for p in severe if p[1] in span}
+        pairs = {(s, y) for s, ys in by_season.items() for y in ys}
+        caught, missed, n_sev = len(pairs & sev), [es.season_label(p) for p in sorted(sev - pairs, key=es.by_year_then_season)], len(sev)
+    else:
+        caught, missed, n_sev = len(union & severe & span), sorted((severe & span) - union), len(severe & span)
     return {
         "fires": fires,
         "n_distinct_years": len(union),
         "n_years": n,
         "env_rp": round((n + 1) / fires, 1) if fires else None,
-        "severe_caught": len(union & severe & span),
-        "severe_missed": sorted((severe & span) - union),
+        "severe_caught": caught,
+        "severe_missed": missed,
         "no_flood_years": sorted(union - any_flood),
         "years": sorted(union),
-        "n_severe": len(severe & span),
+        "n_severe": n_sev,
     }
 
 
@@ -252,7 +260,7 @@ def choose(cands, any_flood, severe, per_river=False, span=None, min_rp=None):
         r = evaluate(combo, any_flood, severe, span=span)
         if not r["fires"]:
             continue
-        # frontier: the best severe-year coverage at each activation count
+        # frontier: the best severe coverage at each activation count
         score = (r["severe_caught"], -len(r["no_flood_years"]),
                  -sum(c["unanimous"] for c in combo),
                  # tracking correlation breaks remaining ties: an indifferent
@@ -350,7 +358,8 @@ def main():
 
     # two-gauge benchmark, levels fitted 2000-2023 (envelope_search), not the
     # single reference-gauge table from notebook 05
-    any_flood, severe = es.benchmark_years_from_gauges(lv)
+    any_flood, _ = es.benchmark_years_from_gauges(lv)
+    _, severe = es.benchmark_seasons_from_gauges(lv)       # severe coverage by season
 
     print("building single-model candidates per window ...")
     cands = {}
@@ -359,8 +368,8 @@ def main():
         print(f"  {river:9s} {season:5s} {len(cands[(river, season)]):3d} distinct "
               "configurations")
 
-    print(f"\n{N_YEARS} years | {len(severe)} severe (1-in-{SEVERE_RP}+): "
-          f"{sorted(severe)}")
+    print(f"\n{N_YEARS} years | {len(severe)} severe seasons (1-in-{SEVERE_RP}+): "
+          f"{[es.season_label(p) for p in sorted(severe, key=es.by_year_then_season)]}")
     print(f"target: envelope 1-in-{ENVELOPE_TARGET_RP}")
 
     for title, per_river in [

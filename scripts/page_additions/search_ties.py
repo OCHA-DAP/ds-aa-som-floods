@@ -21,9 +21,10 @@ N = len(ms.SPAN)
 lv = ms.load("swalim_levels"); lv["date"] = pd.to_datetime(lv["date"])
 dd = pd.concat([ms.load(f"discharge_daily_{m}").assign(src=m) for m in SETS["all"]], ignore_index=True)
 dd["date"] = pd.to_datetime(dd["date"])
-any_flood, severe = es.benchmark_years_from_gauges(lv)
+any_flood, _ = es.benchmark_years_from_gauges(lv)
+_, severe = es.benchmark_seasons_from_gauges(lv)           # severe coverage is counted by season
 cfg_years = {k: ms.rule_years(dd, k[0], k[1], c["source"], c["rp"], c["n_req"]) for k, c in TRIGGER_CONFIG.items()}
-out = {"rps": ms.RPS, "n_severe": len(severe & ms.SPAN)}
+out = {"rps": ms.RPS, "n_severe": len({p for p in severe if p[1] in ms.SPAN}), "severe_unit": "seasons"}
 for name, models in SETS.items():
     cands = {k: ms.window_candidates(dd, lv, k[0], k[1], models=models) for k in WINDOWS}
     scored, near = 0, []
@@ -43,7 +44,9 @@ for name, models in SETS.items():
     is_cfg = lambda combo: all(c["model"] == TRIGGER_CONFIG[k]["source"] and c["n_req"] == TRIGGER_CONFIG[k]["n_req"] and c["years"] == cfg_years[k] for k, c in zip(WINDOWS, combo))
     first = ties[0]
     out[name] = {"models": models, "scored": scored, "in_range": len(near), "ties": len(ties),
-                 "best": {"severe": top[0], "no_flood": -top[1], "activations": first[1]["fires"], "rp": first[1]["env_rp"]},
+                 "best": {"severe": top[0], "no_flood": -top[1], "activations": first[1]["fires"], "rp": first[1]["env_rp"],
+                          "severe_missed": sorted({m for _, r in ties for m in r["severe_missed"]}),
+                          "severe_missed_all": sorted(set.intersection(*[set(r["severe_missed"]) for _, r in ties]))},
                  "configured_among_ties": any(is_cfg(c) for c, _ in ties) if name != "nogoogle" else None,
                  "sources": src, "season_sets": [{"n": n, "gu": list(g), "deyr": list(d)} for (g, d), n in seasons.most_common()],
                  "first": [{"window": f"{k[0]}_{k[1]}", "model": c["model"], "rp": c["rp"], "n_req": c["n_req"], "n_of": len(c["stations"]), "years": sorted(c["years"])} for k, c in zip(WINDOWS, first[0])],

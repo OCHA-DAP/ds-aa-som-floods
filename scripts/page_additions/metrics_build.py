@@ -73,8 +73,8 @@ print("envelope:", out["envelope"]["activations"], "severe", out["envelope"]["vs
 fig, axes = plt.subplots(2, 4, figsize=(12.5, 7.2), sharex=True, sharey=True)
 for j, (river, season) in enumerate(L.WINDOWS):
     cfg = TRIGGER_CONFIG[(river, season)]
-    for i, (key, label) in enumerate((("roc_severe", "severe years (two-gauge 1-in-5)"),
-                                      ("roc_flood", "flood years (two-gauge 1-in-3)"))):
+    for i, (key, label) in enumerate((("roc_severe", "severe seasons (two-gauge 1-in-5)"),
+                                      ("roc_flood", "flood seasons (two-gauge 1-in-3)"))):
         ax = axes[i, j]
         ax.plot([0, 1], [0, 1], color="#e5e7eb", lw=1, zorder=0)
         for model in L.MODELS:

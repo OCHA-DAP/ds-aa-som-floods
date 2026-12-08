@@ -602,11 +602,11 @@ def fig_exposure(ctx, figdir):
 
 # ------------------------------------------------------------- 11. the frontier
 def fig_frontier(ctx, figdir):
-    """What the envelope can buy: activation rate against severe-year detection.
+    """What the envelope can buy: activation rate against severe-season coverage.
 
     Each point is the best configuration available at that activation rate.
     Moving left costs money (more frequent releases); moving right costs
-    coverage (more severe years missed).
+    coverage (more severe seasons not reached).
     """
     fr = ctx.get("frontier") or []
     if not fr:
@@ -629,14 +629,14 @@ def fig_frontier(ctx, figdir):
         # label to the left: the adopted point sits near the right-hand edge
         ax.annotate(
             f"adopted: 1-in-{adopted['env_rp']},\n"
-            f"{adopted['severe_caught']} of {n_sev} severe years",
+            f"{adopted['severe_caught']} of {n_sev} severe seasons",
             (adopted["env_rp"], adopted["severe_caught"]), xytext=(-14, -30),
             textcoords="offset points", fontsize=9.5, color=C_HIGH,
             fontweight="bold", ha="right")
     ax.set_ylim(0, n_sev + 0.9)
     ax.set_xlim(min(x) - 0.15, max(max(x), target) + 0.3)
     ax.set_xlabel("envelope activation rate (one release every N years)")
-    ax.set_ylabel(f"severe years caught (of {n_sev})")
+    ax.set_ylabel(f"severe seasons reached (of {n_sev})")
     ax.set_title("What the envelope can buy\nbest configuration available at each "
                  "activation rate")
     style_ax(ax, grid="y")

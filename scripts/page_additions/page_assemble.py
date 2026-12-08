@@ -105,6 +105,9 @@ def yl(ys):
 
 # ------------------------------------------------------------------ 1. skill scores
 E = metrics["envelope"]["vs_severe_seasons"]            # counted by season (decided 2026-12-08)
+_sev_seasons = metrics["envelope"]["severe_seasons"]
+_w_deyr = {w_["window"]: w_ for w_ in metrics["windows"]}
+assert 2008 in _w_deyr["Deyr Juba"]["flood_years"] and 2008 not in _w_deyr["Deyr Juba"]["severe_years"], "the benchmark note names Deyr 2008"
 _fa = metrics["envelope"]["activations_outside_severe_seasons"]
 _ms = metrics["envelope"]["missed_severe_seasons"]
 _outside = (f"{len(_fa)} activation{'s' if len(_fa) != 1 else ''} outside the severe seasons ({', '.join(_fa)})" if _fa
@@ -151,9 +154,9 @@ skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
     <div class="callout warn">
       <strong>Benchmark note.</strong> These tables use the two-gauge benchmark as the repo's
       code now computes it, with gauge levels fitted on 2000 to 2023. On that record there
-      are seven severe years (2006, 2014, 2016, 2018, 2019, 2020, 2023); 2008 is a flood year
+      are {len(_sev_seasons)} severe seasons ({', '.join(_sev_seasons)}); Deyr 2008 is a flood season
       but not a severe one. Earlier sections of this page were generated before the fit
-      window was corrected and still count 2008 as the eighth severe year and the one miss.
+      window was corrected; they count by year, and still count 2008 as severe and as the one miss.
       The activation years are the same in both; only the label on 2008 differs.
     </div>
 """
@@ -307,7 +310,7 @@ timeline = f"""    <h2>When each model would have flagged, year by year</h2>
       GloFAS v5 in teal). Triangles are the first forecast issue that crossed at leads 1 to 7 (1 to 5 for Google, the days its live feed serves):
       the Google reforecast covers 2016 onwards, the GloFAS v4 reforecast 2003 to 2023 at
       two issues a week. The grey band runs from the gauges' two-gauge 1-in-3 crossing to
-      their 1-in-5 crossing, and an asterisk marks a severe year. The text at right gives
+      their 1-in-5 crossing, and an asterisk marks a severe season. The text at right gives
       days before or after the gauges' 1-in-3 crossing, or, in years without a gauge flood,
       which models flagged. The Juba gauges did not report in 1999 to 2001 and the Shabelle
       gauges in 1999.</p>
@@ -390,7 +393,7 @@ fallback = f"""    <h2>An observational fallback: bank full at the gauges</h2>
     <p>The high-risk level is too loose to release funds on its own. Two Juba gauges at the
       high-risk level occurs in seven Deyr seasons (2006, 2011, 2014, 2017, 2019, 2022,
       2023), three of them (2011, 2019, 2022) in seasons without a two-gauge flood. Two Shabelle gauges at the high-risk
-      level in Deyr matches the five severe years exactly; in Gu it adds 2005, 2010 and 2018.
+      level in Deyr matches the five severe Deyr seasons exactly; in Gu it adds 2005, 2010 and 2018.
       It is the level at which SWALIM's own bulletins escalate, and the SWALIM section above
       shows that step arriving 1 to 7 days before onset in six of the twelve seasons with a
       bulletin and a gauge event. On this record the

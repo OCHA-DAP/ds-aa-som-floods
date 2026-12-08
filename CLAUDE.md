@@ -99,7 +99,7 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
   2018, 2020 and 2023 in 1999 to 2023 (4 of 25, return period 6.5 years, as the earlier model gave with
   2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger, data-source review and monitoring-replay pages were rebuilt on the new
   model on 2026-12-04 (`scripts/page_additions/README.md` has the order). Return periods count season
-  activations: a year reached in both Gu and Deyr counts as two (8 in 25 years, 1-in-3.2). `GOOGLE_PAUSED` in
+  activations: a year reached in both Gu and Deyr counts as two (8 in 25 years, 1-in-3.2). Severe coverage is counted the same way, in seasons and not years (decided 2026-12-08): 8 of the 9 severe seasons of 1999 to 2023, Deyr 2020 not reached; the searches take the pairs from `envelope_search.benchmark_seasons_from_gauges`. `GOOGLE_PAUSED` in
   `src/monitoring/config.py` stops the Google fetch; the run then stops with an error on a day a window
   that reads Google is open.
 - Dollow's Google point is the Juba main-stem gauge `hybas_1121039440` (since 2026-09-15). The
