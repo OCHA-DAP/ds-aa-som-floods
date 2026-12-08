@@ -88,8 +88,8 @@ def table(river):
             '<tr><th rowspan="2">station</th><th rowspan="2">season</th><th rowspan="2">model</th>'
             '<th rowspan="2">rank corr. (best lag)</th><th rowspan="2">lag, days</th><th rowspan="2">gauge years</th>'
             '<th colspan="5">gauge 1-in-3 crossings</th><th colspan="5">gauge 1-in-5 crossings</th></tr>'
-            '<tr><th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th>'
-            '<th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>\n<tbody>'
+            '<tr><th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th>'
+            '<th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>\n<tbody>'
             + "".join(trs) + "</tbody>\n</table>\n</div>")
 
 

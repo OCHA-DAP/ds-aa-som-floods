@@ -989,7 +989,7 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Somalia floods: data-source review &mdash; Somalia Riverine Flood Trigger</title>
+<title>Somalia floods: data-source review | Somalia Riverine Flood Trigger</title>
 <meta name="description" content="Review of the data sources behind the Somalia riverine flood trigger: the SWALIM gauge record, how each model performs against it, the stations selected, and the resulting configuration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1079,7 +1079,7 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">6</span>Reanalysis performance</h2>
     <p>Each model's 1-in-3-year signal against the events recorded at the gauges, 2002
-      to 2023, within a 7-day window. POD is the share of events caught; FAR the share
+      to 2023, within a 7-day window. POD is the share of events matched by a model signal; FAR the share
       of alarms that were false.</p>
 {figure("skill")}
 {scores_html}

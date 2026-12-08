@@ -285,7 +285,7 @@ def fig_skill(ctx, figdir):
                     else np.nan for s in sources])
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 0.52 * len(ylabels) + 2.0))
     heat(axes[0], pod, [NICE[s] for s in sources], ylabels)
-    axes[0].set_title("POD: share of RP3 floods the model caught\n(dark = better)")
+    axes[0].set_title("POD: share of RP3 floods matched by the model\n(dark = better)")
     heat(axes[1], far, [NICE[s] for s in sources], [""] * len(ylabels), reverse=True)
     axes[1].set_title("FAR: share of the model's alarms that were false\n(dark = better)")
     fig.subplots_adjust(wspace=0.06)
@@ -672,11 +672,11 @@ BUILDERS = [
      "window defensible."),
     ("grid", fig_grid,
      "Every combination of station return period and number of gauges that must "
-     "agree, scored against the gauge benchmark. The outlined cell is what we adopted."),
+     "agree, scored against the gauge benchmark. The outlined cell is the adopted configuration."),
     ("frontier", fig_frontier,
-     "The trade-off behind the activation rate. Releasing more often catches more "
+     "The trade-off behind the activation rate. Releasing more often reaches more "
      "of the severe years; the adopted point is the rarest release that still "
-     "catches eight of the ten."),
+     "reaches eight of the ten."),
     ("activation", fig_activation,
      "Year by year, what the adopted configuration would have done, and what the "
      "envelope does when any of the four windows activates."),

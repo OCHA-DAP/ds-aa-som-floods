@@ -55,7 +55,7 @@ generators above, run, in this order:
    `scripts/build_multisource_variant.py` run up to its figures. For the figures, `trigger.json` and
    `selection_detail.json`, run that builder with `SOM_TRIGGER_OUT` set to a scratch folder and copy
    them into `pages/trigger-single-model/` (the builder must not write the hand-edited page).
-4. `activation_impact_update.py`, `index_config_update.py`, `index_search_update.py`, `toc_inject.py`,
+4. `activation_impact_update.py`, `index_config_update.py`, `index_search_update.py`, `wording_pass.py` (no "caught", no first person, no dashes), `toc_inject.py`,
    then `summary_page.py`.
 
 The order matters: `index_config_update.py` must run before `index_search_update.py`. The other inputs

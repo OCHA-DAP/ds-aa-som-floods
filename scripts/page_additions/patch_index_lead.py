@@ -29,9 +29,9 @@ def shade(ld):
 
 def cells(o, key):
     if o[key + "_date"] is None:
-        return '<td style="white-space:nowrap">never</td><td style="text-align:center">&ndash;</td>'
+        return '<td style="white-space:nowrap">never</td><td style="text-align:center">n/a</td>'
     ld = o[key + "_lead"]
-    lead_td = f'<td style="text-align:center;{"background:" + (GREEN if ld >= 8 else AMBER if ld >= 0 else RED) if ld is not None else ""}">{f"{ld:+d} d" if ld is not None else "&ndash;"}</td>'
+    lead_td = f'<td style="text-align:center;{"background:" + (GREEN if ld >= 8 else AMBER if ld >= 0 else RED) if ld is not None else ""}">{f"{ld:+d} d" if ld is not None else "n/a"}</td>'
     return f'<td style="white-space:nowrap">{o[key + "_date"]}</td>' + lead_td
 
 
@@ -57,7 +57,7 @@ rean_never = f"never met the rule in {' or '.join(_nv)}. It " if _nv else ""
 # the sentence on the SWALIM gauges below is written for these leads
 assert sorted(o["gauge_lead"] for o in with_in) == [-3, 2, 6, 10, 13], [o["gauge_lead"] for o in with_in]
 assert all(o["season"] == "deyr" for o in with_in if (o["forecast_lead"] or -1) >= 8), "prose says: all Deyr on GloFAS v4"
-block = f'''    <p id="lead-to-inundation"><strong>Does the trigger catch the inundation ahead of time?</strong> The question is
+block = f'''    <p id="lead-to-inundation"><strong>Does the trigger activate before the inundation?</strong> The question is
       asked only for the seasons the two-SWALIM-gauge rule calls a flood on either river, {n} of them
       with a forecast archive (Google Flood Hub from 2016 in Gu, GloFAS v4 from 2003 in
       Deyr; seasons to 2023). In {n_in} of the {n}, exposure across the 14 districts reached its own 1-in-{RP} level, so an

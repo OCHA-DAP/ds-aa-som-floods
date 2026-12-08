@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trigger mechanism: one model per window &mdash; Somalia Riverine Flood Trigger</title>
+<title>Trigger mechanism: one model per window | Somalia Riverine Flood Trigger</title>
 <meta name="description" content="Proposed anticipatory-action trigger for the Juba and Shabelle rivers. One forecast model per river-season window, a consensus of monitored points crossing on the same day, calibrated against SWALIM gauges, with backtests, skill scores and return periods.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,7 +230,7 @@ html { scroll-behavior:smooth; }
 <nav class="toc" aria-label="Contents">
   <div class="toc-in">
     <p class="toc-h">Contents</p>
-    <ul><li class="lv2"><a href="#the-mechanism-at-a-glance" title="The mechanism at a glance">The mechanism at a glance</a></li><li class="lv3"><a href="#how-the-two-rivers-behave-together" title="How the two rivers behave together">The two rivers together</a></li><li class="lv3"><a href="#what-happens-if-google-flood-hub-goes-away" title="What happens if Google Flood Hub goes away">If Google goes away</a></li><li class="lv2"><a href="#how-the-model-was-chosen-one-per-river-and-season" title="How the model was chosen, one per river and season">How the model was chosen</a></li><li class="lv2"><a href="#why-the-models-perform-the-way-they-do" title="Why the models perform the way they do">Why the models differ</a></li><li class="lv2"><a href="#skill-scores-beyond-pod-far-and-f1" title="Skill scores beyond POD, FAR and F1">Skill scores</a></li><li class="lv2"><a href="#station-by-station" title="Station by station">Station by station</a></li><li class="lv2"><a href="#thresholds-and-calibration" title="Thresholds and calibration">Thresholds and calibration</a></li><li class="lv3"><a href="#how-far-apart-do-the-points-cross" title="How far apart do the points cross?">How far apart they cross</a></li><li class="lv3"><a href="#does-the-trigger-catch-the-inundation-floodscan" title="Does the trigger catch the inundation? (FloodScan)">Does the trigger catch the inundation? (FloodScan)</a></li><li class="lv3"><a href="#calibrated-on-the-reanalysis-checked-on-the-forecasts" title="Calibrated on the reanalysis, checked on the forecasts">Checked on the forecasts</a></li><li class="lv2"><a href="#would-it-have-worked-operationally" title="Would it have worked operationally?">Would it have worked?</a></li><li class="lv2"><a href="#the-readiness-leg-8-12-days" title="The readiness leg (8–12 days)">The readiness leg</a></li><li class="lv2"><a href="#return-period-bookkeeping" title="Return-period bookkeeping">Return-period bookkeeping</a></li><li class="lv2"><a href="#activations-impact-and-response-year-by-year" title="Activations, impact and response, year by year">Activations and impact</a></li><li class="lv3"><a href="#swalim-s-alerts-against-the-trigger" title="SWALIM&#x27;s alerts against the trigger">SWALIM's alerts</a></li><li class="lv3"><a href="#swalim-s-bulletins-in-seasons-the-gauges-did-not-call-a-flood" title="SWALIM&#x27;s bulletins in seasons the gauges did not call a flood">SWALIM in quiet seasons</a></li><li class="lv2"><a href="#when-each-model-would-have-flagged-year-by-year" title="When each model would have flagged, year by year">When each model flagged</a></li><li class="lv2"><a href="#an-observational-fallback-bank-full-at-the-gauges" title="An observational fallback: bank full at the gauges">Bank-full fallback</a></li><li class="lv2"><a href="#open-items-before-a-trigger-report" title="Open items before a trigger report">Open items</a></li></ul>
+    <ul><li class="lv2"><a href="#the-mechanism-at-a-glance" title="The mechanism at a glance">The mechanism at a glance</a></li><li class="lv3"><a href="#how-the-two-rivers-behave-together" title="How the two rivers behave together">The two rivers together</a></li><li class="lv3"><a href="#what-happens-if-google-flood-hub-goes-away" title="What happens if Google Flood Hub goes away">If Google goes away</a></li><li class="lv2"><a href="#how-the-model-was-chosen-one-per-river-and-season" title="How the model was chosen, one per river and season">How the model was chosen</a></li><li class="lv2"><a href="#why-the-models-perform-the-way-they-do" title="Why the models perform the way they do">Why the models differ</a></li><li class="lv2"><a href="#skill-scores-beyond-pod-far-and-f1" title="Skill scores beyond POD, FAR and F1">Skill scores</a></li><li class="lv2"><a href="#station-by-station" title="Station by station">Station by station</a></li><li class="lv2"><a href="#thresholds-and-calibration" title="Thresholds and calibration">Thresholds and calibration</a></li><li class="lv3"><a href="#how-far-apart-do-the-points-cross" title="How far apart do the points cross?">How far apart they cross</a></li><li class="lv3"><a href="#the-trigger-against-inundation-floodscan" title="The trigger against inundation (FloodScan)">The trigger against inundation (FloodScan)</a></li><li class="lv3"><a href="#calibrated-on-the-reanalysis-checked-on-the-forecasts" title="Calibrated on the reanalysis, checked on the forecasts">Checked on the forecasts</a></li><li class="lv2"><a href="#would-it-have-worked-operationally" title="Would it have worked operationally?">Would it have worked?</a></li><li class="lv2"><a href="#the-readiness-leg-8-to-12-days" title="The readiness leg (8 to 12 days)">The readiness leg</a></li><li class="lv2"><a href="#return-period-bookkeeping" title="Return-period bookkeeping">Return-period bookkeeping</a></li><li class="lv2"><a href="#activations-impact-and-response-year-by-year" title="Activations, impact and response, year by year">Activations and impact</a></li><li class="lv3"><a href="#swalim-s-alerts-against-the-trigger" title="SWALIM&#x27;s alerts against the trigger">SWALIM's alerts</a></li><li class="lv3"><a href="#swalim-s-bulletins-in-seasons-the-gauges-did-not-call-a-flood" title="SWALIM&#x27;s bulletins in seasons the gauges did not call a flood">SWALIM in quiet seasons</a></li><li class="lv2"><a href="#when-each-model-would-have-flagged-year-by-year" title="When each model would have flagged, year by year">When each model flagged</a></li><li class="lv2"><a href="#an-observational-fallback-bank-full-at-the-gauges" title="An observational fallback: bank full at the gauges">Bank-full fallback</a></li><li class="lv2"><a href="#open-items-before-a-trigger-report" title="Open items before a trigger report">Open items</a></li></ul>
   </div>
 </nav>
   <article>
@@ -267,7 +267,7 @@ html { scroll-behavior:smooth; }
     <li><a href="#R8">R8</a>: excluding GEOGloWS introduces the one false activation</li>
     <li><a href="#R9">R9</a>: the two lead bands overlap at lead 7</li>
     <li><a href="#R10">R10</a>: nine of thirteen activations have no readiness phase</li>
-    <li><a href="#R11">R11</a>: 1999&ndash;2001 unassessable but still in every denominator</li>
+    <li><a href="#R11">R11</a>: 1999 to 2001 unassessable but still in every denominator</li>
     <li><a href="#R12">R12</a>: some benchmark levels rest on ten annual maxima</li>
   </ol>
 </div>
@@ -275,14 +275,14 @@ html { scroll-behavior:smooth; }
       <div class="stat"><span class="v vswap" data-alt="1-in-3.2">1-in-3.2</span><span class="l">overall action return period (either river)</span></div>
       <div class="stat"><span class="v vswap" data-alt="1-in-6.5 / 1-in-6.5">1-in-6.5 / 1-in-6.5</span><span class="l">per season, Deyr / Gu</span></div>
       <div class="stat"><span class="v">4 + 3</span><span class="l">points monitored, Juba and Shabelle</span></div>
-      <div class="stat"><span class="v">1&ndash;7 / 8&ndash;12 d</span><span class="l">action / readiness lead time</span></div>
+      <div class="stat"><span class="v">1 to 7 / 8 to 12 d</span><span class="l">action / readiness lead time</span></div>
     </div>
     <p class="muted" style="margin-top:10px"><em>One label to keep in mind while reading: the benchmark that decides which seasons count as severe was refitted after the figures below were generated. On the current fit there are nine severe seasons and the trigger reaches eight of them; the older figures and prose count by year, and count 2008 as severe and as the one miss. The activation years are identical either way. See the benchmark note under <a href="#skill-scores-beyond-pod-far-and-f1">Skill scores</a>.</em></p>
 
 
     
 <h2 id="the-mechanism-at-a-glance">The mechanism at a glance</h2>
-<div class="rvw" id="R4"><span class="tag">Review R4</span><span class="hd">The Juba leg never decides anything.</span><p>Across 1999&ndash;2023 the envelope is <em>identical</em> to the Shabelle river on its own: there is no year in which the Juba activates and the Shabelle does not. Per-river rates are 1-in-4.3 (Juba) against 1-in-3.2 (Shabelle), so the equal-probability-per-river goal is not met. Both Gu windows also run on Google and activate in the same four years (2013, 2016, 2018, 2020), so the Gu half of the mechanism is effectively a single trigger counted twice.</p></div>
+<div class="rvw" id="R4"><span class="tag">Review R4</span><span class="hd">The Juba leg never decides anything.</span><p>Across 1999 to 2023 the envelope is <em>identical</em> to the Shabelle river on its own: there is no year in which the Juba activates and the Shabelle does not. Per-river rates are 1-in-4.3 (Juba) against 1-in-3.2 (Shabelle), so the equal-probability-per-river goal is not met. Both Gu windows also run on Google and activate in the same four years (2013, 2016, 2018, 2020), so the Gu half of the mechanism is effectively a single trigger counted twice.</p></div>
 
     <p>Four river-season windows, each running on <strong>one</strong> forecast source
       rather than a mixture. Inside a window, every monitored point's flow is compared
@@ -331,7 +331,7 @@ html { scroll-behavior:smooth; }
     <p>Either window releases the full amount, so in a shared season the river that
       crosses first sets the response date.</p>
 <!-- end two-rivers -->
-<div class="rvw" id="R1"><span class="tag">Review R1</span><span class="hd">The &ldquo;7 of 8&rdquo; headline rests on a lookahead in the benchmark.</span><p>Each gauge&#39;s return level is fitted on <strong>2000&ndash;2026</strong> while crossings are counted only within 1999&ndash;2023, so three years of post-window data enter the labels. That is what makes 2008 severe: Luuq&#39;s Deyr 1-in-5 level is 5.831 m fitted through 2026 but 5.869 m fitted through 2023, and the 2008 peak is 5.840 m, a 9 mm margin on a level that moves 38 mm purely from adding future years. Fit strictly to the backtest window and the severe set is 7, not 8, and this configuration catches <strong>7 of 7</strong>. The much-discussed &ldquo;miss in 2008&rdquo; is an artifact of the asymmetry, since trigger thresholds are fitted strictly on 1999&ndash;2023. <strong>Corrected in <code>scripts/envelope_search.py</code> on 2026-09-18</strong> (gauge levels fitted 2000&ndash;2023, closed at the last backtest year); the corrected numbers are used on the <a href="../comparison/">design comparison page</a>, in the <a href="summary.html">trigger summary</a> and in the sections of this page added from 7 September onwards, while the earlier figures and tables on this page still count 2008 as an eighth severe year.</p></div>
+<div class="rvw" id="R1"><span class="tag">Review R1</span><span class="hd">The &ldquo;7 of 8&rdquo; headline rests on a lookahead in the benchmark.</span><p>Each gauge&#39;s return level is fitted on <strong>2000 to 2026</strong> while crossings are counted only within 1999 to 2023, so three years of post-window data enter the labels. That is what makes 2008 severe: Luuq&#39;s Deyr 1-in-5 level is 5.831 m fitted through 2026 but 5.869 m fitted through 2023, and the 2008 peak is 5.840 m, a 9 mm margin on a level that moves 38 mm purely from adding future years. Fit strictly to the backtest window and the severe set is 7, not 8, and this configuration reaches <strong>7 of 7</strong>. The much-discussed &ldquo;miss in 2008&rdquo; is an artifact of the asymmetry, since trigger thresholds are fitted strictly on 1999 to 2023. <strong>Corrected in <code>scripts/envelope_search.py</code> on 2026-09-18</strong> (gauge levels fitted 2000 to 2023, closed at the last backtest year); the corrected numbers are used on the <a href="../comparison/">design comparison page</a>, in the <a href="summary.html">trigger summary</a> and in the sections of this page added from 7 September onwards, while the earlier figures and tables on this page still count 2008 as an eighth severe year.</p></div>
 
     <div class="callout warn altonly">
       <strong>Why GEOGloWS is not in the adopted design.</strong> Its forecasts run
@@ -374,7 +374,7 @@ html { scroll-behavior:smooth; }
         <li><strong>2016 is the reverse case.</strong> Three of the four Juba gauges and
           all three Shabelle gauges crossed their levels in Gu, but EM-DAT records nobody
           affected. Gauge levels and recorded impact are not the same measurement.</li>
-<div class="rvw" id="R11"><span class="tag">Review R11</span><span class="hd">1999&ndash;2001 cannot be assessed, yet still count in every denominator.</span><p>No window can reach two reporting gauges in those years, so they are scored as &ldquo;no flood&rdquo; rather than as unknown, while 25 years remains the denominator for every return period quoted on this page. The assessable record is effectively 22 years. The same mechanism silently affects Shabelle Deyr in 2000 and 2001, where Jowhar was the only reporting gauge and <em>did</em> cross its level, and Juba Gu in 2005&ndash;2006.</p></div>
+<div class="rvw" id="R11"><span class="tag">Review R11</span><span class="hd">1999 to 2001 cannot be assessed, yet still count in every denominator.</span><p>No window can reach two reporting gauges in those years, so they are scored as &ldquo;no flood&rdquo; rather than as unknown, while 25 years remains the denominator for every return period quoted on this page. The assessable record is effectively 22 years. The same mechanism silently affects Shabelle Deyr in 2000 and 2001, where Jowhar was the only reporting gauge and <em>did</em> cross its level, and Juba Gu in 2005 to 2006.</p></div>
 
       </ul>
     </div>
@@ -415,7 +415,7 @@ html { scroll-behavior:smooth; }
       </ul>
     </div>
     <h2 id="how-the-model-was-chosen-one-per-river-and-season">How the model was chosen, one per river and season</h2>
-<div class="rvw" id="R5"><span class="tag">Review R5</span><span class="hd">The per-window search does not beat a rule with no search in it: partly answered.</span><p>Applying one model, one return period and one vote count uniformly to all four windows: <code>Google GRRR, 1-in-6, 3 of 4</code> reproduces the adopted result exactly (8 activations, 1-in-3.2, every severe year caught, the 2013 false alarm). <code>GloFAS v5, 1-in-5, 3 of 4</code> gives 9 activations at 1-in-2.9 with the same severe-year coverage and <em>zero</em> activations outside the benchmark. The roughly 41,000 admissible per-window combinations recover nothing a one-line rule does not. This is consistent with the page&#39;s own statement that many assignments tie, but it is stronger: the per-window freedom is not adding measurable value. <strong>Partly answered by the swap test added 1 September</strong>, which I have reproduced and which holds: at the adopted return periods and vote counts, neither model alone can carry all four windows without breaching the 1-in-3 ceiling, since Google everywhere lands at 1-in-2.6 and GloFAS v5 everywhere at 1-in-2.9, so the mixed
+<div class="rvw" id="R5"><span class="tag">Review R5</span><span class="hd">The per-window search does not beat a rule with no search in it: partly answered.</span><p>Applying one model, one return period and one vote count uniformly to all four windows: <code>Google GRRR, 1-in-6, 3 of 4</code> reproduces the adopted result exactly (8 activations, 1-in-3.2, every severe year reached, the 2013 false alarm). <code>GloFAS v5, 1-in-5, 3 of 4</code> gives 9 activations at 1-in-2.9 with the same severe-year coverage and <em>zero</em> activations outside the benchmark. The roughly 41,000 admissible per-window combinations recover nothing a one-line rule does not. This is consistent with the page&#39;s own statement that many assignments tie, but it is stronger: the per-window freedom is not adding measurable value. <strong>Partly answered by the swap test added 1 September</strong>, which I have reproduced and which holds: at the adopted return periods and vote counts, neither model alone can carry all four windows without breaching the 1-in-3 ceiling, since Google everywhere lands at 1-in-2.6 and GloFAS v5 everywhere at 1-in-2.9, so the mixed
       assignment is doing real work, and the Deyr case for GloFAS v5 rests on the Juba (Google brings
       three activations outside the benchmark there; on the Shabelle both models miss the 2020 severe
       year at 1-in-5). Those conclusions are unchanged on the corrected benchmark. What remains of this note is narrower: the swap test holds the thresholds fixed at the adopted values, so it shows the <em>assignment</em> is defensible given those settings, not that the configuration as a whole beats a simpler one. A uniform rule at different settings, Google GRRR at 1-in-6 with 3 of 4 in every window, still reproduces the adopted envelope exactly. Both are true: the assignment is justified, and the tuning around it is not what produces the result.</p></div>
@@ -646,14 +646,14 @@ html { scroll-behavior:smooth; }
 <h4>Juba</h4>
 <div class="tablewrap">
 <table class="data" style="font-size:12px">
-<thead><tr><th rowspan="2">station</th><th rowspan="2">season</th><th rowspan="2">model</th><th rowspan="2">rank corr. (best lag)</th><th rowspan="2">lag, days</th><th rowspan="2">gauge years</th><th colspan="5">gauge 1-in-3 crossings</th><th colspan="5">gauge 1-in-5 crossings</th></tr><tr><th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th><th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>
+<thead><tr><th rowspan="2">station</th><th rowspan="2">season</th><th rowspan="2">model</th><th rowspan="2">rank corr. (best lag)</th><th rowspan="2">lag, days</th><th rowspan="2">gauge years</th><th colspan="5">gauge 1-in-3 crossings</th><th colspan="5">gauge 1-in-5 crossings</th></tr><tr><th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th><th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>
 <tbody><tr style='border-top:2px solid #cbd5e1'><td>Dollow</td><td>Deyr</td><td>Google</td><td>0.89</td><td>+0</td><td>8</td><td>2 of 2</td><td>2</td><td>1.00</td><td>0.50</td><td>0.50</td><td>1 of 1</td><td>3</td><td>1.00</td><td>0.75</td><td>0.25</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.84</td><td>+2</td><td>8</td><td>2 of 2</td><td>1</td><td>1.00</td><td>0.33</td><td>0.67</td><td>1 of 1</td><td>2</td><td>1.00</td><td>0.67</td><td>0.33</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Dollow</td><td>Gu</td><td><strong>Google</strong></td><td>0.88</td><td>-3</td><td>9</td><td>3 of 3</td><td>2</td><td>1.00</td><td>0.40</td><td>0.60</td><td>2 of 2</td><td>2</td><td>1.00</td><td>0.50</td><td>0.50</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.79</td><td>-1</td><td>9</td><td>3 of 3</td><td>1</td><td>1.00</td><td>0.25</td><td>0.75</td><td>2 of 2</td><td>1</td><td>1.00</td><td>0.33</td><td>0.67</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Luuq</td><td>Deyr</td><td>Google</td><td>0.89</td><td>+0</td><td>23</td><td>6 of 8</td><td>2</td><td>0.75</td><td>0.25</td><td>0.60</td><td>2 of 4</td><td>3</td><td>0.50</td><td>0.60</td><td>0.29</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.85</td><td>+3</td><td>23</td><td>4 of 8</td><td>4</td><td>0.50</td><td>0.50</td><td>0.33</td><td>2 of 4</td><td>3</td><td>0.50</td><td>0.60</td><td>0.29</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Luuq</td><td>Gu</td><td><strong>Google</strong></td><td>0.89</td><td>-4</td><td>22</td><td>7 of 7</td><td>1</td><td>1.00</td><td>0.12</td><td>0.88</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.85</td><td>+0</td><td>22</td><td>6 of 7</td><td>2</td><td>0.86</td><td>0.25</td><td>0.67</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Bardheere</td><td>Deyr</td><td>Google</td><td>0.85</td><td>+0</td><td>23</td><td>4 of 4</td><td>4</td><td>1.00</td><td>0.50</td><td>0.50</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.78</td><td>+4</td><td>23</td><td>2 of 4</td><td>6</td><td>0.50</td><td>0.75</td><td>0.20</td><td>2 of 4</td><td>3</td><td>0.50</td><td>0.60</td><td>0.29</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Bardheere</td><td>Gu</td><td><strong>Google</strong></td><td>0.88</td><td>-4</td><td>22</td><td>6 of 7</td><td>2</td><td>0.86</td><td>0.25</td><td>0.67</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.85</td><td>-1</td><td>22</td><td>5 of 7</td><td>3</td><td>0.71</td><td>0.38</td><td>0.50</td><td>2 of 4</td><td>3</td><td>0.50</td><td>0.60</td><td>0.29</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Bualle</td><td>Deyr</td><td>Google</td><td>0.83</td><td>+0</td><td>16</td><td>5 of 5</td><td>2</td><td>1.00</td><td>0.29</td><td>0.71</td><td>1 of 3</td><td>3</td><td>0.33</td><td>0.75</td><td>0.17</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.83</td><td>+3</td><td>16</td><td>3 of 5</td><td>3</td><td>0.60</td><td>0.50</td><td>0.38</td><td>1 of 3</td><td>2</td><td>0.33</td><td>0.67</td><td>0.20</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Bualle</td><td>Gu</td><td><strong>Google</strong></td><td>0.87</td><td>-5</td><td>16</td><td>5 of 5</td><td>1</td><td>1.00</td><td>0.17</td><td>0.83</td><td>3 of 3</td><td>2</td><td>1.00</td><td>0.40</td><td>0.60</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.84</td><td>-4</td><td>16</td><td>4 of 5</td><td>2</td><td>0.80</td><td>0.33</td><td>0.57</td><td>2 of 3</td><td>3</td><td>0.67</td><td>0.60</td><td>0.33</td></tr></tbody>
 </table>
 </div>
 <h4>Shabelle</h4>
 <div class="tablewrap">
 <table class="data" style="font-size:12px">
-<thead><tr><th rowspan="2">station</th><th rowspan="2">season</th><th rowspan="2">model</th><th rowspan="2">rank corr. (best lag)</th><th rowspan="2">lag, days</th><th rowspan="2">gauge years</th><th colspan="5">gauge 1-in-3 crossings</th><th colspan="5">gauge 1-in-5 crossings</th></tr><tr><th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th><th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>
+<thead><tr><th rowspan="2">station</th><th rowspan="2">season</th><th rowspan="2">model</th><th rowspan="2">rank corr. (best lag)</th><th rowspan="2">lag, days</th><th rowspan="2">gauge years</th><th colspan="5">gauge 1-in-3 crossings</th><th colspan="5">gauge 1-in-5 crossings</th></tr><tr><th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th><th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>
 <tbody><tr style='border-top:2px solid #cbd5e1'><td>Belet Weyne</td><td>Deyr</td><td>Google</td><td>0.88</td><td>+3</td><td>22</td><td>4 of 6</td><td>4</td><td>0.67</td><td>0.50</td><td>0.40</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.83</td><td>+4</td><td>22</td><td>5 of 6</td><td>3</td><td>0.83</td><td>0.38</td><td>0.56</td><td>4 of 4</td><td>1</td><td>1.00</td><td>0.20</td><td>0.80</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Belet Weyne</td><td>Gu</td><td><strong>Google</strong></td><td>0.89</td><td>-2</td><td>22</td><td>7 of 7</td><td>1</td><td>1.00</td><td>0.12</td><td>0.88</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.78</td><td>-3</td><td>22</td><td>6 of 7</td><td>1</td><td>0.86</td><td>0.14</td><td>0.75</td><td>2 of 4</td><td>3</td><td>0.50</td><td>0.60</td><td>0.29</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Bulo Burti</td><td>Deyr</td><td>Google</td><td>0.82</td><td>+5</td><td>22</td><td>4 of 7</td><td>4</td><td>0.57</td><td>0.50</td><td>0.36</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.78</td><td>+6</td><td>22</td><td>6 of 7</td><td>2</td><td>0.86</td><td>0.25</td><td>0.67</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Bulo Burti</td><td>Gu</td><td><strong>Google</strong></td><td>0.90</td><td>-2</td><td>22</td><td>6 of 7</td><td>2</td><td>0.86</td><td>0.25</td><td>0.67</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.77</td><td>-6</td><td>22</td><td>6 of 7</td><td>1</td><td>0.86</td><td>0.14</td><td>0.75</td><td>3 of 4</td><td>2</td><td>0.75</td><td>0.40</td><td>0.50</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Jowhar</td><td>Deyr</td><td>Google</td><td>0.81</td><td>+6</td><td>23</td><td>4 of 10</td><td>4</td><td>0.40</td><td>0.50</td><td>0.29</td><td>3 of 6</td><td>2</td><td>0.50</td><td>0.40</td><td>0.38</td></tr><tr><td></td><td></td><td><strong>GloFAS v5</strong></td><td>0.80</td><td>+7</td><td>23</td><td>3 of 10</td><td>4</td><td>0.30</td><td>0.57</td><td>0.21</td><td>2 of 6</td><td>3</td><td>0.33</td><td>0.60</td><td>0.22</td></tr><tr style='border-top:2px solid #cbd5e1'><td>Jowhar</td><td>Gu</td><td><strong>Google</strong></td><td>0.84</td><td>-4</td><td>24</td><td>3 of 8</td><td>5</td><td>0.38</td><td>0.62</td><td>0.23</td><td>2 of 7</td><td>3</td><td>0.29</td><td>0.60</td><td>0.20</td></tr><tr><td></td><td></td><td>GloFAS v5</td><td>0.75</td><td>-9</td><td>24</td><td>3 of 8</td><td>5</td><td>0.38</td><td>0.62</td><td>0.23</td><td>2 of 7</td><td>3</td><td>0.29</td><td>0.60</td><td>0.20</td></tr></tbody>
 </table>
 </div>
@@ -662,14 +662,14 @@ html { scroll-behavior:smooth; }
     <div class="supp-body">
     <h3 id="how-each-model-maps-the-1-in-3-events-gauge-by-gauge-event-matching-within-7-days">How each model maps the 1-in-3 events, gauge by gauge (event matching within 7 days)</h3>
     <p>The second question is whether a model is above its own 1-in-3 threshold when the
-      gauge is above its own. That is the event the trigger has to catch.</p>
+      gauge is above its own. That is the event the trigger is scored against.</p>
     <p class="muted stdonly"><em>GEOGloWS is not in the adopted set and is not shown
       here. Its numbers are under <strong>All providers</strong>.</em></p>
     <figure>
       <img src="figs/h_detection.png?v=202612040000" data-alt-src="figs/h_detection_all.png?v=202612040000" alt="Hit rate and false-alarm rate per gauge and model on RP3 events">
       <figcaption>Every observed 1-in-3 crossing at each gauge against each model's
         crossing of its own 1-in-3 threshold, counted as events and matched within 7 days.
-        Left: the share of observed events the model caught. Right: the share of the
+        Left: the share of observed events matched by a model crossing. Right: the share of the
         model's own crossings with no observed event behind them.</figcaption>
     </figure>
 
@@ -707,7 +707,7 @@ html { scroll-behavior:smooth; }
 
     <figure>
       <img src="figs/i_peaks_reanalysis.png?v=202609011455" alt="Scatter plots of model seasonal peaks over own threshold versus SWALIM observed seasonal peaks, by river and season, all three providers">
-      <figcaption>Calibration record (reanalysis/retrospective, 1999–2023), at the
+      <figcaption>Calibration record (reanalysis/retrospective, 1999 to 2023), at the
         reference station. <strong>Dark-edged points are selected pairs</strong> (the
         reference station carries two models in most windows). Vertical dashes: the
         gauge's Moderate (amber) and High (red) levels; horizontal dash: the model at its
@@ -716,7 +716,7 @@ html { scroll-behavior:smooth; }
 
     <div class="tablewrap">
     <table class="data">
-      <tr><th>window</th><th colspan="3">peak Spearman ρ, reanalysis (n = 21–25)</th>
+      <tr><th>window</th><th colspan="3">peak Spearman ρ, reanalysis (n = 21 to 25)</th>
           <th colspan="2">peak ρ, reforecast ≤ 6 d</th></tr>
       <tr><th></th><th>GEOGloWS</th><th>GloFAS v5</th><th>Google GRRR</th>
           <th>GloFAS v4 (proxy)</th><th>Google GRRR</th></tr>
@@ -754,9 +754,9 @@ html { scroll-behavior:smooth; }
 
     <figure>
       <img src="figs/f_own_skill.png?v=202609011455" alt="Two panels: Spearman correlation of forecast versus own reanalysis by lead time, and median forecast-to-reanalysis ratio by lead time, for the three models">
-      <figcaption>GloFAS v4 (2003–2023) and Google GRRR (2016–2023) forecasts are
+      <figcaption>GloFAS v4 (2003 to 2023) and Google GRRR (2016 to 2023) forecasts are
         essentially self-consistent at action leads: rank ρ ≥ 0.99, ratio about 1.00, which is what licenses calibrating their thresholds on reanalysis. GloFAS drifts to ~0.90×
-        by lead 12 (readiness band, shaded), so its 8-to-12-day thresholds should anticipate that. <strong>GEOGloWS runs 0.85–0.91× its own retrospective even at lead 1</strong>
+        by lead 12 (readiness band, shaded), so its 8-to-12-day thresholds should anticipate that. <strong>GEOGloWS runs 0.85 to 0.91× its own retrospective even at lead 1</strong>
         (ρ ~0.82), on only ~2 years of archive (2024 to 2026), so retrospective-fitted thresholds
         will activate less often than intended on its live forecasts until refit on
         forecast climatology. <strong>GloFAS v5 has no forecast yet</strong>, so its
@@ -774,7 +774,7 @@ html { scroll-behavior:smooth; }
       <img src="figs/c_backtest_strip.png?v=202609011455" class="vswap" data-alt-src="figs/c_backtest_strip_all.png?v=202609011455" data-alt2-src="figs/c_backtest_strip_nogoogle.png?v=202609011455" alt="Heat strip of activation years per trigger leg, per river versus severe years, and overall, 1999 to 2023">
       <figcaption><span class="stdonly">The adopted configuration's backtest. River rows
         compare activations with the severe (1-in-5) seasons of the two-gauge benchmark, drawn by year.
-        On the benchmark fitted 2000&ndash;2023 the August configuration reaches 7 of the 9 severe seasons (Deyr 2020 and Gu 2023 are not reached) and
+        On the benchmark fitted 2000 to 2023 the August configuration reaches 7 of the 9 severe seasons (Deyr 2020 and Gu 2023 are not reached) and
         activates once outside the benchmark, in Gu 2013; the figure was generated on the earlier
         fit and still shows 2008 as severe and as the one miss. The Juba river adds nothing to the envelope:
         every year it activates, the Shabelle activates too (review note R4).</span><span
@@ -795,8 +795,7 @@ html { scroll-behavior:smooth; }
       Dollow and Bualle, yet four points above at once).</p>
     <p>One season breaks the pattern. Juba Deyr 2015 had Dollow crossing on 24 October and
       the other three between 10 and 13 November, 20 days later: two separate pulses
-      rather than one flood wave. Same-day overlap never reached three, so the window did
-      not activate, which is the behaviour we want.</p>
+      rather than one flood wave. Same-day overlap never reached three, so the window did not activate.</p>
     <div class="callout">
       <strong>What a tolerance window would change.</strong> If crossings within 5 days
       of each other counted together instead of requiring the same day, Juba Deyr would
@@ -808,14 +807,14 @@ html { scroll-behavior:smooth; }
       apart. The same-day rule is therefore kept, and a tolerance is a lever for later if
       the activation rate is allowed to rise.
     </div>
-        <h3 id="does-the-trigger-catch-the-inundation-floodscan">Does the trigger catch the inundation? (FloodScan)</h3>
+        <h3 id="the-trigger-against-inundation-floodscan">The trigger against inundation (FloodScan)</h3>
     <p>The benchmark dates a flood from the day the river's second SWALIM gauge crosses its own
       1-in-3 level. FloodScan gives an independent record of water on the ground. The series used
       here is flood exposure, people living in flooded cells (FloodScan SFED at about 10 km times
       WorldPop, the team's flood-exposure pipeline), summed each day over the 14
       anticipatory-action districts: Doolow, Luuq, Baardheere, Saakow, Bu'aale and Jilib on the
       Juba; Belet Weyne, Bulo Burto, Jalalaqsi, Jowhar, Balcad, Afgooye, Qoryooley and Marka on
-      the Shabelle; 1998&ndash;2023, both rivers together, by season. Inundation is dated as the
+      the Shabelle; 1998 to 2023, both rivers together, by season. Inundation is dated as the
       first day of the season on which that exposure reaches its own 1-in-3 level (Weibull on
       seasonal maxima), the same convention as the gauges.</p>
     <p><strong>Do the two-gauge flood years show high inundation?</strong> Partly. The largest floods
@@ -830,7 +829,7 @@ html { scroll-behavior:smooth; }
       of the exposed population lives in the lower districts below the last gauge.</p>
     <div class="tablewrap">
     <table class="data">
-    <thead><tr><th>season</th><th>eight largest exposure seasons, 1998&ndash;2023 (people exposed)</th><th>two-gauge flood years, * severe: rank of 26</th><th>flood years in top 8</th><th>severe in top 8</th></tr></thead>
+    <thead><tr><th>season</th><th>eight largest exposure seasons, 1998 to 2023 (people exposed)</th><th>two-gauge flood years, * severe: rank of 26</th><th>flood years in top 8</th><th>severe in top 8</th></tr></thead>
     <tbody><tr><td>Deyr</td><td>2023 (severe) 200k, 2017 (flood) 188k, 2015 179k, 2004 127k, 2014 (severe) 112k, 2011 109k, 2009 98k, 2012 97k</td><td>2006* rank 11 (86k), 2008 rank 24 (20k), 2014* rank 5 (112k), 2017 rank 2 (188k), 2019* rank 14 (76k), 2020* rank 17 (71k), 2023* rank 1 (200k)</td><td>3 of 7</td><td>2 of 5</td></tr><tr><td>Gu</td><td>2018 (severe) 263k, 2002 171k, 2023 (severe) 171k, 2006 139k, 2004 121k, 2010 (flood) 116k, 2009 115k, 2022 102k</td><td>2003 rank 21 (37k), 2005 rank 18 (42k), 2010 rank 6 (116k), 2016* rank 13 (80k), 2018* rank 1 (263k), 2020* rank 22 (28k), 2023* rank 3 (171k)</td><td>3 of 7</td><td>2 of 4</td></tr></tbody>
     </table>
     </div>
@@ -852,7 +851,7 @@ html { scroll-behavior:smooth; }
         which then stood at 34 to 95 per cent of their levels: rainfall ponding at 10 km
         resolution, not the river.</li>
     </ul>
-    <p id="lead-to-inundation"><strong>Does the trigger catch the inundation ahead of time?</strong> The question is
+    <p id="lead-to-inundation"><strong>Does the trigger activate before the inundation?</strong> The question is
       asked only for the seasons the two-SWALIM-gauge rule calls a flood on either river, 11 of them
       with a forecast archive (Google Flood Hub from 2016 in Gu, GloFAS v4 from 2003 in
       Deyr; seasons to 2023). In 5 of the 11, exposure across the 14 districts reached its own 1-in-3 level, so an
@@ -884,7 +883,7 @@ html { scroll-behavior:smooth; }
     <table class="data">
     <thead><tr><th rowspan="2" style="vertical-align:bottom">season</th><th rowspan="2" style="vertical-align:bottom">exposure crossed 1-in-3</th><th colspan="2" style="text-align:center">SWALIM gauges, 2nd over 1-in-3</th><th colspan="2" style="text-align:center">reanalysis rule met</th><th colspan="2" style="text-align:center">first forecast issue</th></tr>
     <tr><th>date</th><th style="text-align:center">lead</th><th>date</th><th style="text-align:center">lead</th><th>date</th><th style="text-align:center">lead</th></tr></thead>
-    <tbody><tr><td style='white-space:nowrap'>Deyr 2006</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2006-10-30</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2006-10-29</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">never</td><td style="text-align:center">&ndash;</td></tr><tr><td style='white-space:nowrap'>Deyr 2008</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2008-11-15</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">never</td><td style="text-align:center">&ndash;</td><td style="white-space:nowrap">never</td><td style="text-align:center">&ndash;</td></tr><tr><td style='white-space:nowrap'>Deyr 2014</td><td style='white-space:nowrap'>2014-10-30</td><td style="white-space:nowrap">2014-10-20</td><td style="text-align:center;background:rgba(14,138,123,.18)">+10 d</td><td style="white-space:nowrap">2014-10-17</td><td style="text-align:center;background:rgba(14,138,123,.18)">+13 d</td><td style="white-space:nowrap">2014-10-12</td><td style="text-align:center;background:rgba(14,138,123,.18)">+18 d</td></tr><tr><td style='white-space:nowrap'>Deyr 2017</td><td style='white-space:nowrap'>2017-11-04</td><td style="white-space:nowrap">2017-11-07</td><td style="text-align:center;background:rgba(179,64,54,.14)">-3 d</td><td style="white-space:nowrap">never</td><td style="text-align:center">&ndash;</td><td style="white-space:nowrap">2017-10-19</td><td style="text-align:center;background:rgba(14,138,123,.18)">+16 d</td></tr><tr><td style='white-space:nowrap'>Deyr 2019</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2019-10-14</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2019-10-13</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2019-10-02</td><td style="text-align:center;">&ndash;</td></tr><tr><td style='white-space:nowrap'>Deyr 2020</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2020-10-01</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">never</td><td style="text-align:center">&ndash;</td><td style="white-space:nowrap">2020-10-02</td><td style="text-align:center;">&ndash;</td></tr><tr><td style='white-space:nowrap'>Deyr 2023</td><td style='white-space:nowrap'>2023-10-31</td><td style="white-space:nowrap">2023-10-25</td><td style="text-align:center;background:rgba(244,169,59,.18)">+6 d</td><td style="white-space:nowrap">2023-10-29</td><td style="text-align:center;background:rgba(244,169,59,.18)">+2 d</td><td style="white-space:nowrap">2023-10-21</td><td style="text-align:center;background:rgba(14,138,123,.18)">+10 d</td></tr><tr><td style='white-space:nowrap'>Gu 2016</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2016-05-01</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2016-05-14</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2016-05-09</td><td style="text-align:center;">&ndash;</td></tr><tr><td style='white-space:nowrap'>Gu 2018</td><td style='white-space:nowrap'>2018-04-19</td><td style="white-space:nowrap">2018-04-17</td><td style="text-align:center;background:rgba(244,169,59,.18)">+2 d</td><td style="white-space:nowrap">2018-04-24</td><td style="text-align:center;background:rgba(179,64,54,.14)">-5 d</td><td style="white-space:nowrap">2018-04-19</td><td style="text-align:center;background:rgba(244,169,59,.18)">+0 d</td></tr><tr><td style='white-space:nowrap'>Gu 2020</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2020-04-22</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2020-05-04</td><td style="text-align:center;">&ndash;</td><td style="white-space:nowrap">2020-04-29</td><td style="text-align:center;">&ndash;</td></tr><tr><td style='white-space:nowrap'>Gu 2023</td><td style='white-space:nowrap'>2023-04-07</td><td style="white-space:nowrap">2023-03-25</td><td style="text-align:center;background:rgba(14,138,123,.18)">+13 d</td><td style="white-space:nowrap">2023-05-09</td><td style="text-align:center;background:rgba(179,64,54,.14)">-32 d</td><td style="white-space:nowrap">2023-05-04</td><td style="text-align:center;background:rgba(179,64,54,.14)">-27 d</td></tr></tbody>
+    <tbody><tr><td style='white-space:nowrap'>Deyr 2006</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2006-10-30</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2006-10-29</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">never</td><td style="text-align:center">n/a</td></tr><tr><td style='white-space:nowrap'>Deyr 2008</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2008-11-15</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">never</td><td style="text-align:center">n/a</td><td style="white-space:nowrap">never</td><td style="text-align:center">n/a</td></tr><tr><td style='white-space:nowrap'>Deyr 2014</td><td style='white-space:nowrap'>2014-10-30</td><td style="white-space:nowrap">2014-10-20</td><td style="text-align:center;background:rgba(14,138,123,.18)">+10 d</td><td style="white-space:nowrap">2014-10-17</td><td style="text-align:center;background:rgba(14,138,123,.18)">+13 d</td><td style="white-space:nowrap">2014-10-12</td><td style="text-align:center;background:rgba(14,138,123,.18)">+18 d</td></tr><tr><td style='white-space:nowrap'>Deyr 2017</td><td style='white-space:nowrap'>2017-11-04</td><td style="white-space:nowrap">2017-11-07</td><td style="text-align:center;background:rgba(179,64,54,.14)">-3 d</td><td style="white-space:nowrap">never</td><td style="text-align:center">n/a</td><td style="white-space:nowrap">2017-10-19</td><td style="text-align:center;background:rgba(14,138,123,.18)">+16 d</td></tr><tr><td style='white-space:nowrap'>Deyr 2019</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2019-10-14</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2019-10-13</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2019-10-02</td><td style="text-align:center;">n/a</td></tr><tr><td style='white-space:nowrap'>Deyr 2020</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2020-10-01</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">never</td><td style="text-align:center">n/a</td><td style="white-space:nowrap">2020-10-02</td><td style="text-align:center;">n/a</td></tr><tr><td style='white-space:nowrap'>Deyr 2023</td><td style='white-space:nowrap'>2023-10-31</td><td style="white-space:nowrap">2023-10-25</td><td style="text-align:center;background:rgba(244,169,59,.18)">+6 d</td><td style="white-space:nowrap">2023-10-29</td><td style="text-align:center;background:rgba(244,169,59,.18)">+2 d</td><td style="white-space:nowrap">2023-10-21</td><td style="text-align:center;background:rgba(14,138,123,.18)">+10 d</td></tr><tr><td style='white-space:nowrap'>Gu 2016</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2016-05-01</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2016-05-14</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2016-05-09</td><td style="text-align:center;">n/a</td></tr><tr><td style='white-space:nowrap'>Gu 2018</td><td style='white-space:nowrap'>2018-04-19</td><td style="white-space:nowrap">2018-04-17</td><td style="text-align:center;background:rgba(244,169,59,.18)">+2 d</td><td style="white-space:nowrap">2018-04-24</td><td style="text-align:center;background:rgba(179,64,54,.14)">-5 d</td><td style="white-space:nowrap">2018-04-19</td><td style="text-align:center;background:rgba(244,169,59,.18)">+0 d</td></tr><tr><td style='white-space:nowrap'>Gu 2020</td><td style='white-space:nowrap'>below 1-in-3</td><td style="white-space:nowrap">2020-04-22</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2020-05-04</td><td style="text-align:center;">n/a</td><td style="white-space:nowrap">2020-04-29</td><td style="text-align:center;">n/a</td></tr><tr><td style='white-space:nowrap'>Gu 2023</td><td style='white-space:nowrap'>2023-04-07</td><td style="white-space:nowrap">2023-03-25</td><td style="text-align:center;background:rgba(14,138,123,.18)">+13 d</td><td style="white-space:nowrap">2023-05-09</td><td style="text-align:center;background:rgba(179,64,54,.14)">-32 d</td><td style="white-space:nowrap">2023-05-04</td><td style="text-align:center;background:rgba(179,64,54,.14)">-27 d</td></tr></tbody>
     </table>
     </div>
     <p>The comparison is thin: eleven benchmark seasons have a forecast archive and five of them an
@@ -895,7 +894,7 @@ html { scroll-behavior:smooth; }
       comparison adds is a direction: where the benchmark errs on timing it errs late, on the
       Shabelle, and the reach it misses is the one below the last gauge.</p>
 <h3 id="calibrated-on-the-reanalysis-checked-on-the-forecasts">Calibrated on the reanalysis, checked on the forecasts</h3>
-<p>Refitting the same rule on the forecast archives themselves, 2003&ndash;2023, thresholds from 1-in-3 to 1-in-10. Out of the field: Google GRRR, whose archive is too short to carry a 1-in-3 threshold, so it can only be calibrated on the retrospective.</p><div class="tablewrap">
+<p>Refitting the same rule on the forecast archives themselves, 2003 to 2023, thresholds from 1-in-3 to 1-in-10. Out of the field: Google GRRR, whose archive is too short to carry a 1-in-3 threshold, so it can only be calibrated on the retrospective.</p><div class="tablewrap">
 <table class="data">
 <thead><tr><th>window</th><th>source</th><th>gauge threshold</th><th>points that must agree</th><th>would have activated in</th></tr></thead>
 <tbody><tr><td>Juba Gu</td><td>GloFAS v4</td><td>1-in-6</td><td>3 of 4</td><td>2010, 2020</td></tr><tr><td>Juba Deyr</td><td>GloFAS v4</td><td>1-in-8</td><td>2 of 4</td><td>2017, 2023</td></tr><tr><td>Shabelle Gu</td><td>GloFAS v4</td><td>1-in-8</td><td>2 of 3</td><td>2010, 2016</td></tr><tr><td>Shabelle Deyr</td><td>GloFAS v4</td><td>1-in-8</td><td>2 of 3</td><td>2013, 2019</td></tr></tbody>
@@ -926,7 +925,7 @@ html { scroll-behavior:smooth; }
     <p>The benchmark years above are defined by <strong>empirical return periods of the
        gauges' own seasonal maxima</strong>, not by SWALIM's published Moderate/High
        flood-risk levels. The check below is why. Putting the official levels on the
-       empirical RP scale (per active gauge and season, 1999–2023) shows they imply wildly
+       empirical RP scale (per active gauge and season, 1999 to 2023) shows they imply wildly
        inconsistent frequencies: "Moderate" ranges from a level the river reaches most
        years (Dollow Deyr, ~1-in-1.3; Jowhar Gu, ~1-in-1.6) to a genuinely rare one (Luuq
        Gu, ~1-in-4.6), and "High" from ~1-in-1.8 (Dollow) to ~1-in-11.5 (Luuq Gu). They
@@ -940,7 +939,7 @@ html { scroll-behavior:smooth; }
       <img src="figs/a2_swalim_rp.png?v=202609011455" alt="Five panels, one per active SWALIM gauge, of empirical return-period curves of seasonal maximum levels for Gu and Deyr, with the official moderate and high flood-risk levels as horizontal dashed lines">
       <figcaption>Empirical Weibull curves of seasonal-maximum level (blue Gu, orange
         Deyr) per active gauge, with the official Moderate (amber) and High (red) levels
-        as dashed lines. Where a dashed line crosses the curves far from the RP 3–5 band,
+        as dashed lines. Where a dashed line crosses the curves far from the RP 3 to 5 band,
         the official label and the observed frequency disagree. Dollow's curve rests on
         only eight or nine seasons (gauge online 2015), so read it loosely.</figcaption>
     </figure>
@@ -951,7 +950,7 @@ html { scroll-behavior:smooth; }
     <h2 id="would-it-have-worked-operationally">Would it have worked operationally?</h2>
     <p>The calibration record is reanalysis, a model's afterwards-view of its own past.
        The operational test replays the historical forecasts. A forecast has two dates: the issue date, when it was published, and the valid day, the day it describes. Per point and valid day, the most alarming signal at leads 1 to 7 (max over issue dates). Google windows
-       use their own reforecast (2016 to 2025); GloFAS v5 windows the v4 reforecast (2003–2023,
+       use their own reforecast (2016 to 2025); GloFAS v5 windows the v4 reforecast (2003 to 2023,
        ensemble median, thresholds refit on v4's own climatology, since <strong>no v5
        reforecast exists</strong>); GEOGloWS windows the retrospective as a lead-0 stand-in (hindsight, flagged per window). That forecast skill barely decays from lead 1 to 7 on these slow rivers, where the flow is driven by initial conditions, is P. Wairimu's
        <a href="https://github.com/OCHA-DAP/ds-aa-som-floods/blob/main/analysis/03_leadtime_forecast_skill.ipynb">notebook 03</a>
@@ -977,7 +976,7 @@ html { scroll-behavior:smooth; }
 
 
 
-    <h2 id="the-readiness-leg-8-12-days">The readiness leg (8–12 days)</h2>
+    <h2 id="the-readiness-leg-8-to-12-days">The readiness leg (8 to 12 days)</h2>
     <p>Readiness covers leads 8 to 12 days, the days beyond the action window, and runs
       on GloFAS v4 ensemble-median forecasts over the same full set of points, against GloFAS's own reanalysis levels at those points, at the window's return period capped at
       1-in-5 (the 21-year reforecast archive does not resolve rarer levels). One issue at a
@@ -994,7 +993,7 @@ html { scroll-behavior:smooth; }
       period capped at 1-in-5, against GloFAS's own reanalysis levels. Across
       the four windows it is reached in 8 of the 21 archive years (1-in-2.8): 2005, 2010,
       2013, 2016, 2017, 2019, 2020 and 2023.
-<div class="rvw" id="R9"><span class="tag">Review R9</span><span class="hd">The two lead bands overlap, and &ldquo;covers&rdquo; does not check ordering.</span><p>Resolved 2026-09-07 for the overlap: readiness is stated as 8 to 12 days everywhere on the page. Since 2026-09-18 the readiness leg reads the reanalysis levels, so the 8-to-12-day forecast archive no longer enters the thresholds. Original note: action runs at leads 1&ndash;7 and readiness at leads 7&ndash;12, both inclusive, so <strong>lead 7 sits in both bands</strong> and the same forecast day can serve either leg. The original specification was action under 6 days. Separately, the &ldquo;covers action years&rdquo; column is a season-year set intersection: it records that both legs activated in the same season, not that readiness came first.</p></div>
+<div class="rvw" id="R9"><span class="tag">Review R9</span><span class="hd">The two lead bands overlap, and &ldquo;covers&rdquo; does not check ordering.</span><p>Resolved 2026-09-07 for the overlap: readiness is stated as 8 to 12 days everywhere on the page. Since 2026-09-18 the readiness leg reads the reanalysis levels, so the 8-to-12-day forecast archive no longer enters the thresholds. Original note: action runs at leads 1 to 7 and readiness at leads 7 to 12, both inclusive, so <strong>lead 7 sits in both bands</strong> and the same forecast day can serve either leg. The original specification was action under 6 days. Separately, the &ldquo;covers action years&rdquo; column is a season-year set intersection: it records that both legs activated in the same season, not that readiness came first.</p></div>
  It is not tuned to precede activation:
       an action trigger may activate with no readiness phase ahead of it, which is accepted
       (decision 2026-08-27). The last column reports how often readiness did lead an
@@ -1031,7 +1030,7 @@ html { scroll-behavior:smooth; }
     <div class="tablewrap"><table class="ai" id="aiTable"><tr><td>loading…</td></tr></table></div>
     <p style="font-size:12px;color:var(--n7);line-height:1.6">
       <strong>Attribution &amp; caveats.</strong> EM-DAT is a floor (entry-criteria bias),
-      split to seasons by start month (Mar–Jun → Gu, Sep–Dec → Deyr); an event naming both
+      split to seasons by start month (March to June → Gu, September to December → Deyr); an event naming both
       rivers is counted under <em>both</em> rivers (not split; hover for deaths and the multi-river flag); events naming neither river (mostly flash floods elsewhere) are
       excluded. A CERF allocation naming neither river in its narrative is shown under
       both rivers and marked * (they are national riverine-flood responses). Impact
@@ -1379,7 +1378,7 @@ document.querySelectorAll("article h2, article h3").forEach(function (el) {
                        (dead ? "" : " ●") + "</td>"];
           SRC.forEach(function (s) {
             var v = r[s];
-            var txt = v ? v.rho.toFixed(2) + " / " + (v.lag > 0 ? "+" : "") + v.lag + "d" : "—";
+            var txt = v ? v.rho.toFixed(2) + " / " + (v.lag > 0 ? "+" : "") + v.lag + "d" : "n/a";
             cells.push('<td class="src-' + s + '"' + (selected.indexOf(s) >= 0 ? ' style="font-weight:700;color:' +
                        SRC_COLOR[s] + '"' : "") + ">" + txt + "</td>");
           });

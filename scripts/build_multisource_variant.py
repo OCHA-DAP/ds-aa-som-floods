@@ -1089,7 +1089,7 @@ def forecast_panel():
                 "threshold, so it can only be calibrated on the retrospective.")
     return (
         f"<p>Refitting the same rule on the forecast archives themselves, "
-        f"{use['years'][0]}&ndash;{use['years'][1]}, thresholds from 1-in-"
+        f"{use['years'][0]} to {use['years'][1]}, thresholds from 1-in-"
         f"{min(use['rps_available'])} to 1-in-{max(use['rps_available'])}.{excl}</p>"
         + data_table(["window", "source", "gauge threshold", "points that must agree",
                       "would have activated in"], rows)
@@ -1341,7 +1341,7 @@ SECTION_EDITS = {
     <p>The exception is instructive. Juba Deyr 2015 had Dollow crossing on 24 October and
       the other three between 10 and 13 November, 20 days later: two separate pulses
       rather than one flood wave. Same-day overlap never reached three, so the window did
-      not activate, which is the behaviour we want.</p>
+      not activate.</p>
     <div class="callout">
       <strong>What a tolerance window would change.</strong> If crossings within 5 days
       of each other counted together instead of requiring the same day, Juba Deyr would
@@ -1609,8 +1609,8 @@ stats_new = (
     '      <div class="stat"><span class="v">'
     f'{len(TRIGGER_STATIONS["juba"])} + {len(TRIGGER_STATIONS["shabelle"])}</span>'
     '<span class="l">points monitored, Juba and Shabelle</span></div>\n'
-    f'      <div class="stat"><span class="v">{READINESS_LEADS[0]}&ndash;{READINESS_LEADS[1]} d</span>'
-    '<span class="l">readiness lead time (action at 1&ndash;7 days)</span></div>\n'
+    f'      <div class="stat"><span class="v">{READINESS_LEADS[0]} to {READINESS_LEADS[1]} d</span>'
+    '<span class="l">readiness lead time (action at 1 to 7 days)</span></div>\n'
     '    </div>'
 )
 body = re.sub(r'<div class="stats">.*?\n\s*</div>', stats_new, body, count=1,
@@ -1637,7 +1637,7 @@ body = re.sub(
 body = body.replace("The multi-source trigger mechanism",
                     "Trigger mechanism: one model per window")
 body = re.sub(r"<title>.*?</title>",
-              "<title>Trigger mechanism: one model per window &mdash; Somalia "
+              "<title>Trigger mechanism: one model per window | Somalia "
               "Riverine Flood Trigger</title>", body, count=1, flags=re.S)
 body = body.replace(
     "</head>",
