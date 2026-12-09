@@ -204,7 +204,7 @@ for season in ("deyr", "gu"):
         rp, n = RULE[(river, season)]
         onset[river] = L.gauge_crossings(river, season, 3, span=SPAN)
         first1.setdefault(river, L.gauge_crossings(river, season, 3, n_req=1, span=SPAN))   # day the river's FIRST gauge crossed
-        sev_s[river] = set(L.gauge_crossings(river, season, L.SEVERE_RP, span=SPAN))
+        sev_s[river] = set(L.severe_onsets(river, season, span=SPAN))
         for mdl in fc:
             fc[mdl][river] = {y: v[0] for y, v in L.first_issue_dates(mdl, river, season, rp, n, span=SPAN, leads=(1, 7)).items()}
             fc_all.setdefault(mdl, {})[river] = all_issue_dates(mdl, river, season, rp, n, SPAN)
@@ -282,7 +282,7 @@ FADE = {int(k_): v for k_, v in lead_band["fade_share_of_day1"].items()}
 # window does not activate that season at 1-in-5 on its design record
 _BAND_OUT = ("deyr", 2020)
 _band_sev = {tuple(p) for p in lead_band["severe_season_list"]}
-assert _BAND_OUT in _band_sev and len(_band_sev) == lead_band["n_severe_seasons"], _band_sev
+assert len(_band_sev) == lead_band["n_severe_seasons"], _band_sev
 BAND = {}
 for k_, v in lead_band["bands"].items():
     _p = {tuple(p) for p in v["season_list"]}
@@ -502,7 +502,7 @@ _fh = ("<tr><th colspan='4'></th>"
 _fb = "".join("<tr>" + f"<td>{wname(r, s)}</td><td class='n'>{len(flood[(r, s)])}</td><td class='n'>{len(severe[(r, s)])}</td><td>{yl(severe[(r, s)])}</td>"
               + "".join(f"<td class='n'>{gap[(r, s, rp_)][0]} day{'' if gap[(r, s, rp_)][0] == '1' else 's'}</td>" for rp_ in (3, 5)) + "</tr>" for r, s in WINDOWS)
 add(f"<div class='tw'><table><thead>{_fh}</thead><tbody>{_fb}</tbody></table></div>")
-add(f"<p class=\"note\">Across both rivers there are {len(flood_pairs)} flood seasons, of which {len(severe_pairs)} are severe. Gauges are capped at bank full, so the largest floods record the same reading. A season in which only one gauge crosses does not count, as in Gu 2021 at Belet Weyne. The flood is dated from the day the second gauge crosses; the last two columns give the median number of days by which the river's first gauge crossed earlier.</p>")
+add(f"<p class=\"note\">Across both rivers there are {len(flood_pairs)} flood seasons, of which {len(severe_pairs)} are severe. {L.NOT_SEVERE_NOTE} Gauges are capped at bank full, so the largest floods record the same reading. A season in which only one gauge crosses does not count, as in Gu 2021 at Belet Weyne. The flood is dated from the day the second gauge crosses; the last two columns give the median number of days by which the river's first gauge crossed earlier.</p>")
 
 add(f"<h2>Which source, and why</h2><p>The sources were chosen in August 2026, on the Google model of the time. On that model GloFAS tracked the gauges more closely in Deyr (0.85 against 0.66) and Google in Gu (0.86 against 0.79). Google changed its model on 30 November 2026. The Google figures on this page are from the new model. {TRACK_TXT}</p><p>Three global models were considered. GEOGloWS runs 4 to 10 times too high on the Shabelle and has no forecast archive, and was not taken further. Google Flood Hub and GloFAS were compared with the SWALIM gauges on their own records of the past, Google's retrospective run and GloFAS's version 5 reanalysis, using only the seasons in which the gauge reached its own 1-in-3 level between 2000 and 2023 ({rp3t.n_flood_seasons.min()} to {rp3t.n_flood_seasons.max()} seasons per gauge). Both measures are Spearman correlations, which compare ranks rather than raw values, and both are shown as the median across the river's gauges; ranking needs at least four seasons, which leaves Dollow out of it.</p>"
     "<ul><li><b>Tracking</b> correlates the model's daily flow with the gauge's daily level over every day of those seasons, allowing the model to run ahead of or behind the gauge (the best fit was within ten days for every gauge). A value of 1 means the model rises and falls exactly with the gauge, and 0 means no relation.</li>"

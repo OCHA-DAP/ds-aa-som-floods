@@ -287,8 +287,9 @@ READINESS_MODEL = "glofas_v4"
 # 2026-12-07 (the forecast meets it 1 to 2 days sooner; Gu 2013 and Gu 2023 peak at 101 to 104 per
 # cent of the 1-in-5 levels at single stations, without three over on the same day).
 # Severe coverage is counted by season from 2026-12-08, the way activations are (a year severe in both
-# Gu and Deyr is two): this configuration reaches 8 of the 9 severe seasons of 1999 to 2023, and Deyr
-# 2020 is not reached. The history above counts severe years, as it was written.
+# Gu and Deyr is two). Deyr 2020 on the Shabelle is not counted as severe from 2026-12-09 (NOT_SEVERE
+# below), so this configuration reaches all 8 severe seasons of 1999 to 2023. The history above counts
+# severe years, as it was written.
 TRIGGER_CONFIG = {
     ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 5, "n_req": 3},
     ("juba", "deyr"): {"source": "glofas_v5", "rp": 4, "n_req": 3},
@@ -311,6 +312,14 @@ ENVELOPE_TARGET_RP = 3
 # activation rate it cannot catch every 1-in-3 flood, so it should catch the
 # worst ones.
 SEVERE_RP = 5
+# Seasons the two-gauge rule puts at the severe level that are not counted as severe (decided
+# 2026-12-09). Deyr 2020 on the Shabelle: Bulo Burti was over its 1-in-5 level, Jowhar's peak (5.30 m)
+# equals its 1-in-5 level and Belet Weyne (7.65 m) stayed under its own (7.78 m). It stays a flood
+# season (two gauges over their 1-in-3 level). (river, season, year)
+NOT_SEVERE = {("shabelle", "deyr", 2020)}
+# the sentence the pages carry wherever the severe seasons are defined
+NOT_SEVERE_NOTE = ("Deyr 2020 on the Shabelle is counted as a flood season, not a severe one: Bulo Burti was over its 1-in-5 level, "
+                   "Jowhar's peak equalled its own, and Belet Weyne stayed below.")
 
 TRIGGER_YEARS = (1999, 2023)
 BENCHMARK_RP = 3  # a flood season: two gauges over their own 1-in-3 level

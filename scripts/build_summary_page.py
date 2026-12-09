@@ -35,6 +35,7 @@ from src.constants import (  # noqa: E402
     BENCHMARK_RP,
     ENVELOPE_TARGET_RP,
     SEVERE_RP,
+    NOT_SEVERE_NOTE,
     REFERENCE_GAUGE,
     WINDOW_MODEL,
     SEASONS,
@@ -398,6 +399,7 @@ _act_pairs = {(s_, y_) for (r_, s_), ys_ in per_window.items() for y_ in ys_}
 assert len(_act_pairs) == adopted["fires"], (len(_act_pairs), adopted["fires"])
 SEV_SEASONS = (len(_sev_pairs & _act_pairs), len(_sev_pairs))
 assert _sev_pairs == _severe_seasons and SEV_SEASONS == (adopted["severe_caught"], adopted["n_severe"]), (SEV_SEASONS, adopted)
+SEV_REACH_TXT = f"all {SEV_SEASONS[1]}" if SEV_SEASONS[0] == SEV_SEASONS[1] else f"{SEV_SEASONS[0]} of the {SEV_SEASONS[1]}"
 data["severe_seasons"] = sorted(f"{s_} {y_}" for s_, y_ in _sev_pairs)
 data["severe_seasons_reached"] = SEV_SEASONS[0]
 data["frontier"] = frontier
@@ -1121,7 +1123,7 @@ HTML = f"""<!DOCTYPE html>
       either season, so the combined rate across all four windows is what the budget must
       be sized on. As configured it would have released {adopted['fires']} times in
       {env['n_years_in_span']} years, once every {adopted['env_rp']} years, reaching
-      {SEV_SEASONS[0]} of the {SEV_SEASONS[1]} severe seasons.</p>
+      {SEV_REACH_TXT} severe seasons. {NOT_SEVERE_NOTE}</p>
     <div class="callout warn">
       <strong>GEOGloWS is excluded from the adopted design.</strong> Its forecasts run
       below its own retrospective, so thresholds would have to be refitted on its

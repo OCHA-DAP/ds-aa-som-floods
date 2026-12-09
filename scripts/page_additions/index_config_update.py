@@ -80,8 +80,8 @@ for k in WIN:
 _sm = sorted(sev_pairs - act_pairs, key=lambda p_: (p_[1], p_[0]))
 _sev_def = "the seasons in which two or more of a river's gauges recorded a 1-in-5 or rarer level"
 sev_season_txt = (f"It reaches {len(sev_pairs & act_pairs)} of the {len(sev_pairs)} severe seasons, {_sev_def}: "
-                  + ", ".join(f"{s_.title()} {y_}" for s_, y_ in _sm) + (" is" if len(_sm) == 1 else " are") + " not reached."
-                  if _sm else f"It reaches all {len(sev_pairs)} severe seasons, {_sev_def}.")
+                  + ", ".join(f"{s_.title()} {y_}" for s_, y_ in _sm) + (" is" if len(_sm) == 1 else " are") + f" not reached. {L.NOT_SEVERE_NOTE}"
+                  if _sm else f"It reaches all {len(sev_pairs)} severe seasons, {_sev_def}. {L.NOT_SEVERE_NOTE}")
 
 # ------------------------------------------------------------------ headline tiles
 t, k1 = re.subn(r'(<span class="v vswap" data-alt="[^"]*">)1-in-[\d.]+(</span><span class="l">overall action return period \(either river\)</span>)',

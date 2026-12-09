@@ -41,6 +41,7 @@ from src.constants import (  # noqa: E402
     REFERENCE_GAUGE,
     WINDOW_MODEL,
     SEASONS,
+    NOT_SEVERE,
     SEVERE_RP,
     TRIGGER_CONFIG,
     TRIGGER_STATIONS,
@@ -107,7 +108,10 @@ def gauge_consensus_years(lv, river, season, rp, n_req=BENCH_GAUGES):
             continue
         for y in set(am[am >= level].index) & SPAN:
             counts[y] = counts.get(y, 0) + 1
-    return {y for y, n in counts.items() if n >= n_req}
+    out = {y for y, n in counts.items() if n >= n_req}
+    if rp == SEVERE_RP and n_req == BENCH_GAUGES:      # the severe list: seasons decided not severe are left out
+        out -= {y for r_, s_, y in NOT_SEVERE if (r_, s_) == (river, season)}
+    return out
 
 
 def benchmark_years_from_gauges(lv, flood_rp=3, severe_rp=SEVERE_RP):

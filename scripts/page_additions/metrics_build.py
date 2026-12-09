@@ -64,6 +64,7 @@ _universe_pairs = {(s_, y_) for s_ in ("gu", "deyr") for y_ in UNIVERSE}
 _order = lambda p_: (p_[1], p_[0])
 out["envelope"]["vs_severe_seasons"] = L.contingency(env_pairs, severe_pairs, _universe_pairs)
 out["envelope"]["vs_flood_seasons"] = L.contingency(env_pairs, flood_pairs, _universe_pairs)
+out["envelope"]["not_severe_note"] = L.NOT_SEVERE_NOTE
 out["envelope"]["severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs, key=_order)]
 out["envelope"]["missed_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs - env_pairs, key=_order)]
 out["envelope"]["activations_outside_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(env_pairs - severe_pairs, key=_order)]

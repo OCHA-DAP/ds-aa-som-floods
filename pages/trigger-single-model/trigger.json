@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08",
+ "generated": "2026-12-09",
  "conditions": {
   "stations": {
    "juba": [
@@ -53,9 +53,7 @@
     "n_years": 25,
     "env_rp": 3.2,
     "severe_caught": 8,
-    "severe_missed": [
-     "Deyr 2020"
-    ],
+    "severe_missed": [],
     "no_flood_years": [],
     "years": [
      2006,
@@ -66,7 +64,7 @@
      2020,
      2023
     ],
-    "n_severe": 9
+    "n_severe": 8
    },
    "windows": {
     "juba_gu": {
@@ -170,7 +168,6 @@
     "env_rp": 3.2,
     "severe_caught": 7,
     "severe_missed": [
-     "Deyr 2020",
      "Gu 2023"
     ],
     "no_flood_years": [],
@@ -184,7 +181,7 @@
      2020,
      2023
     ],
-    "n_severe": 9
+    "n_severe": 8
    },
    "windows": {
     "juba_gu": {
@@ -292,7 +289,6 @@
      "Deyr 2006",
      "Deyr 2014",
      "Gu 2018",
-     "Deyr 2020",
      "Gu 2023"
     ],
     "no_flood_years": [
@@ -307,7 +303,7 @@
      2020,
      2023
     ],
-    "n_severe": 9
+    "n_severe": 8
    },
    "windows": {
     "juba_gu": {
@@ -411,7 +407,6 @@
      "Deyr 2006",
      "Deyr 2014",
      "Gu 2018",
-     "Deyr 2020",
      "Gu 2023"
     ],
     "no_flood_years": [
@@ -426,7 +421,7 @@
      2020,
      2023
     ],
-    "n_severe": 9
+    "n_severe": 8
    },
    "windows": {
     "juba_gu": {
@@ -524,9 +519,7 @@
     "n_years": 25,
     "env_rp": 3.2,
     "severe_caught": 8,
-    "severe_missed": [
-     "Deyr 2020"
-    ],
+    "severe_missed": [],
     "no_flood_years": [],
     "years": [
      2006,
@@ -537,7 +530,7 @@
      2020,
      2023
     ],
-    "n_severe": 9
+    "n_severe": 8
    },
    "windows": {
     "juba_gu": {
@@ -646,7 +639,6 @@
      "Deyr 2006",
      "Deyr 2014",
      "Gu 2018",
-     "Deyr 2020",
      "Gu 2023"
     ],
     "no_flood_years": [
@@ -661,7 +653,7 @@
      2020,
      2023
     ],
-    "n_severe": 9
+    "n_severe": 8
    },
    "windows": {
     "juba_gu": {
@@ -1027,7 +1019,6 @@
   "Gu 2016",
   "Gu 2018",
   "Deyr 2019",
-  "Deyr 2020",
   "Gu 2020",
   "Deyr 2023",
   "Gu 2023"

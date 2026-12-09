@@ -155,7 +155,7 @@ skill = f"""    <h2>Skill scores beyond POD, FAR and F1</h2>
       <strong>Benchmark note.</strong> These tables use the two-gauge benchmark as the repo's
       code now computes it, with gauge levels fitted on 2000 to 2023. On that record there
       are {len(_sev_seasons)} severe seasons ({', '.join(_sev_seasons)}); Deyr 2008 is a flood season
-      but not a severe one. Earlier sections of this page were generated before the fit
+      but not a severe one. {metrics['envelope']['not_severe_note']} Earlier sections of this page were generated before the fit
       window was corrected; they count by year, and still count 2008 as severe and as the one miss.
       The activation years are the same in both; only the label on 2008 differs.
     </div>

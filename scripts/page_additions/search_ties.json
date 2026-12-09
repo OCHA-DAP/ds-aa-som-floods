@@ -9,7 +9,7 @@
   9,
   10
  ],
- "n_severe": 9,
+ "n_severe": 8,
  "severe_unit": "seasons",
  "adopted": {
   "models": [
@@ -19,36 +19,32 @@
   ],
   "scored": 73695,
   "in_range": 1108,
-  "ties": 48,
+  "ties": 36,
   "best": {
    "severe": 8,
    "no_flood": 0,
    "activations": 8,
    "rp": 3.2,
-   "severe_missed": [
-    "Deyr 2006",
-    "Deyr 2020",
-    "Gu 2023"
-   ],
+   "severe_missed": [],
    "severe_missed_all": []
   },
   "configured_among_ties": true,
   "sources": {
    "juba_gu": {
-    "google_grrr_2026_11": 37,
-    "glofas_v5": 11
-   },
-   "juba_deyr": {
-    "google_grrr_2026_11": 18,
-    "glofas_v5": 30
-   },
-   "shabelle_gu": {
-    "google_grrr_2026_11": 40,
+    "google_grrr_2026_11": 28,
     "glofas_v5": 8
    },
+   "juba_deyr": {
+    "google_grrr_2026_11": 9,
+    "glofas_v5": 27
+   },
+   "shabelle_gu": {
+    "google_grrr_2026_11": 32,
+    "glofas_v5": 4
+   },
    "shabelle_deyr": {
-    "google_grrr_2026_11": 30,
-    "glofas_v5": 18
+    "glofas_v5": 18,
+    "google_grrr_2026_11": 18
    }
   },
   "season_sets": [
@@ -64,36 +60,6 @@
      2006,
      2014,
      2019,
-     2023
-    ]
-   },
-   {
-    "n": 9,
-    "gu": [
-     2016,
-     2018,
-     2020,
-     2023
-    ],
-    "deyr": [
-     2014,
-     2019,
-     2020,
-     2023
-    ]
-   },
-   {
-    "n": 3,
-    "gu": [
-     2016,
-     2018,
-     2020
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2019,
-     2020,
      2023
     ]
    }
@@ -137,19 +103,19 @@
    },
    {
     "window": "shabelle_deyr",
-    "model": "google_grrr_2026_11",
-    "rp": 6,
+    "model": "glofas_v5",
+    "rp": 5,
     "n_req": 2,
     "n_of": 3,
     "years": [
+     2006,
      2014,
      2019,
-     2020,
      2023
     ]
    }
   ],
-  "first_distinct_years": 6
+  "first_distinct_years": 7
  },
  "all": {
   "models": [
@@ -160,37 +126,33 @@
   ],
   "scored": 113696,
   "in_range": 2266,
-  "ties": 48,
+  "ties": 36,
   "best": {
    "severe": 8,
    "no_flood": 0,
    "activations": 8,
    "rp": 3.2,
-   "severe_missed": [
-    "Deyr 2006",
-    "Deyr 2020",
-    "Gu 2023"
-   ],
+   "severe_missed": [],
    "severe_missed_all": []
   },
   "configured_among_ties": true,
   "sources": {
    "juba_gu": {
-    "google_grrr_2026_11": 26,
-    "geoglows": 11,
-    "glofas_v5": 11
-   },
-   "juba_deyr": {
-    "google_grrr_2026_11": 18,
-    "glofas_v5": 30
-   },
-   "shabelle_gu": {
-    "google_grrr_2026_11": 40,
+    "google_grrr_2026_11": 20,
+    "geoglows": 8,
     "glofas_v5": 8
    },
+   "juba_deyr": {
+    "google_grrr_2026_11": 9,
+    "glofas_v5": 27
+   },
+   "shabelle_gu": {
+    "google_grrr_2026_11": 32,
+    "glofas_v5": 4
+   },
    "shabelle_deyr": {
-    "google_grrr_2026_11": 30,
-    "glofas_v5": 18
+    "glofas_v5": 18,
+    "google_grrr_2026_11": 18
    }
   },
   "season_sets": [
@@ -206,36 +168,6 @@
      2006,
      2014,
      2019,
-     2023
-    ]
-   },
-   {
-    "n": 9,
-    "gu": [
-     2016,
-     2018,
-     2020,
-     2023
-    ],
-    "deyr": [
-     2014,
-     2019,
-     2020,
-     2023
-    ]
-   },
-   {
-    "n": 3,
-    "gu": [
-     2016,
-     2018,
-     2020
-    ],
-    "deyr": [
-     2006,
-     2014,
-     2019,
-     2020,
      2023
     ]
    }
@@ -279,19 +211,19 @@
    },
    {
     "window": "shabelle_deyr",
-    "model": "google_grrr_2026_11",
-    "rp": 6,
+    "model": "glofas_v5",
+    "rp": 5,
     "n_req": 2,
     "n_of": 3,
     "years": [
+     2006,
      2014,
      2019,
-     2020,
      2023
     ]
    }
   ],
-  "first_distinct_years": 6
+  "first_distinct_years": 7
  },
  "nogoogle": {
   "models": [
@@ -308,11 +240,9 @@
    "activations": 8,
    "rp": 3.2,
    "severe_missed": [
-    "Deyr 2020",
     "Gu 2023"
    ],
    "severe_missed_all": [
-    "Deyr 2020",
     "Gu 2023"
    ]
   },

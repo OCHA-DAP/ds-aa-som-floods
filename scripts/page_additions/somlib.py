@@ -12,6 +12,7 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
+from src.constants import NOT_SEVERE, NOT_SEVERE_NOTE  # noqa: E402
 from src.constants import (REFERENCE_GAUGE, SEASONS, SEVERE_RP, TRIGGER_CONFIG,  # noqa: E402
                            TRIGGER_STATIONS, TRIGGER_YEARS)
 from src.utils import weibull_level, weibull_threshold  # noqa: E402
@@ -181,10 +182,18 @@ def assessable_years(river, season, span=SPAN, min_days=30):
     return set(ok[ok >= BENCH_GAUGES].index) & set(span)
 
 
+def severe_onsets(river, season, span=SPAN):
+    """Year -> day the second gauge reached its 1-in-5 level, for the seasons counted as severe.
+    gauge_crossings(river, season, 5) keeps every season the gauges put at that level; the seasons in
+    src.constants.NOT_SEVERE are left out here."""
+    out = gauge_crossings(river, season, SEVERE_RP, span=span)
+    return {y: d for y, d in out.items() if (river, season, y) not in NOT_SEVERE}
+
+
 def benchmark(river, season, span=SPAN):
     """(flood years at two-gauge RP3, severe years at two-gauge RP5, assessable years)."""
     flood = set(gauge_crossings(river, season, 3, span=span))
-    severe = set(gauge_crossings(river, season, SEVERE_RP, span=span))
+    severe = set(severe_onsets(river, season, span=span))
     return flood, severe, assessable_years(river, season, span)
 
 

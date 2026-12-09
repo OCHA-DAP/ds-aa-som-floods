@@ -50,7 +50,7 @@ for river, season in L.WINDOWS:
     n_req = cfg["n_req"]
     flood, severe, ok = L.benchmark(river, season)
     onset3 = L.gauge_crossings(river, season, 3)
-    onset5 = L.gauge_crossings(river, season, 5)
+    onset5 = L.severe_onsets(river, season)       # the star and the 1-in-5 mark: severe seasons only
     rean = {m: L.first_crossing_dates(m, river, season, RP, n_req) for m in ("google_grrr_2026_11", "glofas_v5")}
     iss = {m: L.first_issue_dates(m, river, season, RP, n_req) for m in ("glofas_v4", "google_grrr_2026_11")}
     years = list(range(L.Y0, L.Y1 + 1))
