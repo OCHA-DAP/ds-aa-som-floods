@@ -278,8 +278,17 @@ assert track_season[("gu", "google_grrr_2026_11")] - track_season[("gu", "glofas
 rank_season = {(s_, m_): float(rp3c[rp3c.season == s_][m_].median()) for s_ in ("deyr", "gu") for m_ in ("google_grrr_2026_11", "glofas_v5")}
 lead_band = json.load(open(S / "lead_band_design.json"))
 FADE = {int(k_): v for k_, v in lead_band["fade_share_of_day1"].items()}
-BAND = {k_: (v["n_seasons"], v["severe_seasons"]) for k_, v in lead_band["bands"].items()}   # counted by season
-BAND_SPAN = lead_band["span"]; BAND_SEVERE = lead_band["n_severe_seasons"]
+# counted by season. Deyr 2020 is left out, as in the forecast replay (decided 2026-12-09): the Shabelle
+# window does not activate that season at 1-in-5 on its design record
+_BAND_OUT = ("deyr", 2020)
+_band_sev = {tuple(p) for p in lead_band["severe_season_list"]}
+assert _BAND_OUT in _band_sev and len(_band_sev) == lead_band["n_severe_seasons"], _band_sev
+BAND = {}
+for k_, v in lead_band["bands"].items():
+    _p = {tuple(p) for p in v["season_list"]}
+    assert (len(_p), len(_p & _band_sev)) == (v["n_seasons"], v["severe_seasons"]), k_
+    BAND[k_] = (len(_p - {_BAND_OUT}), len((_p & _band_sev) - {_BAND_OUT}))
+BAND_SPAN = lead_band["span"]; BAND_SEVERE = len(_band_sev - {_BAND_OUT})
 assert BAND_SPAN == [2003, 2023] and lead_band["fade_years"] == [2003, 2023], (BAND_SPAN, lead_band["fade_years"])
 assert 0.85 <= FADE[7] <= 0.92 and 0.68 <= FADE[12] <= 0.78, FADE
 assert BAND["1-7"][0] > BAND["8-12"][0] and BAND["1-7"][1] > BAND["8-12"][1], BAND
@@ -476,7 +485,7 @@ add(table(["Window", "Readiness rule, GloFAS forecast", f"Years reached, {min(RS
           [[c(wname(r, s)), c(f"{RULE[(r, s)][1]} of {4 if r == 'juba' else 3} gauges forecast over their own 1-in-{min(RULE[(r, s)][0], READINESS_RP_CAP)} level on the same day, {READINESS_LEADS[0]} to {READINESS_LEADS[1]} days ahead"), c(yl(ready_by_window[(r, s)]) if ready_by_window[(r, s)] else "none")] for r, s in WINDOWS]))
 add(table(["Readiness, GloFAS forecast", "Action"], [[c(rate_ready), c(rate_env)]]))
 add(f"<p class=\"note\">Return periods of the trigger, Weibull (years + 1) over activations. A year reached in both Gu and Deyr counts as two activations. Action: {n_act} activations in 25 years, 1999 to 2023. Readiness on the GloFAS forecast: {len(ready_pairs)} activations in the {len(RSPAN)} years of forecast archive at leads {READINESS_LEADS[0]} to {READINESS_LEADS[1]}, {min(RSPAN)} to {max(RSPAN)} ({pt(ready_pairs)}). No return period is given for the SWALIM alert route.</p>")
-add(f"<p><b>Why action stops at 7 days.</b> Google Flood Hub, the Gu source, forecasts up to 5 days after the day of issue, so the Gu windows read it 1 to 5 days ahead. GloFAS forecasts run longer, but the ensemble's high flows are lower at longer lead times. By day 7 they are about {round((1 - FADE[7]) * 100):d} per cent below the day-1 forecast, and by day 12 about {round((1 - FADE[12]) * 100):d} per cent below. On the GloFAS v4 reforecast run on all four windows at their own return periods (without the readiness cap) over the {BAND_SPAN[1] - BAND_SPAN[0] + 1} years its archive covers at both bands, {BAND_SPAN[0]} to {BAND_SPAN[1]}, the rule activated in {BAND['1-7'][0]} seasons at 1 to 7 days and in {BAND['8-12'][0]} seasons at 8 to 12 days; it reached {BAND['1-7'][1]} of the {BAND_SEVERE} severe seasons at 1 to 7 days and {BAND['8-12'][1]} at 8 to 12 days. Days 8 to 12 are used for readiness rather than action.</p>")
+add(f"<p><b>Why action stops at 7 days.</b> Google Flood Hub, the Gu source, forecasts up to 5 days after the day of issue, so the Gu windows read it 1 to 5 days ahead. GloFAS forecasts run longer, but the ensemble's high flows are lower at longer lead times. By day 7 they are about {round((1 - FADE[7]) * 100):d} per cent below the day-1 forecast, and by day 12 about {round((1 - FADE[12]) * 100):d} per cent below. On the GloFAS v4 reforecast run on all four windows at their own return periods (without the readiness cap) over the {BAND_SPAN[1] - BAND_SPAN[0] + 1} years its archive covers at both bands, {BAND_SPAN[0]} to {BAND_SPAN[1]}, the rule activated in {BAND['1-7'][0]} seasons at 1 to 7 days and in {BAND['8-12'][0]} seasons at 8 to 12 days; it reached {BAND['1-7'][1]} of the {BAND_SEVERE} severe seasons at 1 to 7 days and {BAND['8-12'][1]} at 8 to 12 days. Deyr 2020 is not counted: the Shabelle window does not activate that season at 1-in-5 on its design record. Days 8 to 12 are used for readiness rather than action.</p>")
 
 add("<h2>What counts as a flood</h2><p>The trigger is scored against the SWALIM gauge record. A river has a flood season when two of its gauges reach their own 1-in-3 level, and a severe season when two reach their 1-in-5 level. Each gauge's levels are fitted on its own record from 2000 to 2023.</p>")
 gap = {}

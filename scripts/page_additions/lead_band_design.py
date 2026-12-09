@@ -60,6 +60,7 @@ for name, leads in (("1-7", (1, 7)), ("8-12", (8, 12)), ("1-12", (1, 12))):
     u = set().union(*(set(v) for v in per.values()))
     pairs = {(k.split("_")[1], y) for k, v in per.items() for y in v}
     out["bands"][name] = score(u) | {"windows": per, "n_seasons": len(pairs), "severe_seasons": len(pairs & severe_pairs),
+                                     "season_list": [[s, int(y)] for s, y in sorted(pairs, key=lambda p: (p[1], p[0]))],
                                      "missed_severe_seasons": [f"{s.title()} {y}" for s, y in sorted(severe_pairs - pairs, key=lambda p: (p[1], p[0]))]}
     print(f"    by season: {len(pairs)} activations, severe {len(pairs & severe_pairs)} of {len(severe_pairs)}, missed {out['bands'][name]['missed_severe_seasons']}")
     print(f"leads {name:5}: {len(u):2d} activations, 1-in-{22 / max(len(u), 1):.1f}, severe {len(u & severe)} of {len(severe)}, no-flood {sorted(u - flood)}, missed severe {sorted(severe - u)}")
@@ -79,4 +80,5 @@ out["fade_years"] = [int(both.issued_time.dt.year.min()), int(both.issued_time.d
 out["fade_share_of_day1"] = {int(ld): round(float(share[ld].median()), 3) for ld in share.columns}
 print("fade (median station share of day-1 98th percentile):", out["fade_share_of_day1"])
 out["n_severe_seasons"] = len(severe_pairs)
+out["severe_season_list"] = [[s, int(y)] for s, y in sorted(severe_pairs, key=lambda p: (p[1], p[0]))]
 json.dump(out, open(SCRATCH / "lead_band_design.json", "w"), indent=1)
