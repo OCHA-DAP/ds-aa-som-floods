@@ -181,10 +181,9 @@
       -13,
       -14,
       -15,
-      -16,
-      -17
+      -16
      ],
-     "n_issues": 31
+     "n_issues": 30
     },
     "glofas_v4": {
      "kind": "before",
@@ -218,11 +217,12 @@
     "first_gauge_before": 20,
     "google_grrr_2026_11": {
      "kind": "after",
-     "text": "5 d after",
+     "text": "4 d after",
      "river": "Juba",
-     "when": "30 Oct",
-     "lead": -5,
+     "when": "29 Oct",
+     "lead": -4,
      "all_leads": [
+      -4,
       -5,
       -6,
       -7,
@@ -251,8 +251,7 @@
       -30,
       -31,
       -32,
-      -33,
-      -34
+      -33
      ],
      "n_issues": 30
     },
@@ -423,10 +422,9 @@
       -23,
       -24,
       -25,
-      -26,
-      -27
+      -26
      ],
-     "n_issues": 20
+     "n_issues": 19
     },
     "glofas_v4": {
      "kind": "after",
@@ -562,10 +560,9 @@
       -28,
       -29,
       -30,
-      -31,
-      -32
+      -31
      ],
-     "n_issues": 26
+     "n_issues": 25
     },
     "glofas_v4": {
      "kind": "after",
@@ -651,11 +648,12 @@
     "first_gauge_before": 19,
     "google_grrr_2026_11": {
      "kind": "before",
-     "text": "2 d before",
+     "text": "3 d before",
      "river": "Juba",
-     "when": "6 May",
-     "lead": 2,
+     "when": "5 May",
+     "lead": 3,
      "all_leads": [
+      3,
       2,
       1,
       0,
@@ -669,7 +667,7 @@
       -8,
       -9
      ],
-     "n_issues": 12
+     "n_issues": 13
     },
     "glofas_v4": {
      "kind": "before",
@@ -682,7 +680,7 @@
      ],
      "n_issues": 1
     },
-    "first": "GloFAS v4"
+    "first": "tie"
    }
   ]
  },
@@ -725,7 +723,7 @@
    },
    "head_to_head": {
     "google_grrr_2026_11": 3,
-    "glofas_v4": 2
+    "glofas_v4": 1
    },
    "n_both": 5,
    "n": 8,

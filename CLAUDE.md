@@ -9,7 +9,7 @@ site under `pages/`) and, since September 2026, the daily **monitoring pipeline*
 `TRIGGER_CONFIG` is the adopted mechanism: four river-season windows, one source and one rule
 each. Gu (Mar–May) on Google Flood Hub, Deyr (Oct–Dec) on GloFAS; Juba needs 3 of 4 points over
 their own return-period level on the same forecast day, Shabelle 2 of 3. Any window reaching its trigger
-releases the allocation. Action reads leads 1–7 d on the window's source; readiness reads GloFAS
+releases the allocation. Action reads leads 1–7 d on GloFAS and 1–5 d on Google (the days its live feed serves); readiness reads GloFAS
 at leads 8–12 d for every window (`src/monitoring/config.py: READINESS_RULES`). Design pages:
 `pages/trigger-single-model/summary.html` (summary) and `pages/trigger-single-model/` (analysis).
 
@@ -107,7 +107,16 @@ The v5 reanalysis levels for both seasons are already in `src/monitoring/thresho
   The Gu levels for Dollow in `src/monitoring/thresholds.json` are fitted on the main-stem gauge's
   retrospective, and the processed Google tables on blob carry that gauge since 2026-09-15. The trigger
   pages (feat/multisource-trigger) still show the old gauge's Dollow numbers until they are rebuilt.
-- Google's live horizon is issue−2 … issue+5 days, so the action leg reads Google at leads 1–5.
+- **Google points (2026-12-09).** Each trigger station reads the main-river Google point closest to its
+  SWALIM gauge among those the API serves (`grrr_gauge_id` in `src/constants.py`; distances in the
+  `Station` docstring). Luuq, Bardheere, Bualle, Bulo Burti and Jowhar moved that day from the basin
+  containing the GloFAS cell centre; Dollow and Belet Weyne were already the closest. After changing a
+  point: `scripts/google_model_update.py fetch`, copy the two `*_google_grrr_2026_11.parquet` tables into
+  the checkout's own `data/processed/`, refit with `scripts/build_monitoring_thresholds.py --source
+  google_grrr_2026_11`, and rebuild the pages. The earlier model's tables (`*_google_grrr.parquet`) and
+  `src/monitoring/google_hindsight_seed.json` (22 November to 2 December 2026) are at the earlier points.
+- Google's live horizon is issue−2 … issue+5 days, so the action leg reads Google at leads 1–5. (One issue,
+  9 December 2026 09:29 UTC, ran issue−1 … issue+6.)
 - SWALIM moderate flood risk alerts (readiness) are **not automated**; emails and the page point
   readers to FAO SWALIM.
 

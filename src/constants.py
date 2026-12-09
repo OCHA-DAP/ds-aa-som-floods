@@ -27,8 +27,16 @@ class Station:
     duplicates. Drainage areas increase monotonically downstream on both
     rivers, which is the check that catches tributary mis-snaps.
 
-    grrr_gauge_id is "hybas_" + the HydroBASINS Africa level-12 basin
-    containing the point (polygon containment, so no snapping issue).
+    grrr_gauge_id is "hybas_" + a HydroBASINS Africa level-12 basin. For the
+    seven trigger points it is the basin whose outlet is the main-river point
+    closest to the SWALIM gauge among those the Flood Forecasting API serves
+    (set 2026-12-09: Luuq 4.9 km, Bardheere 0.6, Bualle 3.3, Bulo Burti 0.6,
+    Jowhar 3.3, Belet Weyne 3.3, Dollow 8.0). Until then Luuq, Bardheere,
+    Bualle, Bulo Burti and Jowhar read the basin containing the lat/lon above
+    (hybas_1122050700, 1121087010, 1121116000, 1121049060, 1122059030), whose
+    outlets are 5.6 to 16.7 km from the gauges; the earlier model's tables
+    (data/processed/*_google_grrr.parquet) were downloaded at those ids. For
+    the other points it is the basin containing the point.
 
     swalim_code links to the SNRFA gauge where identified; None where the
     point has no confirmed gauge (its observed levels cannot be joined).
@@ -52,11 +60,11 @@ STATIONS = {
         "sh001"
     ),
     "bulo_burti": Station(
-        "Bulo Burti", "shabelle", 3.825, 45.575, 110858761, "hybas_1121049060",
+        "Bulo Burti", "shabelle", 3.825, 45.575, 110858761, "hybas_1121047660",
         "sh002"
     ),
     "jowhar": Station(
-        "Jowhar", "shabelle", 2.775, 45.525, 110794493, "hybas_1122059030",
+        "Jowhar", "shabelle", 2.775, 45.525, 110794493, "hybas_1122058380",
         "sh004",
         note="shares GEOGloWS reach 110794493 (115 km long) with "
              "mahadey_weyne and shabelle_04 — identical GEOGloWS series",
@@ -89,14 +97,14 @@ STATIONS = {
     ),
     # ---- Juba, upstream to downstream (canonical set of 8) ----
     "luuq": Station(
-        "Luuq", "juba", 3.725, 42.525, 110835148, "hybas_1122050700", "jb001"
+        "Luuq", "juba", 3.725, 42.525, 110835148, "hybas_1121048920", "jb001"
     ),
     "bardheere": Station(
-        "Bardheere", "juba", 2.325, 42.225, 110673811, "hybas_1121087010",
+        "Bardheere", "juba", 2.325, 42.225, 110673811, "hybas_1121086680",
         "jb002"
     ),
     "bualle": Station(
-        "Bualle", "juba", 1.225, 42.575, 110547888, "hybas_1121116000", "jb010"
+        "Bualle", "juba", 1.225, 42.575, 110547888, "hybas_1121114250", "jb010"
     ),
     "kaitoi": Station(
         "Kaitoi", "juba", 0.775, 42.675, 110494108, "hybas_1121127010", "jb004"
@@ -219,8 +227,8 @@ ALL_TRIGGER_STATIONS = [s for v in TRIGGER_STATIONS.values() for s in v]
 # 07 and 10 read it. The adopted design is TRIGGER_CONFIG below.
 RIVER_MODEL = {"juba": "google_grrr", "shabelle": "glofas_v5"}
 
-# Google's forecast horizon is 7 days, so the 8-12 day readiness leg cannot run
-# on it. Readiness therefore runs on GloFAS, whose reforecast covers those
+# Google's live feed serves the day of issue and the five days after it, so the
+# 8-12 day readiness leg cannot run on it. Readiness therefore runs on GloFAS, whose reforecast covers those
 # leads, against the same reanalysis levels as the action leg
 # (src/monitoring/config.py READINESS_RULES).
 READINESS_MODEL = "glofas_v4"

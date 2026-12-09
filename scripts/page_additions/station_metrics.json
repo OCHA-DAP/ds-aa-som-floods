@@ -125,8 +125,8 @@
   "season": "Deyr",
   "model": "Google",
   "adopted": false,
-  "rho": 0.89,
-  "lag_days": 0,
+  "rho": 0.9,
+  "lag_days": 1,
   "gauge_years": 23,
   "gauge_level_rp3": 5.3,
   "gauge_level_rp5": 5.868948202238297,
@@ -141,12 +141,12 @@
   },
   "rp5": {
    "gauge_events": 4,
-   "hits": 2,
-   "misses": 2,
-   "false_alarms": 3,
-   "POD": 0.5,
-   "FAR": 0.6,
-   "CSI": 0.2857142857142857
+   "hits": 1,
+   "misses": 3,
+   "false_alarms": 4,
+   "POD": 0.25,
+   "FAR": 0.8,
+   "CSI": 0.125
   }
  },
  {
@@ -186,7 +186,7 @@
   "model": "Google",
   "adopted": true,
   "rho": 0.89,
-  "lag_days": -4,
+  "lag_days": -3,
   "gauge_years": 22,
   "gauge_level_rp3": 5.231665800369601,
   "gauge_level_rp5": 5.637159836958929,
@@ -245,7 +245,7 @@
   "season": "Deyr",
   "model": "Google",
   "adopted": false,
-  "rho": 0.85,
+  "rho": 0.86,
   "lag_days": 0,
   "gauge_years": 23,
   "gauge_level_rp3": 9.000000000000002,

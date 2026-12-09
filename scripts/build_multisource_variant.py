@@ -711,7 +711,7 @@ def draw_window_scores_fc(path):
         ax.set_title({"POD": "POD: SEVERE seasons reached",
                       "FAR": "FAR: activations with no RP3 flood",
                       "F1": "F1"}[met] + "\n(dark = better)", fontsize=10)
-    fig.suptitle("The swap test on the forecasts, leads 1-7: reanalysis-fitted "
+    fig.suptitle("The swap test on the forecasts, leads 1 to 7 (Google 1 to 5): reanalysis-fitted "
                  "thresholds, forecast crossings, common covered years",
                  x=0.05, ha="left", fontweight="bold", fontsize=11.5, color=INK)
     fig.subplots_adjust(wspace=0.06, top=0.82)
@@ -1009,7 +1009,7 @@ def glance_table():
                     if "rp" in rda else "-")
             + "</tr>"
         )
-    head = ("<th>window</th><th>action trigger (leads 1-7 d)</th><th>leg RP</th>"
+    head = ("<th>window</th><th>action trigger (leads 1 to 7 d, Google 1 to 5 d)</th><th>leg RP</th>"
             "<th>readiness (leads "
             f"{READINESS_LEADS[0]}-{READINESS_LEADS[1]} d)</th><th>readiness RP</th>")
     return ('<div class="tablewrap">\n<table class="data">\n'
@@ -1251,7 +1251,8 @@ OPERATIONAL_TABLE_TOKEN = data_table(
         (
             WLABEL[k],
             f"{NICE[w['source']]} reanalysis",
-            (f"{NICE[w['source']]} forecasts, leads 1-7"
+            (f"{NICE[w['source']]} forecasts, leads "
+             + ("1 to 5" if w["source"] == google_archive.GOOGLE_ARCHIVE else "1 to 7")
              if w["source"] in FC_MODELS
              else f"{NICE[w['source']]} operationally; lead-time evidence from "
                   f"{NICE['glofas_v4']}"),
@@ -1610,7 +1611,7 @@ stats_new = (
     f'{len(TRIGGER_STATIONS["juba"])} + {len(TRIGGER_STATIONS["shabelle"])}</span>'
     '<span class="l">points monitored, Juba and Shabelle</span></div>\n'
     f'      <div class="stat"><span class="v">{READINESS_LEADS[0]} to {READINESS_LEADS[1]} d</span>'
-    '<span class="l">readiness lead time (action at 1 to 7 days)</span></div>\n'
+    '<span class="l">readiness lead time (action at 1 to 7 days, Google 1 to 5)</span></div>\n'
     '    </div>'
 )
 body = re.sub(r'<div class="stats">.*?\n\s*</div>', stats_new, body, count=1,

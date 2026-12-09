@@ -859,7 +859,7 @@ tiles = [
         "",
     ),
     (f"{n_juba} + {n_shab}", "gauges monitored: Juba and Shabelle", ""),
-    ("7 days", f"lead time | sources: {model_tile}", ""),
+    ("5 to 7 days", "lead time: Google 5 days (Gu), GloFAS 7 days (Deyr)", ""),
 ]
 tiles_html = "\n".join(
     f'      <div class="stat{" " + c if c else ""}"><span class="v">{esc(v)}</span>\n'
@@ -978,7 +978,7 @@ basis_panels = (
     "      </div>\n"
     '      <div class="panel" id="basis-fc">\n'
     "        <p>The same gauge events, but each product scored on its own forecast "
-    "archive: the ensemble median at leads 1 to 7, with thresholds fitted on that "
+    "archive: the ensemble median at leads 1 to 7 (1 to 5 for Google, the days its live feed serves), with thresholds fitted on that "
     "forecast series rather than inherited from a retrospective. Only two products can "
     "be tested this way. GloFAS v5 publishes no reforecast, and GEOGloWS's forecasts "
     "run below its own retrospective, so a retrospective-fitted threshold would not "
@@ -1102,7 +1102,7 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">8</span>Forecast correlation</h2>
     <p>The same test on the forecasts rather than the hindsight simulations, leads 1 to
-      7.</p>
+      7 (1 to 5 for Google).</p>
 {figure("forecast")}
 
     <h2><span class="num">9</span>Selected stations</h2>

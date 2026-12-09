@@ -39,7 +39,7 @@
   "bulo_burti|google_grrr_2026_11": {
    "3": 1.6,
    "4": 1.56,
-   "5": 1.49,
+   "5": 1.5,
    "6": 1.52
   },
   "bulo_burti|geoglows": {
@@ -62,8 +62,8 @@
   },
   "luuq|google_grrr_2026_11": {
    "3": 0.79,
-   "4": 0.78,
-   "5": 0.82,
+   "4": 0.79,
+   "5": 0.83,
    "6": 0.79
   },
   "luuq|geoglows": {
@@ -150,9 +150,9 @@
    "station": "luuq",
    "source": "google_grrr_2026_11",
    "n_events": 8,
-   "POD": 0.5,
-   "FAR": 0.56,
-   "F1": 0.47
+   "POD": 0.38,
+   "FAR": 0.67,
+   "F1": 0.35
   },
   {
    "station": "luuq",
@@ -762,9 +762,9 @@
    "station": "jowhar",
    "source": "google_grrr_2026_11",
    "n_events": 10,
-   "POD": 0.4,
-   "FAR": 0.43,
-   "F1": 0.47
+   "POD": 0.3,
+   "FAR": 0.57,
+   "F1": 0.35
   },
   {
    "station": "jowhar",

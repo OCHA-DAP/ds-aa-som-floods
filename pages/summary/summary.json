@@ -278,8 +278,8 @@
    "river": "juba",
    "source": "google_grrr_2026_11",
    "n_events": 8,
-   "POD": 0.5,
-   "FAR": 0.56
+   "POD": 0.38,
+   "FAR": 0.67
   },
   {
    "station": "luuq",
@@ -471,12 +471,6 @@
  ],
  "severe_seasons_reached": 8,
  "frontier": [
-  {
-   "env_rp": 5.2,
-   "fires": 5,
-   "severe_caught": 5,
-   "no_flood_years": 0
-  },
   {
    "env_rp": 4.3,
    "fires": 6,
@@ -930,7 +924,7 @@
    "source": "google_grrr_2026_11",
    "n_events": 3,
    "POD": 0.67,
-   "FAR": 0.33
+   "FAR": 0.5
   },
   {
    "station": "bardheere",
@@ -993,7 +987,7 @@
    "river": "shabelle",
    "source": "google_grrr_2026_11",
    "n_events": 9,
-   "POD": 0.33,
+   "POD": 0.44,
    "FAR": 0.0
   },
   {
@@ -1010,7 +1004,7 @@
    "source": "google_grrr_2026_11",
    "n_events": 5,
    "POD": 0.2,
-   "FAR": 0.75
+   "FAR": 0.67
   }
  ],
  "figures": [
@@ -1026,7 +1020,7 @@
   "skill",
   "thresholds"
  ],
- "n_tied_assignments": 12,
+ "n_tied_assignments": 6,
  "no_google": {
   "envelope": {
    "fires": 8,
