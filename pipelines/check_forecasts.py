@@ -1,10 +1,11 @@
 """Step 1 of the daily run: fetch today's forecasts and store them.
 
 - GloFAS operational ensemble at the seven trigger points (EWDS), with the
-  system-version guard: the run fails if EWDS has retired v4 to the legacy
-  list or the GRIB process identifiers changed, unless
-  ALLOW_VERSION_MISMATCH=true. Applying the frozen v4 thresholds to a v5
-  forecast would be wrong, so failing loudly is the safe default.
+  system-version guard: the run fails if EWDS lists the version the pipeline
+  reads (config.GLOFAS_OPERATIONAL) under Legacy versions or the GRIB process
+  identifiers changed, unless ALLOW_VERSION_MISMATCH=true. Applying one
+  version's thresholds to another version's forecast would be wrong, so
+  failing loudly is the safe default.
 - Google Flood Hub at the seven trigger points (Dollow reads the Juba
   main-stem gauge hybas_1121039440 since 2026-09-15; the design's Dawa-branch
   gauge is not in the operational feed). Since Google's model change of
@@ -113,10 +114,10 @@ def main():
                              f"{', '.join(blind)} read Google. Set GOOGLE_PAUSED to False to monitor them.")
 
     version = etl.check_glofas_version()
-    print(f"EWDS legacy versions: {version['legacy_versions']}")
-    if version["v4_retired"] and cfg.GLOFAS_OPERATIONAL == "glofas_v4":
-        msg = ("EWDS now lists a version_4 entry under Legacy Versions: the operational "
-               "forecast has moved on. Set the repo variable GLOFAS_OPERATIONAL=glofas_v5 "
+    print(f"EWDS operational versions: {version['operational_versions']}; legacy versions: {version['legacy_versions']}")
+    if version["retired"]:
+        msg = (f"EWDS now lists {version['configured']} under Legacy versions: the operational "
+               f"forecast has moved on from {cfg.GLOFAS_OPERATIONAL} "
                "(runbook: CLAUDE.md, 'Switching GloFAS version').")
         if not env_flag("ALLOW_VERSION_MISMATCH", False):
             raise SystemExit("ERROR: " + msg)
