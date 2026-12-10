@@ -1,0 +1,360 @@
+{
+ "rps": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "n_severe": 8,
+ "severe_unit": "seasons",
+ "adopted": {
+  "models": [
+   "google_grrr_2026_11",
+   "glofas_v5",
+   "glofas_v4"
+  ],
+  "scored": 69632,
+  "in_range": 824,
+  "ties": 24,
+  "best": {
+   "severe": 8,
+   "no_flood": 0,
+   "activations": 8,
+   "rp": 3.2,
+   "severe_missed": [],
+   "severe_missed_all": []
+  },
+  "configured_among_ties": true,
+  "sources": {
+   "juba_gu": {
+    "google_grrr_2026_11": 18,
+    "glofas_v5": 6
+   },
+   "juba_deyr": {
+    "glofas_v5": 24
+   },
+   "shabelle_gu": {
+    "google_grrr_2026_11": 24
+   },
+   "shabelle_deyr": {
+    "google_grrr_2026_11": 16,
+    "glofas_v5": 8
+   }
+  },
+  "season_sets": [
+   {
+    "n": 24,
+    "gu": [
+     2016,
+     2018,
+     2020,
+     2023
+    ],
+    "deyr": [
+     2006,
+     2014,
+     2019,
+     2023
+    ]
+   }
+  ],
+  "first": [
+   {
+    "window": "juba_gu",
+    "model": "google_grrr_2026_11",
+    "rp": 5,
+    "n_req": 3,
+    "n_of": 4,
+    "years": [
+     2016,
+     2018,
+     2020
+    ]
+   },
+   {
+    "window": "juba_deyr",
+    "model": "glofas_v5",
+    "rp": 4,
+    "n_req": 3,
+    "n_of": 4,
+    "years": [
+     2006,
+     2023
+    ]
+   },
+   {
+    "window": "shabelle_gu",
+    "model": "google_grrr_2026_11",
+    "rp": 6,
+    "n_req": 2,
+    "n_of": 3,
+    "years": [
+     2016,
+     2018,
+     2020,
+     2023
+    ]
+   },
+   {
+    "window": "shabelle_deyr",
+    "model": "google_grrr_2026_11",
+    "rp": 7,
+    "n_req": 2,
+    "n_of": 3,
+    "years": [
+     2014,
+     2019,
+     2023
+    ]
+   }
+  ],
+  "first_distinct_years": 7
+ },
+ "all": {
+  "models": [
+   "google_grrr_2026_11",
+   "glofas_v5",
+   "glofas_v4",
+   "geoglows"
+  ],
+  "scored": 108528,
+  "in_range": 1925,
+  "ties": 24,
+  "best": {
+   "severe": 8,
+   "no_flood": 0,
+   "activations": 8,
+   "rp": 3.2,
+   "severe_missed": [],
+   "severe_missed_all": []
+  },
+  "configured_among_ties": true,
+  "sources": {
+   "juba_gu": {
+    "google_grrr_2026_11": 9,
+    "geoglows": 9,
+    "glofas_v5": 6
+   },
+   "juba_deyr": {
+    "glofas_v5": 24
+   },
+   "shabelle_gu": {
+    "google_grrr_2026_11": 24
+   },
+   "shabelle_deyr": {
+    "google_grrr_2026_11": 16,
+    "glofas_v5": 8
+   }
+  },
+  "season_sets": [
+   {
+    "n": 24,
+    "gu": [
+     2016,
+     2018,
+     2020,
+     2023
+    ],
+    "deyr": [
+     2006,
+     2014,
+     2019,
+     2023
+    ]
+   }
+  ],
+  "first": [
+   {
+    "window": "juba_gu",
+    "model": "google_grrr_2026_11",
+    "rp": 5,
+    "n_req": 3,
+    "n_of": 4,
+    "years": [
+     2016,
+     2018,
+     2020
+    ]
+   },
+   {
+    "window": "juba_deyr",
+    "model": "glofas_v5",
+    "rp": 4,
+    "n_req": 3,
+    "n_of": 4,
+    "years": [
+     2006,
+     2023
+    ]
+   },
+   {
+    "window": "shabelle_gu",
+    "model": "google_grrr_2026_11",
+    "rp": 6,
+    "n_req": 2,
+    "n_of": 3,
+    "years": [
+     2016,
+     2018,
+     2020,
+     2023
+    ]
+   },
+   {
+    "window": "shabelle_deyr",
+    "model": "google_grrr_2026_11",
+    "rp": 7,
+    "n_req": 2,
+    "n_of": 3,
+    "years": [
+     2014,
+     2019,
+     2023
+    ]
+   }
+  ],
+  "first_distinct_years": 7
+ },
+ "nogoogle": {
+  "models": [
+   "glofas_v5",
+   "glofas_v4",
+   "geoglows"
+  ],
+  "scored": 29172,
+  "in_range": 704,
+  "ties": 10,
+  "best": {
+   "severe": 7,
+   "no_flood": 0,
+   "activations": 8,
+   "rp": 3.2,
+   "severe_missed": [
+    "Gu 2023"
+   ],
+   "severe_missed_all": [
+    "Gu 2023"
+   ]
+  },
+  "configured_among_ties": null,
+  "sources": {
+   "juba_gu": {
+    "glofas_v5": 5,
+    "geoglows": 5
+   },
+   "juba_deyr": {
+    "glofas_v5": 8,
+    "glofas_v4": 2
+   },
+   "shabelle_gu": {
+    "glofas_v5": 7,
+    "glofas_v4": 3
+   },
+   "shabelle_deyr": {
+    "glofas_v5": 10
+   }
+  },
+  "season_sets": [
+   {
+    "n": 6,
+    "gu": [
+     2010,
+     2016,
+     2018,
+     2020
+    ],
+    "deyr": [
+     2006,
+     2014,
+     2019,
+     2023
+    ]
+   },
+   {
+    "n": 2,
+    "gu": [
+     2005,
+     2016,
+     2018,
+     2020
+    ],
+    "deyr": [
+     2006,
+     2014,
+     2019,
+     2023
+    ]
+   },
+   {
+    "n": 2,
+    "gu": [
+     2016,
+     2018,
+     2020
+    ],
+    "deyr": [
+     2006,
+     2014,
+     2017,
+     2019,
+     2023
+    ]
+   }
+  ],
+  "first": [
+   {
+    "window": "juba_gu",
+    "model": "glofas_v5",
+    "rp": 5,
+    "n_req": 2,
+    "n_of": 4,
+    "years": [
+     2010,
+     2016,
+     2018,
+     2020
+    ]
+   },
+   {
+    "window": "juba_deyr",
+    "model": "glofas_v5",
+    "rp": 4,
+    "n_req": 3,
+    "n_of": 4,
+    "years": [
+     2006,
+     2023
+    ]
+   },
+   {
+    "window": "shabelle_gu",
+    "model": "glofas_v5",
+    "rp": 7,
+    "n_req": 2,
+    "n_of": 3,
+    "years": [
+     2016,
+     2020
+    ]
+   },
+   {
+    "window": "shabelle_deyr",
+    "model": "glofas_v5",
+    "rp": 5,
+    "n_req": 2,
+    "n_of": 3,
+    "years": [
+     2006,
+     2014,
+     2019,
+     2023
+    ]
+   }
+  ],
+  "first_distinct_years": 8
+ }
+}

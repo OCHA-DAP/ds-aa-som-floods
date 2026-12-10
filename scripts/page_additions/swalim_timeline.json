@@ -94,9 +94,9 @@
   "river": "Shabelle",
   "model": "Google",
   "swalim_first": null,
-  "trigger": "2016-05-12",
+  "trigger": "2016-05-15",
   "v4_issue": "2016-05-08",
-  "vs_trigger": "no SWALIM bulletin; Google 12 May",
+  "vs_trigger": "no SWALIM bulletin; Google 15 May",
   "vs_v4": ""
  },
  {
@@ -104,9 +104,9 @@
   "river": "Juba",
   "model": "Google",
   "swalim_first": "2020-04-27",
-  "trigger": "2020-04-29",
+  "trigger": "2020-05-04",
   "v4_issue": "2020-05-01",
-  "vs_trigger": "SWALIM 2 d before Google",
+  "vs_trigger": "SWALIM 7 d before Google",
   "vs_v4": ""
  },
  {
@@ -114,9 +114,9 @@
   "river": "Shabelle",
   "model": "Google",
   "swalim_first": "2020-04-27",
-  "trigger": "2020-04-30",
+  "trigger": "2020-05-09",
   "v4_issue": null,
-  "vs_trigger": "SWALIM 3 d before Google",
+  "vs_trigger": "SWALIM 12 d before Google",
   "vs_v4": ""
  },
  {
@@ -144,9 +144,9 @@
   "river": "Shabelle",
   "model": "Google",
   "swalim_first": "2023-05-08",
-  "trigger": null,
+  "trigger": "2023-05-09",
   "v4_issue": null,
-  "vs_trigger": "SWALIM only; Google never crossed",
+  "vs_trigger": "SWALIM 1 d before Google",
   "vs_v4": ""
  },
  {
@@ -154,9 +154,9 @@
   "river": "Juba",
   "model": "Google",
   "swalim_first": "2024-05-09",
-  "trigger": "n/a",
+  "trigger": "2024-05-10",
   "v4_issue": "2024-05-05",
-  "vs_trigger": "Google record ends 2023",
+  "vs_trigger": "SWALIM 1 d before Google",
   "vs_v4": ""
  },
  {
@@ -164,9 +164,9 @@
   "river": "Shabelle",
   "model": "Google",
   "swalim_first": "2024-04-19",
-  "trigger": "n/a",
+  "trigger": null,
   "v4_issue": null,
-  "vs_trigger": "Google record ends 2023",
+  "vs_trigger": "SWALIM only; Google never crossed",
   "vs_v4": ""
  }
 ]

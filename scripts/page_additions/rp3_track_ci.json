@@ -1,0 +1,49 @@
+{
+ "n_boot": 1000,
+ "percentiles": [
+  5,
+  95
+ ],
+ "windows": {
+  "juba|deyr|google_grrr_2026_11": {
+   "lo": 0.86,
+   "hi": 0.94,
+   "draws_with_a_value": 1000
+  },
+  "juba|deyr|glofas_v5": {
+   "lo": 0.8,
+   "hi": 0.9,
+   "draws_with_a_value": 1000
+  },
+  "juba|gu|google_grrr_2026_11": {
+   "lo": 0.8,
+   "hi": 0.94,
+   "draws_with_a_value": 1000
+  },
+  "juba|gu|glofas_v5": {
+   "lo": 0.72,
+   "hi": 0.89,
+   "draws_with_a_value": 1000
+  },
+  "shabelle|deyr|google_grrr_2026_11": {
+   "lo": 0.82,
+   "hi": 0.91,
+   "draws_with_a_value": 1000
+  },
+  "shabelle|deyr|glofas_v5": {
+   "lo": 0.79,
+   "hi": 0.91,
+   "draws_with_a_value": 1000
+  },
+  "shabelle|gu|google_grrr_2026_11": {
+   "lo": 0.83,
+   "hi": 0.92,
+   "draws_with_a_value": 1000
+  },
+  "shabelle|gu|glofas_v5": {
+   "lo": 0.7,
+   "hi": 0.88,
+   "draws_with_a_value": 1000
+  }
+ }
+}

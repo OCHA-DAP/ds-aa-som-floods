@@ -1,5 +1,5 @@
 {
- "generated": "2026-09-18",
+ "generated": "2026-12-09",
  "years": [
   1999,
   2023
@@ -18,24 +18,23 @@
   ]
  },
  "window_model": {
-  "juba_gu": "google_grrr",
+  "juba_gu": "google_grrr_2026_11",
   "juba_deyr": "glofas_v5",
-  "shabelle_gu": "google_grrr",
+  "shabelle_gu": "google_grrr_2026_11",
   "shabelle_deyr": "glofas_v5"
  },
  "windows": [
   {
    "river": "juba",
    "season": "gu",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "rp": 5,
    "n_req": 3,
    "n_of": 4,
    "pod": 0.5,
-   "far": 0.25,
-   "act_rp": 6.5,
+   "far": 0.0,
+   "act_rp": 8.7,
    "activations": [
-    2013,
     2016,
     2018,
     2020
@@ -69,24 +68,23 @@
   {
    "river": "shabelle",
    "season": "gu",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "rp": 6,
    "n_req": 2,
    "n_of": 3,
-   "pod": 0.43,
-   "far": 0.25,
+   "pod": 0.57,
+   "far": 0.0,
    "act_rp": 6.5,
    "activations": [
-    2013,
     2016,
     2018,
-    2020
+    2020,
+    2023
    ],
    "missed": [
     2003,
     2005,
-    2010,
-    2023
+    2010
    ]
   },
   {
@@ -114,10 +112,10 @@
  "envelope": {
   "n_years_in_span": 25,
   "n_fires": 8,
+  "n_distinct_years": 7,
   "rp": 3.2,
   "years": [
    2006,
-   2013,
    2014,
    2016,
    2018,
@@ -127,7 +125,6 @@
   ],
   "multi_window_years": [
    2006,
-   2013,
    2016,
    2018,
    2020,
@@ -151,10 +148,10 @@
   },
   {
    "river": "juba",
-   "source": "google_grrr",
-   "gu": 0.87,
-   "deyr": 0.53,
-   "worst": 0.53
+   "source": "google_grrr_2026_11",
+   "gu": 0.88,
+   "deyr": 0.88,
+   "worst": 0.88
   },
   {
    "river": "juba",
@@ -179,10 +176,10 @@
   },
   {
    "river": "shabelle",
-   "source": "google_grrr",
-   "gu": 0.79,
-   "deyr": 0.63,
-   "worst": 0.63
+   "source": "google_grrr_2026_11",
+   "gu": 0.88,
+   "deyr": 0.87,
+   "worst": 0.87
   },
   {
    "river": "shabelle",
@@ -223,7 +220,7 @@
    },
    "deyr": {
     "both": 3,
-    "of": 5
+    "of": 4
    }
   }
  ],
@@ -247,10 +244,10 @@
   {
    "station": "dollow",
    "river": "juba",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 3,
    "POD": 1.0,
-   "FAR": 0.4
+   "FAR": 0.62
   },
   {
    "station": "dollow",
@@ -279,10 +276,10 @@
   {
    "station": "luuq",
    "river": "juba",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 8,
-   "POD": 0.5,
-   "FAR": 0.43
+   "POD": 0.38,
+   "FAR": 0.67
   },
   {
    "station": "luuq",
@@ -311,10 +308,10 @@
   {
    "station": "bardheere",
    "river": "juba",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 4,
-   "POD": 0.5,
-   "FAR": 0.75
+   "POD": 0.75,
+   "FAR": 0.67
   },
   {
    "station": "bardheere",
@@ -343,10 +340,10 @@
   {
    "station": "bualle",
    "river": "juba",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 6,
    "POD": 0.5,
-   "FAR": 0.5
+   "FAR": 0.62
   },
   {
    "station": "bualle",
@@ -375,10 +372,10 @@
   {
    "station": "belet_weyne",
    "river": "shabelle",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 10,
-   "POD": 0.5,
-   "FAR": 0.29
+   "POD": 0.6,
+   "FAR": 0.33
   },
   {
    "station": "belet_weyne",
@@ -407,10 +404,10 @@
   {
    "station": "bulo_burti",
    "river": "shabelle",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 9,
-   "POD": 0.33,
-   "FAR": 0.57
+   "POD": 0.44,
+   "FAR": 0.56
   },
   {
    "station": "bulo_burti",
@@ -439,10 +436,10 @@
   {
    "station": "jowhar",
    "river": "shabelle",
-   "source": "google_grrr",
+   "source": "google_grrr_2026_11",
    "n_events": 11,
-   "POD": 0.09,
-   "FAR": 0.86
+   "POD": 0.18,
+   "FAR": 0.78
   },
   {
    "station": "jowhar",
@@ -462,78 +459,114 @@
   2020,
   2023
  ],
+ "severe_seasons": [
+  "deyr 2006",
+  "deyr 2014",
+  "deyr 2019",
+  "deyr 2023",
+  "gu 2016",
+  "gu 2018",
+  "gu 2020",
+  "gu 2023"
+ ],
+ "severe_seasons_reached": 8,
  "frontier": [
+  {
+   "env_rp": 4.3,
+   "fires": 6,
+   "severe_caught": 6,
+   "no_flood_years": 0
+  },
+  {
+   "env_rp": 3.7,
+   "fires": 7,
+   "severe_caught": 7,
+   "no_flood_years": 0
+  },
   {
    "env_rp": 3.2,
    "fires": 8,
-   "severe_caught": 7,
-   "no_flood_years": 1
+   "severe_caught": 8,
+   "no_flood_years": 0
   },
   {
    "env_rp": 2.9,
    "fires": 9,
-   "severe_caught": 7,
-   "no_flood_years": 1
+   "severe_caught": 8,
+   "no_flood_years": 0
   },
   {
    "env_rp": 2.6,
    "fires": 10,
-   "severe_caught": 7,
-   "no_flood_years": 1
+   "severe_caught": 8,
+   "no_flood_years": 0
   },
   {
    "env_rp": 2.4,
    "fires": 11,
-   "severe_caught": 7,
+   "severe_caught": 8,
    "no_flood_years": 1
   },
   {
    "env_rp": 2.2,
    "fires": 12,
-   "severe_caught": 7,
-   "no_flood_years": 2
+   "severe_caught": 8,
+   "no_flood_years": 1
   },
   {
    "env_rp": 2.0,
    "fires": 13,
-   "severe_caught": 7,
-   "no_flood_years": 3
+   "severe_caught": 8,
+   "no_flood_years": 1
   },
   {
    "env_rp": 1.9,
    "fires": 14,
-   "severe_caught": 7,
-   "no_flood_years": 3
+   "severe_caught": 8,
+   "no_flood_years": 1
   },
   {
    "env_rp": 1.7,
    "fires": 15,
-   "severe_caught": 7,
-   "no_flood_years": 4
+   "severe_caught": 8,
+   "no_flood_years": 2
   },
   {
    "env_rp": 1.6,
    "fires": 16,
-   "severe_caught": 7,
-   "no_flood_years": 5
+   "severe_caught": 8,
+   "no_flood_years": 2
   },
   {
    "env_rp": 1.5,
    "fires": 17,
-   "severe_caught": 7,
-   "no_flood_years": 6
+   "severe_caught": 8,
+   "no_flood_years": 3
+  },
+  {
+   "env_rp": 1.4,
+   "fires": 18,
+   "severe_caught": 8,
+   "no_flood_years": 3
+  },
+  {
+   "env_rp": 1.4,
+   "fires": 19,
+   "severe_caught": 8,
+   "no_flood_years": 4
   }
  ],
  "adopted": {
   "fires": 8,
+  "n_distinct_years": 7,
   "env_rp": 3.2,
-  "severe_caught": 7,
+  "severe_caught": 8,
   "severe_missed": [],
-  "no_flood_years": 1,
+  "n_severe": 8,
+  "no_flood_years": 0,
   "votes": 10,
   "years": [
    2006,
-   2013,
    2014,
    2016,
    2018,
@@ -547,20 +580,18 @@
    "years_from": 1999,
    "years_to": 2023,
    "n_years": 25,
-   "rp_cap": 6,
+   "rp_cap": 10,
    "off_target": false,
    "envelope": {
     "fires": 8,
+    "n_distinct_years": 7,
     "n_years": 25,
     "env_rp": 3.2,
-    "severe_caught": 7,
+    "severe_caught": 8,
     "severe_missed": [],
-    "no_flood_years": [
-     2013
-    ],
+    "no_flood_years": [],
     "years": [
      2006,
-     2013,
      2014,
      2016,
      2018,
@@ -568,24 +599,23 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 8
    },
    "windows": [
     {
      "river": "juba",
      "season": "gu",
-     "source": "google_grrr",
+     "source": "google_grrr_2026_11",
      "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "stations": [
-      "bardheere",
       "dollow",
       "luuq",
+      "bardheere",
       "bualle"
      ],
      "years": [
-      2013,
       2016,
       2018,
       2020
@@ -612,7 +642,7 @@
     {
      "river": "shabelle",
      "season": "gu",
-     "source": "google_grrr",
+     "source": "google_grrr_2026_11",
      "rp": 6,
      "n_req": 2,
      "n_of": 3,
@@ -622,10 +652,10 @@
       "jowhar"
      ],
      "years": [
-      2013,
       2016,
       2018,
-      2020
+      2020,
+      2023
      ]
     },
     {
@@ -653,17 +683,19 @@
    "years_from": 1999,
    "years_to": 2023,
    "n_years": 25,
-   "rp_cap": 6,
+   "rp_cap": 10,
    "off_target": false,
    "envelope": {
-    "fires": 9,
+    "fires": 8,
+    "n_distinct_years": 8,
     "n_years": 25,
-    "env_rp": 2.9,
+    "env_rp": 3.2,
     "severe_caught": 7,
-    "severe_missed": [],
+    "severe_missed": [
+     "Gu 2023"
+    ],
     "no_flood_years": [],
     "years": [
-     2005,
      2006,
      2010,
      2014,
@@ -673,7 +705,7 @@
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 8
    },
    "windows": [
     {
@@ -718,7 +750,7 @@
      "river": "shabelle",
      "season": "gu",
      "source": "glofas_v5",
-     "rp": 5,
+     "rp": 7,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -727,10 +759,7 @@
       "jowhar"
      ],
      "years": [
-      2005,
-      2010,
       2016,
-      2018,
       2020
      ]
     },
@@ -762,42 +791,41 @@
    "years_from": 2003,
    "years_to": 2023,
    "n_years": 21,
-   "rp_cap": 5,
-   "off_target": true,
+   "rp_cap": 10,
+   "off_target": false,
    "envelope": {
-    "fires": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 2.2,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2014
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Gu 2023"
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
     ],
-    "n_severe": 7
+    "n_severe": 8
    },
    "windows": [
     {
      "river": "juba",
      "season": "gu",
      "source": "glofas_v4",
-     "rp": 3,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -806,21 +834,16 @@
       "bualle"
      ],
      "years": [
-      2005,
       2010,
-      2013,
-      2016,
-      2018,
-      2020,
-      2023
+      2020
      ]
     },
     {
      "river": "juba",
      "season": "deyr",
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -829,7 +852,6 @@
       "dollow"
      ],
      "years": [
-      2015,
       2017,
       2023
      ]
@@ -838,7 +860,7 @@
      "river": "shabelle",
      "season": "gu",
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -847,17 +869,15 @@
       "belet_weyne"
      ],
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     {
      "river": "shabelle",
      "season": "deyr",
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -866,10 +886,8 @@
       "belet_weyne"
      ],
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    ]
@@ -887,9 +905,9 @@
   {
    "station": "dollow",
    "river": "juba",
-   "source": "google_grrr",
-   "n_events": 2,
-   "POD": 1.0,
+   "source": "google_grrr_2026_11",
+   "n_events": 5,
+   "POD": 0.8,
    "FAR": 0.0
   },
   {
@@ -903,10 +921,10 @@
   {
    "station": "luuq",
    "river": "juba",
-   "source": "google_grrr",
-   "n_events": 2,
-   "POD": 0.5,
-   "FAR": 0.67
+   "source": "google_grrr_2026_11",
+   "n_events": 3,
+   "POD": 0.67,
+   "FAR": 0.5
   },
   {
    "station": "bardheere",
@@ -915,6 +933,14 @@
    "n_events": 4,
    "POD": 0.25,
    "FAR": 0.86
+  },
+  {
+   "station": "bardheere",
+   "river": "juba",
+   "source": "google_grrr_2026_11",
+   "n_events": 1,
+   "POD": 1.0,
+   "FAR": 0.67
   },
   {
    "station": "bualle",
@@ -927,9 +953,9 @@
   {
    "station": "bualle",
    "river": "juba",
-   "source": "google_grrr",
-   "n_events": 4,
-   "POD": 0.5,
+   "source": "google_grrr_2026_11",
+   "n_events": 5,
+   "POD": 0.6,
    "FAR": 0.0
   },
   {
@@ -943,10 +969,10 @@
   {
    "station": "belet_weyne",
    "river": "shabelle",
-   "source": "google_grrr",
-   "n_events": 6,
-   "POD": 0.17,
-   "FAR": 0.5
+   "source": "google_grrr_2026_11",
+   "n_events": 8,
+   "POD": 0.38,
+   "FAR": 0.25
   },
   {
    "station": "bulo_burti",
@@ -959,10 +985,10 @@
   {
    "station": "bulo_burti",
    "river": "shabelle",
-   "source": "google_grrr",
-   "n_events": 6,
-   "POD": 0.0,
-   "FAR": 1.0
+   "source": "google_grrr_2026_11",
+   "n_events": 9,
+   "POD": 0.44,
+   "FAR": 0.0
   },
   {
    "station": "jowhar",
@@ -975,9 +1001,9 @@
   {
    "station": "jowhar",
    "river": "shabelle",
-   "source": "google_grrr",
-   "n_events": 3,
-   "POD": 0.33,
+   "source": "google_grrr_2026_11",
+   "n_events": 5,
+   "POD": 0.2,
    "FAR": 0.67
   }
  ],
@@ -994,39 +1020,39 @@
   "skill",
   "thresholds"
  ],
- "n_tied_assignments": 28,
+ "n_tied_assignments": 6,
  "no_google": {
   "envelope": {
-   "fires": 9,
+   "fires": 8,
+   "n_distinct_years": 8,
    "n_years": 25,
-   "env_rp": 2.9,
+   "env_rp": 3.2,
    "severe_caught": 7,
-   "severe_missed": [],
+   "severe_missed": [
+    "Gu 2023"
+   ],
    "no_flood_years": [],
    "years": [
-    2005,
     2006,
-    2010,
     2014,
     2016,
+    2017,
     2018,
     2019,
     2020,
     2023
    ],
-   "n_severe": 7
+   "n_severe": 8
   },
   "windows": [
    {
     "river": "juba",
     "season": "gu",
-    "source": "glofas_v4",
+    "source": "geoglows",
     "rp": 5,
-    "n_req": 3,
+    "n_req": 2,
     "n_of": 4,
     "years": [
-     2005,
-     2010,
      2018,
      2020
     ]
@@ -1034,27 +1060,25 @@
    {
     "river": "juba",
     "season": "deyr",
-    "source": "glofas_v5",
-    "rp": 4,
-    "n_req": 3,
+    "source": "glofas_v4",
+    "rp": 9,
+    "n_req": 2,
     "n_of": 4,
     "years": [
-     2006,
+     2017,
      2023
     ]
    },
    {
     "river": "shabelle",
     "season": "gu",
-    "source": "glofas_v4",
-    "rp": 5,
+    "source": "glofas_v5",
+    "rp": 7,
     "n_req": 2,
     "n_of": 3,
     "years": [
-     2005,
-     2010,
      2016,
-     2018
+     2020
     ]
    },
    {

@@ -42,7 +42,7 @@ for river in ("juba", "shabelle"):
             lev = {rp: float(weibull_level(am_g.dropna().values, rp)) if len(am_g.dropna()) else np.nan for rp in (3, 5)}
             g_years = {rp: set(am_g[am_g >= lev[rp]].index) & ok_years if not np.isnan(lev[rp]) else set() for rp in (3, 5)}
             adopted = TRIGGER_CONFIG[(river, season)]["source"]
-            for model in ("google_grrr", "glofas_v5"):  # v4 is not a candidate on the page
+            for model in ("google_grrr_2026_11", "glofas_v5"):  # v4 is not a candidate on the page
                 s = L.season_series(model, st, season)
                 if len(s) < 100:
                     continue
@@ -88,8 +88,8 @@ def table(river):
             '<tr><th rowspan="2">station</th><th rowspan="2">season</th><th rowspan="2">model</th>'
             '<th rowspan="2">rank corr. (best lag)</th><th rowspan="2">lag, days</th><th rowspan="2">gauge years</th>'
             '<th colspan="5">gauge 1-in-3 crossings</th><th colspan="5">gauge 1-in-5 crossings</th></tr>'
-            '<tr><th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th>'
-            '<th>caught</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>\n<tbody>'
+            '<tr><th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th>'
+            '<th>hits</th><th>false alarms</th><th>POD</th><th>FAR</th><th>CSI</th></tr></thead>\n<tbody>'
             + "".join(trs) + "</tbody>\n</table>\n</div>")
 
 

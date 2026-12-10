@@ -16,9 +16,9 @@ anchor = '<h3 id="calibrated-on-the-reanalysis-checked-on-the-forecasts">'
 assert h.count(anchor) == 1
 # the heading id is whatever toc_inject last wrote (it slugs the heading text), so match on
 # either id; a non-greedy span from the first match to the anchor removes every earlier copy
-h, n_removed = re.subn(r'\s*<h3 id="(?:when-does-inundation-follow-the-gauges|does-the-trigger-catch-the-inundation-floodscan)">.*?(?=<h3 id="calibrated-on-the-reanalysis-checked-on-the-forecasts">)', "\n", h, flags=re.S)
+h, n_removed = re.subn(r'\s*<h3 id="(?:when-does-inundation-follow-the-gauges|does-the-trigger-catch-the-inundation-floodscan|the-trigger-against-inundation-floodscan)">.*?(?=<h3 id="calibrated-on-the-reanalysis-checked-on-the-forecasts">)', "\n", h, flags=re.S)
 # the contents rail also carries the heading text, so count headings only
-assert h.count("Does the trigger catch the inundation? (FloodScan)</h3>") == 0, "an older FloodScan block survived the removal"
+assert h.count("The trigger against inundation (FloodScan)</h3>") == 0, "an older FloodScan block survived the removal"
 
 
 def k(v):
@@ -33,14 +33,14 @@ for season in ("deyr", "gu"):
     rows.append(f"<tr><td>{season.title()}</td><td>{top}</td><td>{bench}</td><td>{r['in_top8']} of {r['n_flood']}</td><td>{r['severe_in_top8']} of {r['n_severe']}</td></tr>")
 
 d, g = rank["deyr"], rank["gu"]
-block = f'''        <h3 id="does-the-trigger-catch-the-inundation-floodscan">Does the trigger catch the inundation? (FloodScan)</h3>
+block = f'''        <h3 id="the-trigger-against-inundation-floodscan">The trigger against inundation (FloodScan)</h3>
     <p>The benchmark dates a flood from the day the river's second SWALIM gauge crosses its own
       1-in-3 level. FloodScan gives an independent record of water on the ground. The series used
       here is flood exposure, people living in flooded cells (FloodScan SFED at about 10 km times
       WorldPop, the team's flood-exposure pipeline), summed each day over the 14
       anticipatory-action districts: Doolow, Luuq, Baardheere, Saakow, Bu'aale and Jilib on the
       Juba; Belet Weyne, Bulo Burto, Jalalaqsi, Jowhar, Balcad, Afgooye, Qoryooley and Marka on
-      the Shabelle; 1998&ndash;2023, both rivers together, by season. Inundation is dated as the
+      the Shabelle; 1998 to 2023, both rivers together, by season. Inundation is dated as the
       first day of the season on which that exposure reaches its own 1-in-{RP} level (Weibull on
       seasonal maxima), the same convention as the gauges.</p>
     <p><strong>Do the two-gauge flood years show high inundation?</strong> Partly. The largest floods
@@ -55,7 +55,7 @@ block = f'''        <h3 id="does-the-trigger-catch-the-inundation-floodscan">Doe
       of the exposed population lives in the lower districts below the last gauge.</p>
     <div class="tablewrap">
     <table class="data">
-    <thead><tr><th>season</th><th>eight largest exposure seasons, 1998&ndash;2023 (people exposed)</th><th>two-gauge flood years, * severe: rank of 26</th><th>flood years in top 8</th><th>severe in top 8</th></tr></thead>
+    <thead><tr><th>season</th><th>eight largest exposure seasons, 1998 to 2023 (people exposed)</th><th>two-gauge flood years, * severe: rank of 26</th><th>flood years in top 8</th><th>severe in top 8</th></tr></thead>
     <tbody>{"".join(rows)}</tbody>
     </table>
     </div>

@@ -276,20 +276,19 @@
   "n_points": 3,
   "rp": 6,
   "trigger": [
-   "12 May",
+   "15 May",
    [
     "Belet Weyne",
-    "Bulo Burti",
-    "Jowhar"
+    "Bulo Burti"
    ],
    3,
-   "12 May",
+   "17 May",
    [
     "Belet Weyne",
     "Bulo Burti",
     "Jowhar"
    ],
-   4
+   14
   ],
   "v4_fc": [
    "09 May",
@@ -546,21 +545,21 @@
   "n_points": 4,
   "rp": 5,
   "trigger": [
-   "29 Apr",
+   "04 May",
    [
     "Dollow",
-    "Bardheere",
-    "Bualle"
+    "Luuq",
+    "Bardheere"
    ],
    4,
-   "30 Apr",
+   "07 May",
    [
     "Dollow",
     "Luuq",
     "Bardheere",
     "Bualle"
    ],
-   20
+   22
   ],
   "v4_fc": [
    "03 May",
@@ -631,20 +630,19 @@
   "n_points": 3,
   "rp": 6,
   "trigger": [
-   "30 Apr",
+   "09 May",
    [
     "Belet Weyne",
-    "Bulo Burti",
-    "Jowhar"
+    "Bulo Burti"
    ],
    3,
-   "30 Apr",
+   "11 May",
    [
     "Belet Weyne",
     "Bulo Burti",
     "Jowhar"
    ],
-   16
+   15
   ],
   "v4_fc": [
    null,
@@ -788,12 +786,19 @@
   "n_points": 3,
   "rp": 6,
   "trigger": [
-   null,
-   [],
-   0,
-   null,
-   [],
-   0
+   "09 May",
+   [
+    "Belet Weyne",
+    "Bulo Burti"
+   ],
+   3,
+   "11 May",
+   [
+    "Belet Weyne",
+    "Bulo Burti",
+    "Jowhar"
+   ],
+   16
   ],
   "v4_fc": [
    null,

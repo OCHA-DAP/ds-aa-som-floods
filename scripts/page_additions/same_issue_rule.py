@@ -8,8 +8,8 @@ import somlib as L
 WINDOWS = [("juba", "deyr"), ("shabelle", "deyr"), ("juba", "gu"), ("shabelle", "gu")]
 from src.constants import TRIGGER_CONFIG as _TC
 RULE = {k: (v["rp"], v["n_req"]) for k, v in _TC.items()}
-CAL = {"deyr": "glofas_v5", "gu": "google_grrr"}
-FC = {"deyr": "glofas_v4", "gu": "google_grrr"}
+CAL = {"deyr": "glofas_v5", "gu": "google_grrr_2026_11"}
+FC = {"deyr": "glofas_v4", "gu": "google_grrr_2026_11"}
 SPAN = set(range(1999, 2024))
 name = lambda r, s: f"{s.title()} {r.title()}"
 
@@ -75,7 +75,7 @@ for s in ("deyr", "gu"):
         for y, v in first_issue_any_day(FC[s], r, s, rp, n).items():
             var[y] = min(var.get(y, v), v)
     years = sorted({y for r in onset2 for y in onset2[r] if y in SPAN})
-    lo, hi = (2016, 2023) if FC[s] == "google_grrr" else (2003, 2023)
+    lo, hi = (2016, 2025) if FC[s] == "google_grrr_2026_11" else (2003, 2023)
     for y in years:
         if not (lo <= y <= hi):
             continue

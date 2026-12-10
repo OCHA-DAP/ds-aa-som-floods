@@ -129,7 +129,7 @@ for river in ("juba", "shabelle"):
                 "swalim": swalim_steps(st, season, year, river),
                 "gauge3": gauge_cross(st, river, season, year, 3),
                 "gauge5": gauge_cross(st, river, season, year, 5),
-                "google": model_cross("google_grrr", st, season, year, rp),
+                "google": model_cross("google_grrr_2026_11", st, season, year, rp),
                 "glofas_v5": model_cross("glofas_v5", st, season, year, rp),
                 "v4_issue": v4_issue_cross(st, season, year, rp),
             })

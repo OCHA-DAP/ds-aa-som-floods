@@ -53,7 +53,7 @@ from src.plots import apply_chart_style, style_ax  # noqa: E402
 from src.utils import episodes, weibull_level, weibull_threshold  # noqa: E402
 
 NICE = {
-    "google_grrr": "Google",
+    "google_grrr_2026_11": "Google",
     "glofas_v5": "GloFAS v5",
     "glofas_v4": "GloFAS v4",
     "geoglows": "GEOGloWS",
@@ -269,7 +269,7 @@ def fig_skill(ctx, figdir):
     scores = pd.DataFrame(ctx["station_scores"])
     if scores.empty:
         return None
-    sources = [s for s in ["glofas_v5", "google_grrr"]
+    sources = [s for s in ["glofas_v5", "google_grrr_2026_11"]
                if s in set(scores.source)]
     rs = rows()
     ylabels, pod, far = [], [], []
@@ -285,7 +285,7 @@ def fig_skill(ctx, figdir):
                     else np.nan for s in sources])
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 0.52 * len(ylabels) + 2.0))
     heat(axes[0], pod, [NICE[s] for s in sources], ylabels)
-    axes[0].set_title("POD: share of RP3 floods the model caught\n(dark = better)")
+    axes[0].set_title("POD: share of RP3 floods matched by the model\n(dark = better)")
     heat(axes[1], far, [NICE[s] for s in sources], [""] * len(ylabels), reverse=True)
     axes[1].set_title("FAR: share of the model's alarms that were false\n(dark = better)")
     fig.subplots_adjust(wspace=0.06)
@@ -298,7 +298,7 @@ def fig_correlation(ctx, figdir):
     rho = ctx.get("rho") or {}
     if not rho:
         return None
-    sources = [s for s in ["glofas_v5", "google_grrr"]
+    sources = [s for s in ["glofas_v5", "google_grrr_2026_11"]
                if any(k[2] == s for k in rho)]
     rs = rows()
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 0.52 * len(rs) + 2.0))
@@ -350,7 +350,8 @@ def fig_grid(ctx, figdir):
     windows = list(TRIGGER_CONFIG.items())
     fig, axes = plt.subplots(len(windows), 3,
                              figsize=(11.0, 2.1 * len(windows) + 1.0))
-    rps = (3, 4, 5, 6)
+    rps = tuple(range(3, 11))
+    assert all(spec["rp"] in rps for spec in TRIGGER_CONFIG.values()), "an adopted return period is off the grid"
     for r, ((river, season), spec) in enumerate(windows):
         model = WINDOW_MODEL[(river, season)]
         g = grid_scores(ctx, river, season, model, rps=rps)
@@ -489,7 +490,7 @@ def fig_forecast(ctx, figdir):
     if fc is None or fc.empty:
         return None
     rs = rows()
-    sources = [s for s in ["google_grrr", "glofas_v4"] if s in set(fc.source_key)]
+    sources = [s for s in ["google_grrr_2026_11", "glofas_v4"] if s in set(fc.source_key)]
     if not sources:
         return None
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 0.52 * len(rs) + 2.2), sharey=True)
@@ -601,11 +602,11 @@ def fig_exposure(ctx, figdir):
 
 # ------------------------------------------------------------- 11. the frontier
 def fig_frontier(ctx, figdir):
-    """What the envelope can buy: activation rate against severe-year detection.
+    """What the envelope can buy: activation rate against severe-season coverage.
 
     Each point is the best configuration available at that activation rate.
     Moving left costs money (more frequent releases); moving right costs
-    coverage (more severe years missed).
+    coverage (more severe seasons not reached).
     """
     fr = ctx.get("frontier") or []
     if not fr:
@@ -628,14 +629,14 @@ def fig_frontier(ctx, figdir):
         # label to the left: the adopted point sits near the right-hand edge
         ax.annotate(
             f"adopted: 1-in-{adopted['env_rp']},\n"
-            f"{adopted['severe_caught']} of {n_sev} severe years",
+            f"{adopted['severe_caught']} of {n_sev} severe seasons",
             (adopted["env_rp"], adopted["severe_caught"]), xytext=(-14, -30),
             textcoords="offset points", fontsize=9.5, color=C_HIGH,
             fontweight="bold", ha="right")
     ax.set_ylim(0, n_sev + 0.9)
     ax.set_xlim(min(x) - 0.15, max(max(x), target) + 0.3)
     ax.set_xlabel("envelope activation rate (one release every N years)")
-    ax.set_ylabel(f"severe years caught (of {n_sev})")
+    ax.set_ylabel(f"severe seasons reached (of {n_sev})")
     ax.set_title("What the envelope can buy\nbest configuration available at each "
                  "activation rate")
     style_ax(ax, grid="y")
@@ -649,7 +650,8 @@ BUILDERS = [
      "Moderate band means very different things from gauge to gauge, which is why "
      "the trigger monitors the computed RP3 instead."),
     ("map", fig_map,
-     "Seven gauges still reporting: four on the Juba, three on the Shabelle."),
+     "Seven gauges: four on the Juba, three on the Shabelle. Bardheere and Bualle have "
+     "stopped reporting."),
     ("crossings", fig_crossings,
      "How often each gauge crosses its RP3 level. Most gauges reach it in roughly "
      "one season-year in three, by construction."),
@@ -671,15 +673,18 @@ BUILDERS = [
      "window defensible."),
     ("grid", fig_grid,
      "Every combination of station return period and number of gauges that must "
-     "agree, scored against the gauge benchmark. The outlined cell is what we adopted."),
+     "agree, scored against the gauge benchmark. The outlined cell is the adopted configuration."),
     ("frontier", fig_frontier,
-     "The trade-off behind the activation rate. Releasing more often catches more "
+     "The trade-off behind the activation rate. Releasing more often reaches more "
      "of the severe years; the adopted point is the rarest release that still "
-     "catches eight of the ten."),
+     "reaches eight of the ten."),
     ("activation", fig_activation,
      "Year by year, what the adopted configuration would have done, and what the "
      "envelope does when any of the four windows activates."),
 ]
+
+
+KEEP_IF_UNREACHABLE = {"exposure"}   # the only figure whose input is not a processed table: it reads the database
 
 
 def build(ctx, figdir):
@@ -690,6 +695,11 @@ def build(ctx, figdir):
         try:
             src = fn(ctx, figdir)
         except Exception as exc:  # a missing optional input must not kill the page
+            if name in KEEP_IF_UNREACHABLE and (figdir / f"{name}.svg").exists():
+                # the exposure table sits in a database this machine may not reach: keep the figure already drawn
+                print(f"  ! figure {name} not redrawn ({type(exc).__name__}): the existing figure is kept")
+                out[name] = {"src": f"figures/{name}.svg", "caption": caption}
+                continue
             print(f"  ! figure {name} skipped: {type(exc).__name__}: {str(exc)[:120]}")
             continue
         if src:

@@ -23,14 +23,14 @@ Layout, with the script that writes each directory:
   `latest.png` are written by `pipelines/export_monitoring_status.py` in
   `.github/workflows/monitoring.yml`, pushed to the orphan `monitoring-status` branch
   and overlaid here by `deploy-pages.yml`.
-- `monitoring-replay/`: the monitoring page re-run on the archived GloFAS forecasts of a
-  past season (Deyr 2023). Everything in it is written by
-  `scripts/build_monitoring_replay_page.py`: `index.html` is generated from
-  `monitoring/index.html`, so re-run its `build` step after editing the monitoring page,
-  the trigger config or the thresholds; `replay.json` holds one status per issue and
-  `charts/` the pipeline's chart for each. Published from the twice-weekly reforecast
-  (`build --source reforecast`) until the daily operational archive has been fetched
-  (`fetch`, `process --upload`, then plain `build`).
+- `monitoring-replay/`: the monitoring page re-run on archived forecasts for the eight
+  seasons in which the trigger is reached on its record (four Gu, four Deyr). Everything in it
+  is written by `scripts/build_monitoring_replay_page.py build`: `index.html` is generated
+  from `monitoring/index.html`, so re-run it after editing the monitoring page, the trigger
+  config or the thresholds; `replay.json` holds one status per issue and `charts/` the
+  pipeline's chart for each. Two sources, switched on the page: the reanalysis the trigger was
+  set on (GloFAS v5 and Google's current model, every third day, read as a forecast) and the
+  archived forecasts (GloFAS v4 reforecast and, in Gu, Google's archived forecasts).
 - `summary/`: the data-source review (`scripts/build_summary_page.py` with
   `scripts/summary_figures.py`).
 - `glofas-version/`: the version 4 / version 5 note (`scripts/build_glofas_version_page.py`).

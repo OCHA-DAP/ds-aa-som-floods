@@ -13,9 +13,9 @@ ser = pd.read_parquet(S / "inundation_series.parquet"); ser["date"] = pd.to_date
 both = ser.groupby("date")["value"].sum().sort_index()
 from src.constants import TRIGGER_CONFIG as _TC
 RULE = {k: (v["rp"], v["n_req"]) for k, v in _TC.items()}
-CAL = {"deyr": "glofas_v5", "gu": "google_grrr"}
-FC = {"deyr": "glofas_v4", "gu": "google_grrr"}
-ARCHIVE = {"google_grrr": (2016, 2023), "glofas_v4": (2003, 2023)}
+CAL = {"deyr": "glofas_v5", "gu": "google_grrr_2026_11"}
+FC = {"deyr": "glofas_v4", "gu": "google_grrr_2026_11"}
+ARCHIVE = {"google_grrr_2026_11": (2016, 2025), "glofas_v4": (2003, 2023)}
 SFED_RP = 3
 SPAN = list(range(1999, 2024))
 RIVERS = ("juba", "shabelle")

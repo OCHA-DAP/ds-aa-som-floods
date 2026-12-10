@@ -1,5 +1,5 @@
 {
- "generated": "2026-09-18",
+ "generated": "2026-12-09",
  "conditions": {
   "stations": {
    "juba": [
@@ -39,24 +39,24 @@
     3,
     4,
     5,
-    6
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "off_target": false,
    "pinned": true,
    "envelope": {
     "fires": 8,
+    "n_distinct_years": 7,
     "n_years": 25,
     "env_rp": 3.2,
-    "severe_caught": 7,
-    "severe_missed": [
-     2008
-    ],
-    "no_flood_years": [
-     2013
-    ],
+    "severe_caught": 8,
+    "severe_missed": [],
+    "no_flood_years": [],
     "years": [
      2006,
-     2013,
      2014,
      2016,
      2018,
@@ -68,19 +68,18 @@
    },
    "windows": {
     "juba_gu": {
-     "source": "google_grrr",
+     "source": "google_grrr_2026_11",
      "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "stations": [
-      "bardheere",
       "dollow",
       "luuq",
+      "bardheere",
       "bualle"
      ],
-     "rho": 0.87,
+     "rho": 0.85,
      "years": [
-      2013,
       2016,
       2018,
       2020
@@ -104,7 +103,7 @@
      ]
     },
     "shabelle_gu": {
-     "source": "google_grrr",
+     "source": "google_grrr_2026_11",
      "rp": 6,
      "n_req": 2,
      "n_of": 3,
@@ -113,12 +112,12 @@
       "bulo_burti",
       "jowhar"
      ],
-     "rho": 0.77,
+     "rho": 0.86,
      "years": [
-      2013,
       2016,
       2018,
-      2020
+      2020,
+      2023
      ]
     },
     "shabelle_deyr": {
@@ -154,22 +153,27 @@
     3,
     4,
     5,
-    6
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "off_target": false,
    "pinned": false,
    "envelope": {
     "fires": 8,
+    "n_distinct_years": 8,
     "n_years": 25,
     "env_rp": 3.2,
     "severe_caught": 7,
     "severe_missed": [
-     2008
+     "Gu 2023"
     ],
     "no_flood_years": [],
     "years": [
-     2005,
      2006,
+     2010,
      2014,
      2016,
      2018,
@@ -181,18 +185,20 @@
    },
    "windows": {
     "juba_gu": {
-     "source": "geoglows",
+     "source": "glofas_v5",
      "rp": 5,
      "n_req": 2,
      "n_of": 4,
      "stations": [
-      "dollow",
       "luuq",
+      "dollow",
       "bardheere",
       "bualle"
      ],
-     "rho": 0.79,
+     "rho": 0.81,
      "years": [
+      2010,
+      2016,
       2018,
       2020
      ]
@@ -216,7 +222,7 @@
     },
     "shabelle_gu": {
      "source": "glofas_v5",
-     "rp": 6,
+     "rp": 7,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -226,9 +232,7 @@
      ],
      "rho": 0.71,
      "years": [
-      2005,
       2016,
-      2018,
       2020
      ]
     },
@@ -256,7 +260,7 @@
    "basis": "forecast",
    "drop_google": false,
    "excluded": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "years": [
     2003,
@@ -266,32 +270,35 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
-   "off_target": true,
+   "off_target": false,
    "pinned": false,
    "envelope": {
-    "fires": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 2.2,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2008,
-     2014
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Gu 2023"
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
@@ -301,8 +308,8 @@
    "windows": {
     "juba_gu": {
      "source": "glofas_v4",
-     "rp": 3,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -312,19 +319,14 @@
      ],
      "rho": 0.83,
      "years": [
-      2005,
       2010,
-      2013,
-      2016,
-      2018,
-      2020,
-      2023
+      2020
      ]
     },
     "juba_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -334,14 +336,13 @@
      ],
      "rho": 0.85,
      "years": [
-      2015,
       2017,
       2023
      ]
     },
     "shabelle_gu": {
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -351,15 +352,13 @@
      ],
      "rho": 0.84,
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     "shabelle_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -369,10 +368,8 @@
      ],
      "rho": 0.67,
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    }
@@ -381,7 +378,7 @@
    "basis": "forecast",
    "drop_google": true,
    "excluded": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "years": [
     2003,
@@ -391,32 +388,35 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
-   "off_target": true,
+   "off_target": false,
    "pinned": false,
    "envelope": {
-    "fires": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 2.2,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2008,
-     2014
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Gu 2023"
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
@@ -426,8 +426,8 @@
    "windows": {
     "juba_gu": {
      "source": "glofas_v4",
-     "rp": 3,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -437,19 +437,14 @@
      ],
      "rho": 0.83,
      "years": [
-      2005,
       2010,
-      2013,
-      2016,
-      2018,
-      2020,
-      2023
+      2020
      ]
     },
     "juba_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -459,14 +454,13 @@
      ],
      "rho": 0.85,
      "years": [
-      2015,
       2017,
       2023
      ]
     },
     "shabelle_gu": {
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -476,15 +470,13 @@
      ],
      "rho": 0.84,
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     "shabelle_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -494,10 +486,8 @@
      ],
      "rho": 0.67,
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    }
@@ -515,24 +505,24 @@
     3,
     4,
     5,
-    6
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "off_target": false,
    "pinned": true,
    "envelope": {
     "fires": 8,
+    "n_distinct_years": 7,
     "n_years": 25,
     "env_rp": 3.2,
-    "severe_caught": 7,
-    "severe_missed": [
-     2008
-    ],
-    "no_flood_years": [
-     2013
-    ],
+    "severe_caught": 8,
+    "severe_missed": [],
+    "no_flood_years": [],
     "years": [
      2006,
-     2013,
      2014,
      2016,
      2018,
@@ -544,19 +534,18 @@
    },
    "windows": {
     "juba_gu": {
-     "source": "google_grrr",
+     "source": "google_grrr_2026_11",
      "rp": 5,
      "n_req": 3,
      "n_of": 4,
      "stations": [
-      "bardheere",
       "dollow",
       "luuq",
+      "bardheere",
       "bualle"
      ],
-     "rho": 0.87,
+     "rho": 0.85,
      "years": [
-      2013,
       2016,
       2018,
       2020
@@ -580,7 +569,7 @@
      ]
     },
     "shabelle_gu": {
-     "source": "google_grrr",
+     "source": "google_grrr_2026_11",
      "rp": 6,
      "n_req": 2,
      "n_of": 3,
@@ -589,12 +578,12 @@
       "bulo_burti",
       "jowhar"
      ],
-     "rho": 0.77,
+     "rho": 0.86,
      "years": [
-      2013,
       2016,
       2018,
-      2020
+      2020,
+      2023
      ]
     },
     "shabelle_deyr": {
@@ -621,7 +610,7 @@
    "basis": "forecast",
    "drop_google": false,
    "excluded": [
-    "google_grrr"
+    "google_grrr_2026_11"
    ],
    "years": [
     2003,
@@ -631,32 +620,35 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
-   "off_target": true,
+   "off_target": false,
    "pinned": false,
    "envelope": {
-    "fires": 10,
+    "fires": 7,
+    "n_distinct_years": 7,
     "n_years": 21,
-    "env_rp": 2.2,
-    "severe_caught": 5,
+    "env_rp": 3.1,
+    "severe_caught": 4,
     "severe_missed": [
-     2006,
-     2008,
-     2014
+     "Deyr 2006",
+     "Deyr 2014",
+     "Gu 2018",
+     "Gu 2023"
     ],
     "no_flood_years": [
-     2013,
-     2015
+     2013
     ],
     "years": [
-     2005,
      2010,
      2013,
-     2015,
      2016,
      2017,
-     2018,
      2019,
      2020,
      2023
@@ -666,8 +658,8 @@
    "windows": {
     "juba_gu": {
      "source": "glofas_v4",
-     "rp": 3,
-     "n_req": 2,
+     "rp": 6,
+     "n_req": 3,
      "n_of": 4,
      "stations": [
       "luuq",
@@ -677,19 +669,14 @@
      ],
      "rho": 0.83,
      "years": [
-      2005,
       2010,
-      2013,
-      2016,
-      2018,
-      2020,
-      2023
+      2020
      ]
     },
     "juba_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
-     "n_req": 3,
+     "rp": 8,
+     "n_req": 2,
      "n_of": 4,
      "stations": [
       "bualle",
@@ -699,14 +686,13 @@
      ],
      "rho": 0.85,
      "years": [
-      2015,
       2017,
       2023
      ]
     },
     "shabelle_gu": {
      "source": "glofas_v4",
-     "rp": 4,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -716,15 +702,13 @@
      ],
      "rho": 0.84,
      "years": [
-      2005,
       2010,
-      2016,
-      2018
+      2016
      ]
     },
     "shabelle_deyr": {
      "source": "glofas_v4",
-     "rp": 5,
+     "rp": 8,
      "n_req": 2,
      "n_of": 3,
      "stations": [
@@ -734,10 +718,8 @@
      ],
      "rho": 0.67,
      "years": [
-      2010,
       2013,
-      2019,
-      2020
+      2019
      ]
     }
    }
@@ -758,7 +740,12 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "windows": {
     "juba_gu": {
@@ -776,7 +763,7 @@
       2018,
       2020
      ],
-     "n_action": 4,
+     "n_action": 3,
      "severe_caught": 3
     },
     "juba_deyr": {
@@ -798,17 +785,15 @@
      "severe_caught": 2
     },
     "shabelle_gu": {
-     "rp": 5,
+     "rp": 6,
      "n_req": 2,
      "n_of": 3,
      "fires": [
       2005,
       2010,
-      2013,
       2016
      ],
      "covers": [
-      2013,
       2016
      ],
      "n_action": 4,
@@ -847,7 +832,12 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "windows": {
     "juba_gu": {
@@ -861,10 +851,12 @@
       2020
      ],
      "covers": [
+      2010,
+      2016,
       2018,
       2020
      ],
-     "n_action": 2,
+     "n_action": 4,
      "severe_caught": 3
     },
     "juba_deyr": {
@@ -886,20 +878,18 @@
      "severe_caught": 2
     },
     "shabelle_gu": {
-     "rp": 5,
+     "rp": 7,
      "n_req": 2,
      "n_of": 3,
      "fires": [
       2005,
       2010,
-      2013,
       2016
      ],
      "covers": [
-      2005,
       2016
      ],
-     "n_action": 4,
+     "n_action": 2,
      "severe_caught": 1
     },
     "shabelle_deyr": {
@@ -935,7 +925,12 @@
    "rps_available": [
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "windows": {
     "juba_gu": {
@@ -953,7 +948,7 @@
       2018,
       2020
      ],
-     "n_action": 4,
+     "n_action": 3,
      "severe_caught": 3
     },
     "juba_deyr": {
@@ -975,17 +970,15 @@
      "severe_caught": 2
     },
     "shabelle_gu": {
-     "rp": 5,
+     "rp": 6,
      "n_req": 2,
      "n_of": 3,
      "fires": [
       2005,
       2010,
-      2013,
       2016
      ],
      "covers": [
-      2013,
       2016
      ],
      "n_action": 4,
@@ -1013,12 +1006,21 @@
  },
  "severe_years": [
   2006,
-  2008,
   2014,
   2016,
   2018,
   2019,
   2020,
   2023
+ ],
+ "severe_seasons": [
+  "Deyr 2006",
+  "Deyr 2014",
+  "Gu 2016",
+  "Gu 2018",
+  "Deyr 2019",
+  "Gu 2020",
+  "Deyr 2023",
+  "Gu 2023"
  ]
 }

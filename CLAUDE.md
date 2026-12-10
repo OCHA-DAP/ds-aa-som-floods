@@ -9,7 +9,7 @@ site under `pages/`) and, since September 2026, the daily **monitoring pipeline*
 `TRIGGER_CONFIG` is the adopted mechanism: four river-season windows, one source and one rule
 each. Gu (Mar–May) on Google Flood Hub, Deyr (Oct–Dec) on GloFAS; Juba needs 3 of 4 points over
 their own return-period level on the same forecast day, Shabelle 2 of 3. Any window reaching its trigger
-releases the allocation. Action reads leads 1–7 d on the window's source; readiness reads GloFAS
+releases the allocation. Action reads leads 1–7 d on GloFAS and 1–5 d on Google (the days its live feed serves); readiness reads GloFAS
 at leads 8–12 d for every window (`src/monitoring/config.py: READINESS_RULES`). Design pages:
 `pages/trigger-single-model/summary.html` (summary) and `pages/trigger-single-model/` (analysis).
 
@@ -99,11 +99,11 @@ and never register Deyr 2006/2023 on the Shabelle — see `pages/glofas-version/
   `google_grrr_2026_11` rows of `thresholds.json`: the new model's own reanalysis at those ids, seasonal
   maxima 1999 to 2023 (Gu March to May, Deyr October to December), refit with
   `scripts/build_monitoring_thresholds.py --source google_grrr_2026_11` after
-  `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-7 and Shabelle 1-in-6: reached in 2016,
+  `scripts/google_model_update.py fetch`. Gu runs at Juba 1-in-5 and Shabelle 1-in-6 (Juba moved from 1-in-7 on 2026-12-07; 1-in-5 to 1-in-8 reach the same Gu seasons): reached in 2016,
   2018, 2020 and 2023 in 1999 to 2023 (4 of 25, return period 6.5 years, as the earlier model gave with
-  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger and
-  monitoring-replay pages still state the Gu Juba rule at 1-in-5 on the earlier model
-  (`scripts/check_pages_match_config.py` lists them) until they are rebuilt. `GOOGLE_PAUSED` in
+  2013, 2016, 2018, 2020), and on the Juba in Gu 2024, after the fit years. The summary, trigger, data-source review and monitoring-replay pages were rebuilt on the new
+  model on 2026-12-04 (`scripts/page_additions/README.md` has the order). Return periods count season
+  activations: a year reached in both Gu and Deyr counts as two (8 in 25 years, 1-in-3.2). Severe coverage is counted the same way, in seasons and not years (decided 2026-12-08): all 8 severe seasons of 1999 to 2023. Deyr 2020 on the Shabelle is not counted as severe (decided 2026-12-09, `NOT_SEVERE` in `src/constants.py`; it stays a flood season); the searches take the pairs from `envelope_search.benchmark_seasons_from_gauges`. `GOOGLE_PAUSED` in
   `src/monitoring/config.py` stops the Google fetch; the run then stops with an error on a day a window
   that reads Google is open.
 - Dollow's Google point is the Juba main-stem gauge `hybas_1121039440` (since 2026-09-15). The
@@ -111,7 +111,16 @@ and never register Deyr 2006/2023 on the Shabelle — see `pages/glofas-version/
   The Gu levels for Dollow in `src/monitoring/thresholds.json` are fitted on the main-stem gauge's
   retrospective, and the processed Google tables on blob carry that gauge since 2026-09-15. The trigger
   pages (feat/multisource-trigger) still show the old gauge's Dollow numbers until they are rebuilt.
-- Google's live horizon is issue−2 … issue+5 days, so the action leg reads Google at leads 1–5.
+- **Google points (2026-12-09).** Each trigger station reads the main-river Google point closest to its
+  SWALIM gauge among those the API serves (`grrr_gauge_id` in `src/constants.py`; distances in the
+  `Station` docstring). Luuq, Bardheere, Bualle, Bulo Burti and Jowhar moved that day from the basin
+  containing the GloFAS cell centre; Dollow and Belet Weyne were already the closest. After changing a
+  point: `scripts/google_model_update.py fetch`, copy the two `*_google_grrr_2026_11.parquet` tables into
+  the checkout's own `data/processed/`, refit with `scripts/build_monitoring_thresholds.py --source
+  google_grrr_2026_11`, and rebuild the pages. The earlier model's tables (`*_google_grrr.parquet`) and
+  `src/monitoring/google_hindsight_seed.json` (22 November to 2 December 2026) are at the earlier points.
+- Google's live horizon is issue−2 … issue+5 days, so the action leg reads Google at leads 1–5. (One issue,
+  9 December 2026 09:29 UTC, ran issue−1 … issue+6.)
 - SWALIM moderate flood risk alerts (readiness) are **not automated**; emails and the page point
   readers to FAO SWALIM.
 
@@ -123,10 +132,8 @@ and never register Deyr 2006/2023 on the Shabelle — see `pages/glofas-version/
   the threshold and page builders.
 - Pages: one site, landing page `pages/index.html` with a card per product; nested pages link
   back via the hero crumb. Palette in `src/constants.py`; site CSS `pages/assets/site.css`.
-- `pages/monitoring-replay/` (the monitoring page re-run on Deyr 2023) is generated from
-  `pages/monitoring/index.html` and the pipeline's own evaluate/plot code by
-  `scripts/build_monitoring_replay_page.py`. It goes stale when the monitoring page, the
-  trigger config or `thresholds.json` change: re-run its `build` step, which stops if the
-  monitoring page's wording has moved or `GLOFAS_OPERATIONAL` is no longer v4. Published from
-  the reforecast (`build --source reforecast`) until the daily operational archive is fetched
-  (`fetch`, `process --upload`, `build`; EWDS serves about one day every five minutes).
+- `pages/monitoring-replay/` (the monitoring page re-run on the eight seasons the trigger reaches on its
+  record) is generated from `pages/monitoring/index.html` and the pipeline's own evaluate/plot code by
+  `scripts/build_monitoring_replay_page.py build`, from the GloFAS v4 reforecast and, in Gu, Google's archived
+  forecasts. It goes stale when the monitoring page, the trigger config or `thresholds.json` change: re-run
+  `build`, which stops if the monitoring page's wording has moved or `GLOFAS_OPERATIONAL` is no longer v4.

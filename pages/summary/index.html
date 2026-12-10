@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Somalia floods: data-source review &mdash; Somalia Riverine Flood Trigger</title>
+<title>Somalia floods: data-source review | Somalia Riverine Flood Trigger</title>
 <meta name="description" content="Review of the data sources behind the Somalia riverine flood trigger: the SWALIM gauge record, how each model performs against it, the stations selected, and the resulting configuration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,7 +81,7 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
       <h1>Somalia floods: data-source review</h1>
       <p>The evidence behind the trigger: the SWALIM gauge record, how each model
         performs against it, the stations selected, and the configuration that follows.
-        Generated 2026-09-18 from the source data.</p>
+        Generated 2026-12-09 from the source data.</p>
     </div>
   </header>
 
@@ -90,26 +90,23 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
     <div class="stats">
       <div class="stat"><span class="v">1-in-3.2</span>
         <span class="l">envelope activation rate (target 1-in-3)</span></div>
-      <div class="stat"><span class="v">7 of 7</span>
-        <span class="l">severe years caught (1-in-5 or rarer at the gauge)</span></div>
+      <div class="stat"><span class="v">8 of 8</span>
+        <span class="l">severe seasons reached (1-in-5 or rarer at the gauge)</span></div>
       <div class="stat"><span class="v">4 + 3</span>
         <span class="l">gauges monitored: Juba and Shabelle</span></div>
-      <div class="stat"><span class="v">7 days</span>
-        <span class="l">lead time | sources: GloFAS v5 + Google GRRR</span></div>
+      <div class="stat"><span class="v">5 to 7 days</span>
+        <span class="l">lead time: Google 5 days (Gu), GloFAS 7 days (Deyr)</span></div>
     </div>
 
     <h2><span class="num">1</span>Key takeaways</h2>
     <ul class="takeaways">
       <li><strong>Model performance differs by river and season.</strong> Google
-        carries the two Gu windows and GloFAS v5 the two Deyr windows. GloFAS v5 alone
-        cannot reach the 1-in-3 activation rate (its nearest configuration fires once
-        every 2.9 years), which is what puts Google in the mechanism.</li>
+        carries the two Gu windows and GloFAS v5 the two Deyr windows. The search does not single out one source per window. Without Google it reaches 1-in-3.2 with 7 of the 8 severe seasons, against 8 of 8 with Google.</li>
       <li><strong>Accuracy holds from one to seven days ahead,</strong> so a one-week
         action window is defensible. Models still miss a share of floods, so SWALIM
         guidance belongs in the trigger design.</li>
-      <li><strong>The gauge record is the reference,</strong> and only the reporting
-        gauges can serve a live trigger: 4 on the Juba, 3 on the
-        Shabelle. Thresholds are fitted on post-2000 data, because flooding has been
+      <li><strong>The gauge record is the reference:</strong> 4 gauges on the Juba
+        and 3 on the Shabelle. Bardheere has not reported since 30 November 2023 and Bualle since 14 March 2024. Thresholds are fitted on post-2000 data, because flooding has been
         recorded far more often in recent decades.</li>
       <li><strong>A flood is defined by the computed 1-in-3-year level at the
         gauge,</strong> not by an official SWALIM mark: it is frequency-calibrated, so
@@ -155,8 +152,8 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
       </ul>
     </div>
     <figure class="chart">
-      <img src="figures/map.svg" alt="Seven gauges still reporting: four on the Juba, three on the Shabelle.">
-      <figcaption>Seven gauges still reporting: four on the Juba, three on the Shabelle.</figcaption>
+      <img src="figures/map.svg" alt="Seven gauges: four on the Juba, three on the Shabelle. Bardheere and Bualle have stopped reporting.">
+      <figcaption>Seven gauges: four on the Juba, three on the Shabelle. Bardheere and Bualle have stopped reporting.</figcaption>
     </figure>
     <figure class="chart">
       <img src="figures/backtest.svg" alt="The two baselines side by side. Amber cells are years the official Moderate mark activated and the RP3 did not, which is where the two definitions disagree.">
@@ -177,7 +174,7 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
 
     <h2><span class="num">6</span>Reanalysis performance</h2>
     <p>Each model's 1-in-3-year signal against the events recorded at the gauges, 2002
-      to 2023, within a 7-day window. POD is the share of events caught; FAR the share
+      to 2023, within a 7-day window. POD is the share of events matched by a model signal; FAR the share
       of alarms that were false.</p>
     <figure class="chart">
       <img src="figures/skill.svg" alt="Each model's 1-in-3-year signal against the floods the gauges actually recorded, within a 7-day window.">
@@ -186,7 +183,7 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
 <div class="tablewrap">
 <table class="data">
 <thead><tr><th>Station</th><th>Events</th><th>GloFAS v5</th><th>GloFAS v4</th><th>Google GRRR</th><th>GEOGloWS v2</th></tr></thead>
-<tbody><tr><td>dollow</td><td>3</td><td>1.00 / 0.40</td><td>0.67 / 0.60</td><td>1.00 / 0.40</td><td>0.67 / 0.60</td></tr><tr><td>luuq</td><td>8</td><td>0.50 / 0.50</td><td>0.25 / 0.71</td><td>0.50 / 0.43</td><td>0.12 / 0.88</td></tr><tr><td>bardheere</td><td>4</td><td>0.50 / 0.75</td><td>0.25 / 0.86</td><td>0.50 / 0.75</td><td>0.25 / 0.88</td></tr><tr><td>bualle</td><td>6</td><td>0.33 / 0.67</td><td>0.50 / 0.57</td><td>0.50 / 0.50</td><td>0.50 / 0.57</td></tr><tr><td>belet_weyne</td><td>10</td><td>0.60 / 0.14</td><td>0.10 / 0.88</td><td>0.50 / 0.29</td><td>0.30 / 0.62</td></tr><tr><td>bulo_burti</td><td>9</td><td>0.44 / 0.43</td><td>0.11 / 0.88</td><td>0.33 / 0.57</td><td>0.44 / 0.50</td></tr><tr><td>jowhar</td><td>11</td><td>0.18 / 0.71</td><td>0.09 / 0.88</td><td>0.09 / 0.86</td><td>0.09 / 0.86</td></tr></tbody>
+<tbody><tr><td>dollow</td><td>3</td><td>1.00 / 0.40</td><td>0.67 / 0.60</td><td>1.00 / 0.62</td><td>0.67 / 0.60</td></tr><tr><td>luuq</td><td>8</td><td>0.50 / 0.50</td><td>0.25 / 0.71</td><td>0.38 / 0.67</td><td>0.12 / 0.88</td></tr><tr><td>bardheere</td><td>4</td><td>0.50 / 0.75</td><td>0.25 / 0.86</td><td>0.75 / 0.67</td><td>0.25 / 0.88</td></tr><tr><td>bualle</td><td>6</td><td>0.33 / 0.67</td><td>0.50 / 0.57</td><td>0.50 / 0.62</td><td>0.50 / 0.57</td></tr><tr><td>belet_weyne</td><td>10</td><td>0.60 / 0.14</td><td>0.10 / 0.88</td><td>0.60 / 0.33</td><td>0.30 / 0.62</td></tr><tr><td>bulo_burti</td><td>9</td><td>0.44 / 0.43</td><td>0.11 / 0.88</td><td>0.44 / 0.56</td><td>0.44 / 0.50</td></tr><tr><td>jowhar</td><td>11</td><td>0.18 / 0.71</td><td>0.09 / 0.88</td><td>0.18 / 0.78</td><td>0.09 / 0.86</td></tr></tbody>
 </table>
 </div>
 
@@ -200,13 +197,13 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
 <div class="tablewrap">
 <table class="data">
 <thead><tr><th>River</th><th>Best</th><th>Second</th><th>Third</th></tr></thead>
-<tbody><tr><td>Juba (worse season)</td><td>GloFAS v5 <em>0.83</em></td><td>GloFAS v4 0.82</td><td>GEOGloWS v2 0.8</td><td>Google GRRR 0.53</td></tr><tr><td>Shabelle (worse season)</td><td>GloFAS v4 <em>0.78</em></td><td>GloFAS v5 0.74</td><td>GEOGloWS v2 0.73</td><td>Google GRRR 0.63</td></tr></tbody>
+<tbody><tr><td>Juba (worse season)</td><td>Google GRRR <em>0.88</em></td><td>GloFAS v5 0.83</td><td>GloFAS v4 0.82</td><td>GEOGloWS v2 0.8</td></tr><tr><td>Shabelle (worse season)</td><td>Google GRRR <em>0.87</em></td><td>GloFAS v4 0.78</td><td>GloFAS v5 0.74</td><td>GEOGloWS v2 0.73</td></tr></tbody>
 </table>
 </div>
 
     <h2><span class="num">8</span>Forecast correlation</h2>
     <p>The same test on the forecasts rather than the hindsight simulations, leads 1 to
-      7.</p>
+      7 (1 to 5 for Google).</p>
     <figure class="chart">
       <img src="figures/forecast.svg" alt="The same test run on the forecasts rather than the hindsight simulations. Accuracy holds across leads 1 to 7, which is what makes a one-week action window defensible.">
       <figcaption>The same test run on the forecasts rather than the hindsight simulations. Accuracy holds across leads 1 to 7, which is what makes a one-week action window defensible.</figcaption>
@@ -227,23 +224,23 @@ table.data td em { font-style:normal; color:var(--b6); font-weight:600; }
     <p>Every combination of station return period and number of gauges that must agree,
       scored against the gauge benchmark. The outlined cell is the one adopted.</p>
     <figure class="chart">
-      <img src="figures/grid.svg" alt="Every combination of station return period and number of gauges that must agree, scored against the gauge benchmark. The outlined cell is what we adopted.">
-      <figcaption>Every combination of station return period and number of gauges that must agree, scored against the gauge benchmark. The outlined cell is what we adopted.</figcaption>
+      <img src="figures/grid.svg" alt="Every combination of station return period and number of gauges that must agree, scored against the gauge benchmark. The outlined cell is the adopted configuration.">
+      <figcaption>Every combination of station return period and number of gauges that must agree, scored against the gauge benchmark. The outlined cell is the adopted configuration.</figcaption>
     </figure>
 
     <h2><span class="num">11</span>Best configuration</h2>
 <div class="tablewrap">
 <table class="data">
 <thead><tr><th>River</th><th>Season</th><th>Forecast</th><th>Gauge threshold</th><th>Gauges that must agree</th><th>Would have activated in</th></tr></thead>
-<tbody><tr><td>Juba</td><td>Gu</td><td>Google GRRR</td><td>1-in-5</td><td>3 of 4</td><td>2013, 2016, 2018, 2020</td></tr><tr><td>Juba</td><td>Deyr</td><td>GloFAS v5</td><td>1-in-4</td><td>3 of 4</td><td>2006, 2023</td></tr><tr><td>Shabelle</td><td>Gu</td><td>Google GRRR</td><td>1-in-6</td><td>2 of 3</td><td>2013, 2016, 2018, 2020</td></tr><tr><td>Shabelle</td><td>Deyr</td><td>GloFAS v5</td><td>1-in-5</td><td>2 of 3</td><td>2006, 2014, 2019, 2023</td></tr></tbody>
+<tbody><tr><td>Juba</td><td>Gu</td><td>Google GRRR</td><td>1-in-5</td><td>3 of 4</td><td>2016, 2018, 2020</td></tr><tr><td>Juba</td><td>Deyr</td><td>GloFAS v5</td><td>1-in-4</td><td>3 of 4</td><td>2006, 2023</td></tr><tr><td>Shabelle</td><td>Gu</td><td>Google GRRR</td><td>1-in-6</td><td>2 of 3</td><td>2016, 2018, 2020, 2023</td></tr><tr><td>Shabelle</td><td>Deyr</td><td>GloFAS v5</td><td>1-in-5</td><td>2 of 3</td><td>2006, 2014, 2019, 2023</td></tr></tbody>
 </table>
 </div>
-    <p>The earlier Google model's Juba Gu levels were at 1-in-5. On the new model they are at 1-in-7, with the Shabelle at 1-in-6. Both give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>
+    <p>The Gu return periods are those used with the earlier Google model: Juba 1-in-5 and Shabelle 1-in-6. The levels are refitted on the new model. Both models give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>
     <p>The full amount is released whenever the trigger is reached along either river in
       either season, so the combined rate across all four windows is what the budget must
-      be sized on. As configured it would have released in 8 of
-      25 years, once every 3.2 years, catching
-      7 of the 7 severe years.</p>
+      be sized on. As configured it would have released 8 times in
+      25 years, once every 3.2 years, reaching
+      all 8 severe seasons. Deyr 2020 on the Shabelle is counted as a flood season, not a severe one: Bulo Burti was over its 1-in-5 level, Jowhar's peak equalled its own, and Belet Weyne stayed below.</p>
     <div class="callout warn">
       <strong>GEOGloWS is excluded from the adopted design.</strong> Its forecasts run
       below its own retrospective, so thresholds would have to be refitted on its

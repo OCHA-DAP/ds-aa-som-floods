@@ -106,7 +106,7 @@ json.dump({"rows": rows, "summary": summary}, open(S / "obs_fallback.json", "w")
 
 # ---- figure: year matrix per window --------------------------------------------
 fig, axes = plt.subplots(4, 1, figsize=(11.5, 7.8), sharex=True)
-TRACKS = [("flood", "gauges: two over 1-in-3", "#9ca3af", "s"), ("severe", "gauges: two over 1-in-5", "#111827", "s"),
+TRACKS = [("flood", "gauges: two over 1-in-3", "#9ca3af", "s"), ("severe", "gauges: severe season", "#111827", "s"),
           ("trigger", "forecast trigger (adopted model)", "#1d4ed8", "D"),
           ("high2", "two gauges at the high-risk level", "#f59e0b", "o"),
           ("bank1", "one gauge at bank full", "#b45309", "^"), ("bank2", "two gauges at bank full", "#7c2d12", "^")]
