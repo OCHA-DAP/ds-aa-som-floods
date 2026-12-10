@@ -470,7 +470,7 @@ html { scroll-behavior:smooth; }
       <li><strong>GloFAS v5 is the closest to the observations:</strong> 1.12 to 1.25 at
         Belet Weyne, 1.24 to 1.42 at Bulo Burti, 0.83 to 0.87 at Luuq. Its predecessor v4
         ran 1.7 to 3.8 times too high, and v5 improves the daily rank correlation at the
-        same time (Belet Weyne 0.65 to 0.77), so the gain is not just a rescaling. v4 is not a candidate for the action leg. It appears as the readiness leg's reforecast, the sole archive covering the 8-to-12-day readiness leads (the archive covers leads 8 to 12), and in the skill scores and the forecast-issue comparisons, because it is the model that runs live.</li>
+        same time (Belet Weyne 0.65 to 0.77), so the gain is not just a rescaling. v4 is not a candidate for the action leg. It appears as the readiness leg's reforecast, the sole archive covering the 8-to-12-day readiness leads (the archive covers leads 8 to 12), and in the skill scores and the forecast-issue comparisons, because it is the model that ran live until 9 December 2026.</li>
       <li><strong>Google GRRR is close on the Shabelle</strong> (0.78 to 1.11) and runs
         about 0.4 times observed at Luuq.</li>
       <li><strong>Bardheere disagrees with everything</strong> (0.14 to 1.53 across the
@@ -958,15 +958,15 @@ html { scroll-behavior:smooth; }
     <div class="tablewrap">
 <table class="data">
 <thead><tr><th>window</th><th>calibrated on</th><th>run on</th><th>reproduces its calibration years?</th></tr></thead>
-<tbody><tr><td>Juba Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1-7</td><td>yes, same archive</td></tr><tr><td>Juba Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v4 operationally, levels refit on v4's climatology, until a v5 forecast exists; lead-time evidence from GloFAS v4</td><td>cannot be shown directly: no reforecast for this version</td></tr><tr><td>Shabelle Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1-7</td><td>yes, same archive</td></tr><tr><td>Shabelle Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v4 operationally, levels refit on v4's climatology, until a v5 forecast exists; lead-time evidence from GloFAS v4</td><td>cannot be shown directly: no reforecast for this version</td></tr></tbody>
+<tbody><tr><td>Juba Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1-7</td><td>yes, same archive</td></tr><tr><td>Juba Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v5 since 10 December 2026; GloFAS v4, with levels refit on v4's climatology, until 9 December 2026; lead-time evidence from GloFAS v4</td><td>not shown: the v5 reforecast, on EWDS since 10 December 2026, is not analysed on this page</td></tr><tr><td>Shabelle Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1-7</td><td>yes, same archive</td></tr><tr><td>Shabelle Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v5 since 10 December 2026; GloFAS v4, with levels refit on v4's climatology, until 9 December 2026; lead-time evidence from GloFAS v4</td><td>not shown: the v5 reforecast, on EWDS since 10 December 2026, is not analysed on this page</td></tr></tbody>
 </table>
 </div><div class="callout warn">
       <strong>The caveat that matters most.</strong> At leads of 1 to 7 days the GloFAS v4
-      reforecast misses Deyr 2023 on the Shabelle, the largest flood in the record, even though the v5 reanalysis flags it clearly. The operational forecast is still v4: no
-      v5 forecast exists yet. Until one does, the Deyr windows run on v4 with levels refit
-      on v4's own climatology at the same return periods, and the v5 reanalysis skill this
-      trigger is calibrated on is not yet available in live monitoring. Switching the Deyr
-      legs to the v5 forecast, and re-verifying them, the moment it is published is the most important follow-up.
+      reforecast misses Deyr 2023 on the Shabelle, the largest flood in the record, even though the v5 reanalysis flags it clearly. The operational forecast was v4 until 9 December 2026: until then the Deyr windows ran on v4
+      with levels refit on v4's own climatology at the same return periods, and the Deyr Juba activation of
+      15 October 2026 was reached on that v4 forecast. Since 10 December 2026 the operational forecast is v5
+      and the Deyr windows read it against the v5 levels this trigger is calibrated on. The v5 forecasts have
+      not yet been verified at leads of 1 to 7 days.
     </div>
 
     <div class="callout warn">

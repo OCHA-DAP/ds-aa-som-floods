@@ -324,13 +324,15 @@ def about_html(days, onsets, source, n_members):
         "<strong>What is replayed.</strong> Everything below the bar is the monitoring page's own code, fed with "
         "the pipeline's own evaluation and chart of the forecast issue selected.",
         f"<strong>Forecasts.</strong> {SOURCES[source]['about'].format(n=n_members)} GloFAS was already on version "
-        f"{VERSION_WORD} in October {YEAR}, the version today's thresholds are fitted on.",
+        f"{VERSION_WORD} in October {YEAR}, the version these thresholds are fitted on.",
         f"<strong>Result.</strong> {first_txt('readiness', 'readiness')} {first_txt('action', 'activation')}",
         f"<strong>The Somalia Humanitarian Fund allocation.</strong> The Fund announced a $15 million allocation "
         f"for early action and response on {day_month(SHF_DATE)} {SHF_DATE.year}, on the seasonal El Ni&ntilde;o "
         f'outlook (<a href="{SHF_URL}">OCHA, {day_month(SHF_DATE)} {SHF_DATE.year}</a>). This trigger did not '
         "exist then and was not the basis for it.",
-        f"<strong>Thresholds are today's.</strong> They are fitted on the GloFAS version {VERSION_WORD} record for "
+        f"<strong>Thresholds are the version {VERSION_WORD} ones.</strong> The monitoring used them until 9 December 2026; "
+        "since 10 December 2026 it reads GloFAS version 5 against version 5 thresholds. "
+        f"They are fitted on the GloFAS version {VERSION_WORD} record for "
         f"{TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}, so the {YEAR} season is part of the record it is judged against.",
     ]
     for river in quiet:
@@ -481,12 +483,12 @@ def build_index(days, onsets, source, n_members):
         f"<title>Monitoring replay: {SEASON.title()} {YEAR} &middot; Somalia Riverine Flood Trigger</title>")
     sub(r'<meta name="description" content="[^"]*">',
         f'<meta name="description" content="The Somalia riverine flood monitoring page re-run on GloFAS '
-        f'forecasts issued {span}, with today\'s trigger rules and thresholds.">')
+        f'forecasts issued {span}, with the trigger rules and the GloFAS version 4 thresholds the monitoring used until 9 December 2026.">')
     swap("/ live monitoring</p>", "/ monitoring replay</p>")
     swap("<h1>Live monitoring</h1>", f"<h1>Monitoring replay: {SEASON.title()} {YEAR}</h1>")
     sub(r"<p>Daily status of the anticipatory action trigger.*?</p>",
         f"<p>The <a href=\"../monitoring/\" style=\"color:#fff\">live monitoring page</a>, re-run on "
-        f"{SOURCES[source]['hero']} {span}, with today's trigger rules and thresholds. This is a "
+        f"{SOURCES[source]['hero']} {span}, with the trigger rules and the GloFAS version {VERSION_WORD} thresholds the monitoring used until 9 December 2026. This is a "
         "reconstruction of a past season, not a status.</p>", flags=re.S)
     # wording that only fits a live status
     swap("<h2>Latest forecasts against the trigger thresholds</h2>",

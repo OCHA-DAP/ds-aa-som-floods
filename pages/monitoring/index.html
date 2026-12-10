@@ -209,8 +209,12 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
   const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
   const seasonNow = [...new Set(s.open_windows.map(k => s.windows[k].season))].map(cap).join(" and ") || "no season";
   const headline = held === "action" ? "ACTIVATION TRIGGER REACHED" : held === "readiness" ? "READINESS TRIGGER REACHED" : s.status;
+  // the GloFAS version an announced trigger was reached on, said when it is not the version read today
+  const annV = held && s.season.announced_glofas && s.season.announced_glofas[held];
+  const onVersion = annV && annV !== s.glofas_operational
+    ? `, on GloFAS version ${annV.replace("glofas_v", "")}, the operational version at the time` : "";
   const heldLine = held
-    ? `${held === "action" ? "Activation" : "Readiness"} trigger reached on <b>${fmtDate(ann[held])}</b>, ${cap(s.season.name)} ${s.season.year}; it stays reached for the season. Today's forecast on its own: <b>${s.status.toLowerCase()}</b>.<br>`
+    ? `${held === "action" ? "Activation" : "Readiness"} trigger reached on <b>${fmtDate(ann[held])}</b>, ${cap(s.season.name)} ${s.season.year}${onVersion}; it stays reached for the season. Today's forecast on its own: <b>${s.status.toLowerCase()}</b>.<br>`
     : "";
   b.innerHTML = `<span class="status">${headline}</span>
     <span class="meta">${heldLine}${s.open_windows.some(k => s.windows[k].action.source === "google")
