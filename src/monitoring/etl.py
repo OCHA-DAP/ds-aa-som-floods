@@ -2,8 +2,8 @@
 
 Two products, one long table per day on blob (monitoring/forecasts/<date>.parquet):
 
-- GloFAS operational ensemble (EWDS cems-glofas-forecast, `operational`
-  system version, 51 perturbed members, days 1-12) at the frozen river cells
+- GloFAS operational ensemble (EWDS cems-glofas-forecast, the system version
+  of config.GLOFAS_OPERATIONAL, perturbed members, days 1-12) at the frozen river cells
   in glofas_cells.json. Stored per (station, valid day) as the ensemble
   median plus spread; the median is what the trigger reads.
 - Google Flood Hub (Flood Forecasting API, gauges:queryGaugeForecasts) at the
@@ -107,14 +107,20 @@ def glofas_request(issue_date, attempt=0):
     thousandth of a degree per retry: EWDS caches the product it built for a request, and
     an issue fetched while EWDS was still publishing it (12 of 51 members, 2026-10-12) is
     served back unchanged to every identical request for hours. A different area means a
-    fresh product; the nudge is far smaller than a cell, so the same cells are returned."""
+    fresh product; the nudge is far smaller than a cell, so the same cells are returned.
+
+    The keys are those of the EWDS form since 2026-12-10 (GloFAS v5 release): the system
+    version is named (version_5_0 is the operational one, version_4_0 a legacy version),
+    `forcing` and `timespan` are required, `hydrological_model` is gone and the variable
+    is the 24-hour mean discharge under its new name."""
     area = list(FORECAST_AREA)
     area[3] = round(area[3] + 0.001 * attempt, 3)
     return {
-        "variable": "river_discharge_in_the_last_24_hours",
-        "system_version": ["operational"],
-        "hydrological_model": ["lisflood"],
+        "system_version": [cfg.GLOFAS_SYSTEM_VERSION[cfg.GLOFAS_OPERATIONAL]],
+        "forcing": "ecmwf_ifs",
         "product_type": ["ensemble_perturbed_forecasts"],
+        "timespan": ["time_mean"],
+        "variable": ["average_river_discharge_in_the_last_24_hours"],
         "year": [f"{issue_date:%Y}"],
         "month": [f"{issue_date:%m}"],
         "day": [f"{issue_date:%d}"],
@@ -194,22 +200,28 @@ def process_glofas(path, monitoring_date):
 
 
 def check_glofas_version():
-    """Has EWDS moved `operational` to a new system version?
+    """Is the system version the pipeline reads still the operational one on EWDS?
 
-    Signal: a version_4_x entry under the forecast dataset's Legacy Versions
-    means v4 has been retired from the operational slot (v2.1 and v3.1 sit
-    there today). Returns the legacy list so the caller can decide.
+    The forecast dataset's form lists its system versions in groups: "Operational"
+    and "Legacy versions". The version of config.GLOFAS_OPERATIONAL sitting in the
+    legacy group means the operational forecast has moved to a newer version (v4
+    moved there on 2026-12-10, when v5 became operational). Returns both lists and
+    `retired` so the caller can decide.
     """
     client = _client(wait_until_complete=False)
     form = client.client.get_collection("cems-glofas-forecast").form
-    legacy = []
+    legacy, operational = [], []
     for w in form:
         if w.get("name") == "system_version":
             for grp in w.get("details", {}).get("groups", []):
-                if grp.get("label", "").lower().startswith("legacy"):
+                label = grp.get("label", "").lower()
+                if label.startswith("legacy"):
                     legacy = list(grp.get("values", []))
-    v4_retired = any(v.startswith("version_4") for v in legacy)
-    return {"legacy_versions": legacy, "v4_retired": v4_retired}
+                elif label.startswith("operational"):
+                    operational = list(grp.get("values", []))
+    configured = cfg.GLOFAS_SYSTEM_VERSION[cfg.GLOFAS_OPERATIONAL]
+    return {"legacy_versions": legacy, "operational_versions": operational,
+            "configured": configured, "retired": configured in legacy}
 
 
 def fetch_glofas(monitoring_date, max_days_back=1, keep_raw=True, attempt=0):
