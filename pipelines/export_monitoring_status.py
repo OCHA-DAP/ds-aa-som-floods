@@ -96,7 +96,11 @@ def announced_glofas(announced):
     reached on. A leg reached on Google only, or a day with no stored evaluation, is left out."""
     out = {}
     for leg, day in announced.items():
-        st = etl.load_status(day)
+        try:
+            st = etl.load_status(day)
+        except Exception as exc:  # a banner detail must not stop the status page
+            print(f"  warning: stored evaluation of {day} not read ({type(exc).__name__})")
+            continue
         if not st or not st.get("glofas_version"):
             continue
         key = "action" if leg == "action" else "readiness"

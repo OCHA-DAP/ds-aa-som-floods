@@ -1232,7 +1232,7 @@ OPERATIONAL_TABLE_TOKEN = data_table(
                   f"{NICE['glofas_v4']}"),
             ("yes, same archive"
              if w["source"] in FC_MODELS else
-             "cannot be shown directly: no reforecast for this version"),
+             "not shown: the v5 reforecast, on EWDS since 10 December 2026, is not analysed on this page"),
         )
         for k, w in std["windows"].items()
     ],

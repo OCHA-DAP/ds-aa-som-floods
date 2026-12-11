@@ -98,7 +98,22 @@ def _missing_data(action):
     return {"no_data": reason is not None, "no_data_reason": reason, "n_with_data": n_data}
 
 
+def check_row_version(df):
+    """Stored GloFAS rows carry the version they were fetched as ("glofas_v4 (gpi5/bp21)").
+    The levels follow config.GLOFAS_OPERATIONAL, so a day stored under another version (the days
+    up to 2026-12-09 are v4) must not be read against today's levels: v4 flows run about twice
+    v5's here. Re-reading such a day needs GLOFAS_OPERATIONAL set to the version of its rows."""
+    if "model_version" not in df.columns:
+        return
+    versions = {str(v).split(" ")[0] for v in df.loc[df.source == "glofas", "model_version"].dropna().unique()}
+    other = sorted(v for v in versions if v.startswith("glofas_v") and v != cfg.GLOFAS_OPERATIONAL)
+    if other:
+        raise ValueError(f"the GloFAS rows of this day are {', '.join(other)} and the levels read are "
+                         f"{cfg.GLOFAS_OPERATIONAL}: set GLOFAS_OPERATIONAL={other[0]} to re-read this day")
+
+
 def evaluate(df, monitoring_date=None, levels_df=None):
+    check_row_version(df)
     levels_df = thr.load() if levels_df is None else levels_df
     if monitoring_date is None:
         monitoring_date = pd.Timestamp(df.monitoring_date.iloc[0]).date()

@@ -38,8 +38,8 @@ table.data tr.pick td { background:var(--b05); } .muted { color:#6b7683; font-si
     <div class="inner">
       <p class="crumb"><a href="../">Somalia Riverine Flood Trigger</a> / operational note</p>
       <h1>The GloFAS version switch</h1>
-      <p>The Deyr windows were designed on the GloFAS version 5 reanalysis. From September 2026 to
-         9 December 2026 the operational forecast was version 4 (4.5 since 16 April 2026), and the monitoring
+      <p>The Deyr windows were designed on the GloFAS version 5 reanalysis. Until 9 December 2026 the operational
+         forecast was version 4 (4.5 since 16 April 2026), and the monitoring, which started in September 2026,
          ran on levels fitted to the version 4 record. On 10 December 2026 version 5 became the operational
          forecast, and the monitoring has read it against the version 5 levels since. A threshold belongs to the
          climatology of the model that produces the forecast it is applied to. This note gives both sets of
@@ -65,9 +65,9 @@ table.data tr.pick td { background:var(--b05); } .muted { color:#6b7683; font-si
         <li>From September to 9 December 2026 the monitoring read version 4 forecasts against the version 4 levels:
             the columns marked &ldquo;live&rdquo; below.</li>
         <li>The Deyr Juba activation trigger was reached on 15 October 2026, on the version 4 forecast of that day:
-            all four Juba stations were forecast over their version 4 levels on 16 October, with the highest values at
-            109% of the level at each station. It stays reached for the Deyr 2026 season.</li>
-        <li>The sections below are as written in September 2026.</li>
+            all four Juba stations were forecast over their version 4 levels on 16 October, with the highest values between
+            108.6% and 109.1% of the level. It stays reached for the Deyr 2026 season.</li>
+        <li>The sections below are as written in September 2026, apart from the sentences that name the live version.</li>
       </ul>
     </div>
 
@@ -81,8 +81,7 @@ table.data tr.pick td { background:var(--b05); } .muted { color:#6b7683; font-si
        (generatingProcessIdentifier 5, backgroundProcess 21), which the pipeline records with every row.</p>
     <div class="callout">The monitoring pipeline therefore used the <strong>GloFAS v4</strong> levels below until 9 December 2026.
       It checked the EWDS catalogue every day and stopped, without emailing, on 10 December 2026, the day version 4
-      appeared under legacy versions. Switching is one constant
-      (<code>GLOFAS_OPERATIONAL</code> in <code>src/monitoring/config.py</code>); both level sets are frozen in
+      appeared under legacy versions. Both level sets are frozen in
       <code>src/monitoring/thresholds.json</code>.</div>
 
     <h2>The two climatologies</h2>
@@ -150,7 +149,7 @@ table.data tr.pick td { background:var(--b05); } .muted { color:#6b7683; font-si
           days after it, so the action leg reads Google at leads 1&ndash;5, not 1&ndash;7 as in the archive.</li>
       <li><strong>Readiness</strong> reads the same version 4 reanalysis levels as the action leg, at the window's return
           period capped at 1-in-5, so the version switch applies to both legs alike.</li>
-      <li><strong>Version 5 went live on 10 December 2026.</strong> The v5 columns above are the live ones since.
+      <li><strong>Version 5 went live on 10 December 2026.</strong> The columns marked &ldquo;design&rdquo; above are the ones the monitoring reads since.
           The v5 reanalysis extends into 2026 on EWDS, so the levels can also be refitted on a longer record.</li>
     </ul>
   </article>

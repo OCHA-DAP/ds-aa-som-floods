@@ -494,7 +494,7 @@ html { scroll-behavior:smooth; }
         models are run at the same settings.</figcaption>
     </figure>
     <p>The same test on the forecasts the trigger would actually run on, at action
-      leads of 1 to 7 days. GloFAS v5 has no reforecast, so GloFAS is represented by the
+      leads of 1 to 7 days. The GloFAS v5 reforecast, on EWDS since 10 December 2026, is not analysed here, so GloFAS is represented by the
       v4 ensemble median, its only lead-time archive; GEOGloWS has no archive before
       July 2024 and cannot be scored:</p>
     <figure>
@@ -950,8 +950,7 @@ html { scroll-behavior:smooth; }
     <p>The calibration record is reanalysis, a model's afterwards-view of its own past.
        The operational test replays the historical forecasts. A forecast has two dates: the issue date, when it was published, and the valid day, the day it describes. Per point and valid day, the most alarming signal at leads 1 to 7 (max over issue dates). Google windows
        use their own reforecast (2016–2023); GloFAS v5 windows the v4 reforecast (2003–2023,
-       ensemble median, thresholds refit on v4's own climatology, since <strong>no v5
-       reforecast exists</strong>); GEOGloWS windows the retrospective as a lead-0 stand-in (hindsight, flagged per window). That forecast skill barely decays from lead 1 to 7 on these slow rivers, where the flow is driven by initial conditions, is P. Wairimu's
+       ensemble median, thresholds refit on v4's own climatology, since <strong>the v5 reforecast, on EWDS since 10 December 2026, is not analysed here</strong>); GEOGloWS windows the retrospective as a lead-0 stand-in (hindsight, flagged per window). That forecast skill barely decays from lead 1 to 7 on these slow rivers, where the flow is driven by initial conditions, is P. Wairimu's
        <a href="https://github.com/OCHA-DAP/ds-aa-som-floods/blob/main/analysis/03_leadtime_forecast_skill.ipynb">notebook 03</a>
        finding, and is what makes both lead bands viable at all.</p>
 
@@ -970,7 +969,7 @@ html { scroll-behavior:smooth; }
     </div>
 
     <div class="callout warn">
-<strong>What the calibration cannot settle.</strong> Google's reforecast starts in 2016, so a Google window cannot be calibrated on its own forecasts at a 1-in-3 threshold, which needs about 12 years: it is calibrated on the retrospective and only checked at lead time. GloFAS v5 has no reforecast at all, so its window inherits its lead-time evidence from v4. Readiness is not tuned to precede activation, so an action trigger may activate with no readiness phase ahead of it.
+<strong>What the calibration cannot settle.</strong> Google's reforecast starts in 2016, so a Google window cannot be calibrated on its own forecasts at a 1-in-3 threshold, which needs about 12 years: it is calibrated on the retrospective and only checked at lead time. The GloFAS v5 reforecast, on EWDS since 10 December 2026, is not analysed here, so its window inherits its lead-time evidence from v4. Readiness is not tuned to precede activation, so an action trigger may activate with no readiness phase ahead of it.
 </div>
 
 
