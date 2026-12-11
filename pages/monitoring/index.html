@@ -230,6 +230,8 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
   const notes = [];
   document.getElementById("nodata").innerHTML = !s.no_data ? "" : `<div class="callout warn">${s.no_data.none_reporting ? "No data" : "Missing station data"} from ${s.no_data.sources.join(" and ")} on <b>${fmtDate(s.no_data.date)}</b> for ${s.no_data.windows.join(" and ")}: the trigger cannot be evaluated.${s.no_data.kept_last_evaluation ? ` This page shows the last evaluation, of <b>${fmtDate(s.monitoring_date)}</b>.` : ""}</div>`;
   if (s.chart_stale) notes.push(`<div class="callout warn">The chart is from the last available run; today's is not published yet.</div>`);
+  // the GloFAS version change of 10 December 2026, shown while the page reads version 5
+  if (s.glofas_operational === "glofas_v5") notes.push(`<div class="callout"><b>Update, 10 December 2026: GloFAS version 5 is out.</b> Version 5 has been the operational GloFAS forecast since 10 December 2026. From that day this page reads version 5 forecasts against thresholds fitted on the version 5 record, so the thresholds in the tables below differ from those shown until 9 December. Until 9 December 2026 the page read version 4 against version 4 thresholds, and the activation trigger of 15 October 2026 was reached on version 4. More on the <a href="../glofas-version/">GloFAS version switch</a>.</div>`);
   notes.push(`<div class="callout">${s.swalim_note} <a href="https://frrims.faoswalim.org/rivers/levels">SWALIM river levels</a>.</div>`);
   document.getElementById("notes").innerHTML = notes.join("");
   if (s.chart) { document.getElementById("chart").src = s.chart + "?v=" + encodeURIComponent(s.generated_at); document.getElementById("chartfig").hidden = false; }
