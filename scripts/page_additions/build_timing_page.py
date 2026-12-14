@@ -125,12 +125,12 @@ figure img {{ width:100%; height:auto; display:block; border:1px solid #e2e7e7; 
     </div>
 
     <h2>Deyr</h2>
-    <p>Activation reads {deyr_src} at leads 1 to 7 days, three of four points on the Juba
+    <p>Activation is read here on {deyr_src} at leads 1 to 7 days, three of four points on the Juba
        against its own 1-in-{rp[('juba', 'deyr')]} and two of three on the Shabelle against its
        own 1-in-{rp[('shabelle', 'deyr')]}. Forecast archive: {ARCH['deyr']}.</p>
     <p>The Deyr rules were calibrated on the GloFAS version 5 reanalysis, and the operational system
-       has been version 4 since July 2023. The dates here are the version 4 ones, which is what the
-       live system reads, so the count of Deyr activations differs from the
+       was version 4 from July 2023 to 9 December 2026; it is version 5 since. The dates here are the
+       version 4 ones, the version of the forecast archive, so the count of Deyr activations differs from the
        <a href="../trigger-single-model/summary.html">trigger summary</a>, which reports the version 5
        figures. <a href="../glofas-version/">GloFAS version switch</a> sets out the difference.</p>
     {parts['deyr'][2]}

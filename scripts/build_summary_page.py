@@ -755,7 +755,7 @@ if no_google:
         )
     if "glofas_v5" in _ng_srcs:
         _ng_notes.append(
-            "there is no v5 reforecast, so the lead-time evidence comes from v4"
+            "the v5 reforecast is checked on the GloFAS version page, and the lead-time evidence here comes from v4"
         )
     ng_caveats = "; ".join(_ng_notes)
 else:

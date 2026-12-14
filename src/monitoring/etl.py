@@ -403,6 +403,16 @@ def save_status(result, monitoring_date):
     return status_blob(monitoring_date)
 
 
+def load_status(monitoring_date):
+    """The stored evaluation of one monitoring day (save_status), or None if there is none."""
+    from azure.core.exceptions import ResourceNotFoundError
+
+    try:
+        return json.loads(_container().get_blob_client(status_blob(monitoring_date)).download_blob().readall())
+    except ResourceNotFoundError:
+        return None
+
+
 def load_day(monitoring_date):
     from azure.core.exceptions import ResourceNotFoundError
 

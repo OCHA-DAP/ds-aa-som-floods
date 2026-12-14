@@ -89,6 +89,27 @@ def load_google_hindsight():
     return entry if entry and entry.get("model") == etl.GOOGLE_MODEL_LABEL else None
 
 
+def announced_glofas(announced):
+    """The GloFAS version behind each trigger announced this season, {leg: "glofas_v4"}, read from
+    the stored evaluation of the day it was announced. The operational version can change within
+    a season (v4 to v5 on 2026-12-10), so the page states which version an announced trigger was
+    reached on. A leg reached on Google only, or a day with no stored evaluation, is left out."""
+    out = {}
+    for leg, day in announced.items():
+        try:
+            st = etl.load_status(day)
+        except Exception as exc:  # a banner detail must not stop the status page
+            print(f"  warning: stored evaluation of {day} not read ({type(exc).__name__})")
+            continue
+        if not st or not st.get("glofas_version"):
+            continue
+        key = "action" if leg == "action" else "readiness"
+        hit = st.get(f"{key}_windows", [])
+        if any(st["windows"][k][key]["source"] == "glofas" for k in hit):
+            out[leg] = st["glofas_version"].split(" ")[0]
+    return out
+
+
 def no_data_note(result, day, kept):
     """What the page says about windows whose activation source did not report enough stations."""
     keys = result["no_data_windows"]
@@ -127,7 +148,9 @@ def main():
     if result["open_windows"]:
         name = result["windows"][result["open_windows"][0]]["season"]
         year = etl.season_year(latest, name)
-        season = {"name": name, "year": year, "title": cfg.SEASON_TITLE[name], "announced": etl.load_notified(name, year)}
+        announced = etl.load_notified(name, year)
+        season = {"name": name, "year": year, "title": cfg.SEASON_TITLE[name], "announced": announced,
+                  "announced_glofas": announced_glofas(announced)}
     status = {
         **result,
         # a reached trigger (or a first run) is published even on a day a window had no data
