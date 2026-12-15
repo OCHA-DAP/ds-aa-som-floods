@@ -32,7 +32,7 @@ PROCESSED = HERE.parents[1] / "data" / "processed"
 REANALYSIS_SOURCES = ["google_grrr", "google_grrr_2026_11", "glofas_v4", "glofas_v5"]
 RPS = [3, 4, 5, 6]
 # google_grrr_2026_11 (the model Google's API serves since 2026-11-30; processed table written by
-# scripts/google_model_update.py fetch) also carries 1-in-7, the Juba Gu setting.
+# scripts/google_model_update.py fetch) also carries 1-in-7, the Juba Gu setting from 2 to 7 December 2026.
 SOURCE_RPS = {"google_grrr_2026_11": [3, 4, 5, 6, 7]}
 READINESS_BAND = (8, 12)  # the archived band is 8-12 (reforecast_glofas_v4_lead8_12)
 

@@ -50,9 +50,9 @@ for river, season in L.WINDOWS:
     n_req = cfg["n_req"]
     flood, severe, ok = L.benchmark(river, season)
     onset3 = L.gauge_crossings(river, season, 3)
-    onset5 = L.gauge_crossings(river, season, 5)
-    rean = {m: L.first_crossing_dates(m, river, season, RP, n_req) for m in ("google_grrr", "glofas_v5")}
-    iss = {m: L.first_issue_dates(m, river, season, RP, n_req) for m in ("glofas_v4", "google_grrr")}
+    onset5 = L.severe_onsets(river, season)       # the star and the 1-in-5 mark: severe seasons only
+    rean = {m: L.first_crossing_dates(m, river, season, RP, n_req) for m in ("google_grrr_2026_11", "glofas_v5")}
+    iss = {m: L.first_issue_dates(m, river, season, RP, n_req) for m in ("glofas_v4", "google_grrr_2026_11")}
     years = list(range(L.Y0, L.Y1 + 1))
     rows = []
     for y in years:
@@ -60,8 +60,8 @@ for river, season in L.WINDOWS:
         r = {"window": L.wname(river, season), "river": river, "season": season, "year": y,
              "gauge_flood": y in flood, "severe": y in severe, "gauges_reporting": y in ok,
              "onset3": o, "onset5": onset5.get(y),
-             "google_rean": rean["google_grrr"].get(y), "glofas_v5_rean": rean["glofas_v5"].get(y),
-             "google_issue": iss["google_grrr"][y][0] if y in iss["google_grrr"] else None,
+             "google_rean": rean["google_grrr_2026_11"].get(y), "glofas_v5_rean": rean["glofas_v5"].get(y),
+             "google_issue": iss["google_grrr_2026_11"][y][0] if y in iss["google_grrr_2026_11"] else None,
              "glofas_v4_issue": iss["glofas_v4"][y][0] if y in iss["glofas_v4"] else None,
              "v4_archive": y >= 2003, "google_archive": 2016 <= y <= 2023}
         rows.append(r)
@@ -126,7 +126,7 @@ for river, season in L.WINDOWS:
     ax.spines["bottom"].set_color("#d1d5db")
     ax.tick_params(length=0)
     ax.set_title(f"{L.wname(river, season)}: {n_req} of {len(L.TRIGGER_STATIONS[river])} points over their 1-in-3 level "
-                 f"(adopted rule uses 1-in-{cfg['rp']}); * severe year", loc="left", fontsize=11, fontweight="bold", color="#111827", pad=8)
+                 f"(adopted rule uses 1-in-{cfg['rp']}); * severe season", loc="left", fontsize=11, fontweight="bold", color="#111827", pad=8)
     handles = [
         Line2D([], [], marker="D", color=C_G, ls="none", ms=7.5, label="Google reanalysis: first day crossed"),
         Line2D([], [], marker="D", color=C_V5, ls="none", ms=7.5, label="GloFAS v5 reanalysis: first day crossed"),

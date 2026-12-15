@@ -27,8 +27,16 @@ class Station:
     duplicates. Drainage areas increase monotonically downstream on both
     rivers, which is the check that catches tributary mis-snaps.
 
-    grrr_gauge_id is "hybas_" + the HydroBASINS Africa level-12 basin
-    containing the point (polygon containment, so no snapping issue).
+    grrr_gauge_id is "hybas_" + a HydroBASINS Africa level-12 basin. For the
+    seven trigger points it is the basin whose outlet is the main-river point
+    closest to the SWALIM gauge among those the Flood Forecasting API serves
+    (set 2026-12-09: Luuq 4.9 km, Bardheere 0.6, Bualle 3.3, Bulo Burti 0.6,
+    Jowhar 3.3, Belet Weyne 3.3, Dollow 8.0). Until then Luuq, Bardheere,
+    Bualle, Bulo Burti and Jowhar read the basin containing the lat/lon above
+    (hybas_1122050700, 1121087010, 1121116000, 1121049060, 1122059030), whose
+    outlets are 5.6 to 16.7 km from the gauges; the earlier model's tables
+    (data/processed/*_google_grrr.parquet) were downloaded at those ids. For
+    the other points it is the basin containing the point.
 
     swalim_code links to the SNRFA gauge where identified; None where the
     point has no confirmed gauge (its observed levels cannot be joined).
@@ -52,11 +60,11 @@ STATIONS = {
         "sh001"
     ),
     "bulo_burti": Station(
-        "Bulo Burti", "shabelle", 3.825, 45.575, 110858761, "hybas_1121049060",
+        "Bulo Burti", "shabelle", 3.825, 45.575, 110858761, "hybas_1121047660",
         "sh002"
     ),
     "jowhar": Station(
-        "Jowhar", "shabelle", 2.775, 45.525, 110794493, "hybas_1122059030",
+        "Jowhar", "shabelle", 2.775, 45.525, 110794493, "hybas_1122058380",
         "sh004",
         note="shares GEOGloWS reach 110794493 (115 km long) with "
              "mahadey_weyne and shabelle_04 — identical GEOGloWS series",
@@ -89,14 +97,14 @@ STATIONS = {
     ),
     # ---- Juba, upstream to downstream (canonical set of 8) ----
     "luuq": Station(
-        "Luuq", "juba", 3.725, 42.525, 110835148, "hybas_1122050700", "jb001"
+        "Luuq", "juba", 3.725, 42.525, 110835148, "hybas_1121048920", "jb001"
     ),
     "bardheere": Station(
-        "Bardheere", "juba", 2.325, 42.225, 110673811, "hybas_1121087010",
+        "Bardheere", "juba", 2.325, 42.225, 110673811, "hybas_1121086680",
         "jb002"
     ),
     "bualle": Station(
-        "Bualle", "juba", 1.225, 42.575, 110547888, "hybas_1121116000", "jb010"
+        "Bualle", "juba", 1.225, 42.575, 110547888, "hybas_1121114250", "jb010"
     ),
     "kaitoi": Station(
         "Kaitoi", "juba", 0.775, 42.675, 110494108, "hybas_1121127010", "jb004"
@@ -219,8 +227,8 @@ ALL_TRIGGER_STATIONS = [s for v in TRIGGER_STATIONS.values() for s in v]
 # 07 and 10 read it. The adopted design is TRIGGER_CONFIG below.
 RIVER_MODEL = {"juba": "google_grrr", "shabelle": "glofas_v5"}
 
-# Google's forecast horizon is 7 days, so the 8-12 day readiness leg cannot run
-# on it. Readiness therefore runs on GloFAS, whose reforecast covers those
+# Google's live feed serves the day of issue and the five days after it, so the
+# 8-12 day readiness leg cannot run on it. Readiness therefore runs on GloFAS, whose reforecast covers those
 # leads, against the same reanalysis levels as the action leg
 # (src/monitoring/config.py READINESS_RULES).
 READINESS_MODEL = "glofas_v4"
@@ -279,12 +287,19 @@ READINESS_MODEL = "glofas_v4"
 # evidence.
 # Gu, from 2026-12: Google moved its live forecasts to a new model on 2026-11-30, so the Gu windows
 # read that model (google_grrr_2026_11, the November 2026 reanalysis and reforecast) with levels
-# refitted on its Gu maxima, 1999 to 2023. Juba 1-in-7 and Shabelle 1-in-6 reach the threshold in
-# 2016, 2018, 2020 (both rivers) and 2023 (Shabelle): four Gu seasons in 25, a return period of 6.5
-# years, as the earlier model gave at Juba 1-in-5 and Shabelle 1-in-6 (2013, 2016, 2018, 2020).
-# After the fit years the Juba also reaches it in Gu 2024.
+# refitted on its Gu maxima, 1999 to 2023. Juba 1-in-5 and Shabelle 1-in-6, the return periods of the
+# earlier model, reach the threshold in 2016, 2018, 2020 (both rivers) and 2023 (Shabelle): four Gu
+# seasons in 25, a return period of 6.5 years, as the earlier model gave (2013, 2016, 2018, 2020).
+# After the fit years the Juba also reaches it in Gu 2024. On the Juba every level from 1-in-5 to
+# 1-in-8 reaches the same Gu seasons; the refit of 2026-12-02 set 1-in-7, and 1-in-5 was chosen on
+# 2026-12-07 (the forecast meets it 1 to 2 days sooner; Gu 2013 and Gu 2023 peak at 101 to 104 per
+# cent of the 1-in-5 levels at single stations, without three over on the same day).
+# Severe coverage is counted by season from 2026-12-08, the way activations are (a year severe in both
+# Gu and Deyr is two). Deyr 2020 on the Shabelle is not counted as severe from 2026-12-09 (NOT_SEVERE
+# below), so this configuration reaches all 8 severe seasons of 1999 to 2023. The history above counts
+# severe years, as it was written.
 TRIGGER_CONFIG = {
-    ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 7, "n_req": 3},
+    ("juba", "gu"): {"source": "google_grrr_2026_11", "rp": 5, "n_req": 3},
     ("juba", "deyr"): {"source": "glofas_v5", "rp": 4, "n_req": 3},
     ("shabelle", "gu"): {"source": "google_grrr_2026_11", "rp": 6, "n_req": 2},
     ("shabelle", "deyr"): {"source": "glofas_v5", "rp": 5, "n_req": 2},
@@ -305,6 +320,14 @@ ENVELOPE_TARGET_RP = 3
 # activation rate it cannot catch every 1-in-3 flood, so it should catch the
 # worst ones.
 SEVERE_RP = 5
+# Seasons the two-gauge rule puts at the severe level that are not counted as severe (decided
+# 2026-12-09). Deyr 2020 on the Shabelle: Bulo Burti was over its 1-in-5 level, Jowhar's peak (5.30 m)
+# equals its 1-in-5 level and Belet Weyne (7.65 m) stayed under its own (7.78 m). It stays a flood
+# season (two gauges over their 1-in-3 level). (river, season, year)
+NOT_SEVERE = {("shabelle", "deyr", 2020)}
+# the sentence the pages carry wherever the severe seasons are defined
+NOT_SEVERE_NOTE = ("Deyr 2020 on the Shabelle is counted as a flood season, not a severe one: Bulo Burti was over its 1-in-5 level, "
+                   "Jowhar's peak equalled its own, and Belet Weyne stayed below.")
 
 TRIGGER_YEARS = (1999, 2023)
 BENCHMARK_RP = 3  # a flood season: two gauges over their own 1-in-3 level

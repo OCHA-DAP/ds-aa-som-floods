@@ -71,6 +71,9 @@ def computed(season, river):
     if year > L.Y1:                                        # beyond the model records
         v4 = G24[r]["v4_fc_issue"][0]
         v4 = date(year, *__import__("datetime").datetime.strptime(v4, "%d %b").timetuple()[1:3]).isoformat() if v4 else None
+        if L.daily(cfg["source"]).date.dt.year.max() >= year:     # the source's record covers the year
+            md = L.first_crossing_dates(cfg["source"], r, s, rp, n, span=range(2000, year + 1)).get(year)
+            return iso(md), v4, iso(g3), iso(g5)
         return "n/a", v4, iso(g3), iso(g5)
     md = L.first_crossing_dates(cfg["source"], r, s, rp, n, span=span).get(year)
     v4 = L.first_issue_dates("glofas_v4", r, s, rp, n, span=span).get(year)

@@ -68,7 +68,7 @@ SHORT = {
     "How far apart do the points cross?": "How far apart they cross",
     "Calibrated on the reanalysis, checked on the forecasts": "Checked on the forecasts",
     "Would it have worked operationally?": "Would it have worked?",
-    "The readiness leg (8–12 days)": "The readiness leg",
+    "The readiness leg (8 to 12 days)": "The readiness leg",
     "Activations, impact and response, year by year": "Activations and impact",
     "SWALIM's alerts against the trigger": "SWALIM's alerts",
     "SWALIM's bulletins in seasons the gauges did not call a flood": "SWALIM in quiet seasons",

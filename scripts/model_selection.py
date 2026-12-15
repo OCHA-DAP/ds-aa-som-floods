@@ -9,7 +9,7 @@ union of the four windows) but forbids mixing: each window runs on exactly
 one model.
 
 Search space per window (river, season):
-    model    google_grrr | glofas_v4 | glofas_v5 | geoglows
+    model    google_grrr_2026_11 | glofas_v4 | glofas_v5 | geoglows
     stations the top k by best-lag rank correlation, k = 2 .. all
     threshold station return period 3, 4, 5 or 6
     votes    2 .. k
@@ -28,6 +28,7 @@ src/constants.py deliberately.
 """
 
 import itertools
+import os
 import sys
 from pathlib import Path
 
@@ -53,7 +54,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import envelope_search as es  # noqa: E402  the two-gauge benchmark, as every page uses
 
 PREFIX, STAGE = "ds-aa-som-floods/processed", "dev"
-MODELS = ["google_grrr", "glofas_v4", "glofas_v5", "geoglows"]
+MODELS = ["google_grrr_2026_11", "glofas_v4", "glofas_v5", "geoglows"]
 # No model is excluded for want of a forecast archive (directive 2026-08-27).
 # The Deyr windows were designed on the v5 reanalysis; the operational GloFAS
 # forecast is v4 (checked 2026-09-14, v5 pre-operational), so the live pipeline
@@ -66,12 +67,12 @@ NOTES = {
                  "evidence from the v4 reforecast",
     "glofas_v4": "thresholds and lead-time evidence both from v4, the version "
                  "that runs operationally",
-    "google_grrr": "thresholds from the retrospective, 2016-2023 reforecast, "
+    "google_grrr_2026_11": "thresholds from the retrospective, 2016-2023 reforecast, "
                    "7-day horizon",
     "geoglows": "forecasts run below its own retrospective, so thresholds must "
                 "be refitted on the forecast archive before operating",
 }
-RPS = [3, 4, 5, 6]
+RPS = [3, 4, 5, 6, 7, 8, 9, 10]   # 2026-12-04: up to 1-in-10 on the 25-year record
 MIN_VOTES = 2
 # A window that fires once in 25 years is fitted to that one event, not
 # calibrated: it cannot be distinguished from luck and it tells an operator
@@ -82,11 +83,15 @@ Y0, Y1 = TRIGGER_YEARS
 SPAN = set(range(Y0, Y1 + 1))
 N_YEARS = len(SPAN)
 WINDOWS = [(r, s) for r in TRIGGER_STATIONS for s in SEASONS]
-NICE = {"google_grrr": "Google", "glofas_v4": "GloFAS v4",
+NICE = {"google_grrr_2026_11": "Google", "glofas_v4": "GloFAS v4",
         "glofas_v5": "GloFAS v5", "geoglows": "GEOGloWS"}
 
 
 def load(name):
+    # the November 2026 Google model is written locally by scripts/google_model_update.py fetch
+    local = Path(os.environ.get("SOM_DATA_REPO", REPO)) / "data" / "processed" / f"{name}.parquet"
+    if "google_grrr_2026_11" in name and local.exists():
+        return pd.read_parquet(local)
     return stratus.load_parquet_from_blob(f"{PREFIX}/{name}.parquet", stage=STAGE)
 
 
@@ -166,6 +171,8 @@ def window_candidates(dd, lv, river, season, models=None, span=None, rps=None):
                 for n in range(MIN_VOTES, max(MIN_VOTES, len(cols) - 1) + 1):
                     years = frozenset(set(mx[mx >= n].index) & span)
                     cand = {
+                        "river": river,
+                        "season": season,
                         "model": model,
                         "stations": list(chosen),
                         "rp": rp,
@@ -181,19 +188,54 @@ def window_candidates(dd, lv, river, season, models=None, span=None, rps=None):
     return [c for _, c in out.values()]
 
 
+def rule_years(dd, river, season, model, rp, n_req, span=None):
+    """Years one stated rule is met: n_req of the river's points over their own level on the same
+    day, levels from the model's seasonal maxima over the span (as window_candidates fits them)."""
+    span = span or SPAN
+    cols = []
+    for st in TRIGGER_STATIONS[river]:
+        s = season_series(dd, model, st, SEASONS[season], span=span)
+        if len(s) < 100:
+            continue
+        t = weibull_threshold(s.groupby(s.index.year).max().dropna().values, rp)
+        if not np.isnan(t):
+            cols.append((s >= t).rename(st))
+    if len(cols) < n_req:
+        return frozenset()
+    mat = pd.concat(cols, axis=1).fillna(False)
+    mx = mat.sum(axis=1).groupby(mat.index.year).max()
+    return frozenset(set(mx[mx >= n_req].index) & span)
+
+
 def evaluate(combo, any_flood, severe, span=None):
+    """Score one combination of window rules. The mechanism's activations are counted by season:
+    the amount is released per season, so a year reached in both Gu and Deyr counts as two
+    (a bimodal year). Severe coverage is counted the same way when `severe` holds (season, year)
+    pairs (envelope_search.benchmark_seasons_from_gauges); a set of years is still scored by year.
+    The years without a gauge flood stay by year."""
     span = span or SPAN
     n = len(span)
     union = set().union(*[set(c["years"]) for c in combo])
+    by_season = {}
+    for c in combo:
+        by_season.setdefault(c.get("season"), set()).update(c["years"])
+    fires = sum(len(v) for v in by_season.values())
+    if es.is_seasons(severe):
+        sev = {p for p in severe if p[1] in span}
+        pairs = {(s, y) for s, ys in by_season.items() for y in ys}
+        caught, missed, n_sev = len(pairs & sev), [es.season_label(p) for p in sorted(sev - pairs, key=es.by_year_then_season)], len(sev)
+    else:
+        caught, missed, n_sev = len(union & severe & span), sorted((severe & span) - union), len(severe & span)
     return {
-        "fires": len(union),
+        "fires": fires,
+        "n_distinct_years": len(union),
         "n_years": n,
-        "env_rp": round((n + 1) / len(union), 1) if union else None,
-        "severe_caught": len(union & severe & span),
-        "severe_missed": sorted((severe & span) - union),
+        "env_rp": round((n + 1) / fires, 1) if fires else None,
+        "severe_caught": caught,
+        "severe_missed": missed,
         "no_flood_years": sorted(union - any_flood),
         "years": sorted(union),
-        "n_severe": len(severe & span),
+        "n_severe": n_sev,
     }
 
 
@@ -218,7 +260,7 @@ def choose(cands, any_flood, severe, per_river=False, span=None, min_rp=None):
         r = evaluate(combo, any_flood, severe, span=span)
         if not r["fires"]:
             continue
-        # frontier: the best severe-year coverage at each activation count
+        # frontier: the best severe coverage at each activation count
         score = (r["severe_caught"], -len(r["no_flood_years"]),
                  -sum(c["unanimous"] for c in combo),
                  # tracking correlation breaks remaining ties: an indifferent
@@ -265,7 +307,7 @@ def report(title, keys, best, severe, n_severe):
               if yrs else f"  {river}: never")
 
 
-def ties(cands, any_flood, severe, per_river=False, span=None):
+def ties(cands, any_flood, severe, per_river=False, span=None, min_rp=None):
     """Every model assignment that reaches the best score, to show the slack.
 
     If many assignments tie, the model choice is not what the result rests on,
@@ -283,7 +325,13 @@ def ties(cands, any_flood, severe, per_river=False, span=None):
                    for (r, _), c in zip(keys, combo)):
                 continue
         r = evaluate(combo, any_flood, severe, span=span)
-        if not r["fires"] or abs(r["env_rp"] - ENVELOPE_TARGET_RP) > 0.45:
+        if not r["fires"]:
+            continue
+        # the same band as choose(): with min_rp, never more often than the target
+        near = abs(r["env_rp"] - ENVELOPE_TARGET_RP) <= 0.45
+        if min_rp is not None:
+            near = min_rp - 0.01 <= r["env_rp"] <= min_rp + 0.6
+        if not near:
             continue
         score = (r["severe_caught"], -len(r["no_flood_years"]))
         if best_score is None or score > best_score:
@@ -310,7 +358,8 @@ def main():
 
     # two-gauge benchmark, levels fitted 2000-2023 (envelope_search), not the
     # single reference-gauge table from notebook 05
-    any_flood, severe = es.benchmark_years_from_gauges(lv)
+    any_flood, _ = es.benchmark_years_from_gauges(lv)
+    _, severe = es.benchmark_seasons_from_gauges(lv)       # severe coverage by season
 
     print("building single-model candidates per window ...")
     cands = {}
@@ -319,8 +368,8 @@ def main():
         print(f"  {river:9s} {season:5s} {len(cands[(river, season)]):3d} distinct "
               "configurations")
 
-    print(f"\n{N_YEARS} years | {len(severe)} severe (1-in-{SEVERE_RP}+): "
-          f"{sorted(severe)}")
+    print(f"\n{N_YEARS} years | {len(severe)} severe seasons (1-in-{SEVERE_RP}+): "
+          f"{[es.season_label(p) for p in sorted(severe, key=es.by_year_then_season)]}")
     print(f"target: envelope 1-in-{ENVELOPE_TARGET_RP}")
 
     for title, per_river in [

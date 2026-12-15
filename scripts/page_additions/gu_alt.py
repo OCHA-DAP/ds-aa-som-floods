@@ -10,8 +10,8 @@ import somlib as L
 
 CONFIGS = {
     "adopted (Google in Gu, v5 in Deyr)": {
-        ("juba", "gu"): ("google_grrr", 5, 3), ("juba", "deyr"): ("glofas_v5", 4, 3),
-        ("shabelle", "gu"): ("google_grrr", 6, 2), ("shabelle", "deyr"): ("glofas_v5", 5, 2)},
+        ("juba", "gu"): ("google_grrr_2026_11", 5, 3), ("juba", "deyr"): ("glofas_v5", 4, 3),
+        ("shabelle", "gu"): ("google_grrr_2026_11", 6, 2), ("shabelle", "deyr"): ("glofas_v5", 5, 2)},
     "no Google: GEOGloWS on Juba Gu, v5 elsewhere": {
         ("juba", "gu"): ("geoglows", 5, 3), ("juba", "deyr"): ("glofas_v5", 4, 3),
         ("shabelle", "gu"): ("glofas_v5", 6, 2), ("shabelle", "deyr"): ("glofas_v5", 5, 2)},

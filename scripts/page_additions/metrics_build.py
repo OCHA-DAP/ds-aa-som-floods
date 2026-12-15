@@ -15,17 +15,20 @@ from src.constants import TRIGGER_CONFIG
 S = Path(__file__).parent
 PAGE_DIR = Path(__file__).resolve().parents[2] / "pages" / "trigger-single-model"
 FIGS = PAGE_DIR / "figs"
-COLOR = {"google_grrr": "#1d4ed8", "glofas_v5": "#0f766e", "glofas_v4": "#9ca3af"}
+COLOR = {"google_grrr_2026_11": "#1d4ed8", "glofas_v5": "#0f766e", "glofas_v4": "#9ca3af"}
 RP_GRID = np.round(np.geomspace(1.3, 12, 28), 2)
 UNIVERSE = set(L.SPAN)
 
 out = {"windows": [], "envelope": {}}
 roc = {}
 env_years = set(); any_flood = set(); any_severe = set()
+env_pairs = set(); severe_pairs = set(); flood_pairs = set()   # (season, year): the envelope is scored by season
 for river, season in L.WINDOWS:
     cfg = TRIGGER_CONFIG[(river, season)]
     flood, severe, ok = L.benchmark(river, season)
     any_flood |= flood; any_severe |= severe
+    severe_pairs |= {(season, y) for y in severe}
+    flood_pairs |= {(season, y) for y in flood}
     w = {"window": L.wname(river, season), "river": river, "season": season, "rp": cfg["rp"], "n_req": cfg["n_req"],
          "adopted_model": cfg["source"], "flood_years": sorted(flood), "severe_years": sorted(severe),
          "not_assessable": sorted(UNIVERSE - ok), "models": {}}
@@ -33,6 +36,7 @@ for river, season in L.WINDOWS:
         yrs = L.activation_years(model, river, season, cfg["rp"], cfg["n_req"])
         if model == cfg["source"]:
             env_years |= yrs
+            env_pairs |= {(season, y) for y in yrs}
         rec = {"activations": sorted(yrs),
                "vs_flood": L.contingency(yrs, flood, UNIVERSE),
                "vs_severe": L.contingency(yrs, severe, UNIVERSE)}
@@ -55,6 +59,16 @@ for river, season in L.WINDOWS:
 out["envelope"] = {"activations": sorted(env_years), "flood_years": sorted(any_flood), "severe_years": sorted(any_severe),
                    "vs_flood": L.contingency(env_years, any_flood, UNIVERSE),
                    "vs_severe": L.contingency(env_years, any_severe, UNIVERSE)}
+# the same envelope counted by season: a year reached, or severe, in both Gu and Deyr is two
+_universe_pairs = {(s_, y_) for s_ in ("gu", "deyr") for y_ in UNIVERSE}
+_order = lambda p_: (p_[1], p_[0])
+out["envelope"]["vs_severe_seasons"] = L.contingency(env_pairs, severe_pairs, _universe_pairs)
+out["envelope"]["vs_flood_seasons"] = L.contingency(env_pairs, flood_pairs, _universe_pairs)
+out["envelope"]["not_severe_note"] = L.NOT_SEVERE_NOTE
+out["envelope"]["severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs, key=_order)]
+out["envelope"]["missed_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(severe_pairs - env_pairs, key=_order)]
+out["envelope"]["activations_outside_severe_seasons"] = [f"{s_.title()} {y_}" for s_, y_ in sorted(env_pairs - severe_pairs, key=_order)]
+print("envelope by season:", out["envelope"]["vs_severe_seasons"], "missed", out["envelope"]["missed_severe_seasons"])
 print("envelope:", out["envelope"]["activations"], "severe", out["envelope"]["vs_severe"])
 (S / "metrics.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
@@ -62,8 +76,8 @@ print("envelope:", out["envelope"]["activations"], "severe", out["envelope"]["vs
 fig, axes = plt.subplots(2, 4, figsize=(12.5, 7.2), sharex=True, sharey=True)
 for j, (river, season) in enumerate(L.WINDOWS):
     cfg = TRIGGER_CONFIG[(river, season)]
-    for i, (key, label) in enumerate((("roc_severe", "severe years (two-gauge 1-in-5)"),
-                                      ("roc_flood", "flood years (two-gauge 1-in-3)"))):
+    for i, (key, label) in enumerate((("roc_severe", "severe seasons (two-gauge 1-in-5)"),
+                                      ("roc_flood", "flood seasons (two-gauge 1-in-3)"))):
         ax = axes[i, j]
         ax.plot([0, 1], [0, 1], color="#e5e7eb", lw=1, zorder=0)
         for model in L.MODELS:
@@ -117,7 +131,7 @@ def table(key, auc_key, title):
                         f"<td>{f2(c['POD'])}</td><td>{f2(c['FAR'])}</td><td>{f2(c['POFD'])}</td><td>{f2(c['CSI'])}</td>"
                         f"<td>{f2(c['bias'])}</td><td>{f2(c['PSS'])}</td><td>{f2(c['HSS'])}</td><td>{f2(c['F1'])}</td>"
                         f"<td>{f2(r[auc_key])}</td></tr>")
-    e = out["envelope"][key]
+    e = out["envelope"][key + "_seasons"]      # either river, counted by season, as the text below the tables states
     rows.append(f"<tr style='border-top:2px solid #cbd5e1'><td><strong>Envelope</strong> (any window)</td><td>adopted assignment</td>"
                 f"<td>{e['hits']}</td><td>{e['misses']}</td><td>{e['false_alarms']}</td><td>{e['correct_negatives']}</td>"
                 f"<td>{f2(e['POD'])}</td><td>{f2(e['FAR'])}</td><td>{f2(e['POFD'])}</td><td>{f2(e['CSI'])}</td>"
@@ -129,7 +143,7 @@ def table(key, auc_key, title):
             '</tr></thead>\n<tbody>' + "".join(rows) + "</tbody>\n</table>\n</div>")
 
 
-html = (table("vs_severe", "auc_severe", "Against the severe years: a year counts as a flood when two of the river's gauges crossed their own 1-in-5 level in that season. A hit is an activation in such a year, a miss is a severe year with no activation, a false alarm is an activation in any other year.")
+html = (table("vs_severe", "auc_severe", "Against the severe seasons: a season is severe when two of the river's gauges crossed their own 1-in-5 level in it. A hit is an activation in such a season, a miss is a severe season with no activation, a false alarm is an activation in any other season.")
         + "\n" + table("vs_flood", "auc_flood", "The same activations, scored against the wider benchmark: two gauges over their own 1-in-3 level in that season."))
 (S / "metrics_tables.html").write_text(html, encoding="utf-8")
 print("wrote metrics_tables.html")

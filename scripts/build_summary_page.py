@@ -18,6 +18,7 @@ prose is static; numbers, tables and the timestamp are generated.
 """
 
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -34,9 +35,11 @@ from src.constants import (  # noqa: E402
     BENCHMARK_RP,
     ENVELOPE_TARGET_RP,
     SEVERE_RP,
+    NOT_SEVERE_NOTE,
     REFERENCE_GAUGE,
     WINDOW_MODEL,
     SEASONS,
+    STATIONS,
     TRIGGER_CONFIG,
     TRIGGER_STATIONS,
     TRIGGER_YEARS,
@@ -45,6 +48,7 @@ from src.utils import episodes, hits, weibull_level, weibull_threshold  # noqa: 
 
 sys.path.insert(0, str(REPO / "scripts"))
 import envelope_search  # noqa: E402
+import google_archive  # noqa: E402
 import model_selection  # noqa: E402
 import page_chrome  # noqa: E402
 import summary_figures  # noqa: E402
@@ -55,12 +59,12 @@ STAGE = "dev"
 # every product the selection search considers (scripts/model_selection.py),
 # so the comparison charts and the tie count cover the same field the choice
 # was made in
-MODELS = ["glofas_v5", "glofas_v4", "google_grrr", "geoglows"]
+MODELS = ["glofas_v5", "glofas_v4", "google_grrr_2026_11", "geoglows"]
 # Product and version on every label: GloFAS appears as two versions, so
 # naming the others without a version made four columns look like four
 # unrelated products.
 NICE = {
-    "google_grrr": "Google GRRR",
+    "google_grrr_2026_11": "Google GRRR",
     "glofas_v5": "GloFAS v5",
     "glofas_v4": "GloFAS v4",
     "geoglows": "GEOGloWS v2",
@@ -70,6 +74,10 @@ MIN_LAG, MAX_LAG, MIN_OBS = -10, 30, 60
 
 
 def load(name):
+    # the November 2026 Google model is written locally by scripts/google_model_update.py fetch
+    local = Path(os.environ.get("SOM_DATA_REPO", REPO)) / "data" / "processed" / f"{name}.parquet"
+    if "google_grrr_2026_11" in name and local.exists():
+        return pd.read_parquet(local)
     return stratus.load_parquet_from_blob(f"{PREFIX}/{name}.parquet", stage=STAGE)
 
 
@@ -95,7 +103,7 @@ def table(headers, rows):
 def load_reforecast():
     """Forecast archives for the lead-time chart, tagged with a source key."""
     parts = []
-    for name, key in [("reforecast_google_grrr", "google_grrr"),
+    for name, key in [("reforecast_google_grrr_2026_11", "google_grrr_2026_11"),
                       ("reforecast_glofas_v4", "glofas_v4")]:
         try:
             d = load(name)
@@ -103,6 +111,8 @@ def load_reforecast():
             print(f"  ! {name} unavailable: {type(exc).__name__}")
             continue
         d["valid_time"] = pd.to_datetime(d["valid_time"])
+        if key == google_archive.GOOGLE_ARCHIVE:
+            d = google_archive.as_live(d)    # days 1 to 5 after the day of issue, as the live feed serves them
         parts.append(d.assign(source_key=key))
     return pd.concat(parts, ignore_index=True) if parts else None
 
@@ -246,10 +256,16 @@ counts = {}
 for a in per_window.values():
     for y in a:
         counts[y] = counts.get(y, 0) + 1
+# activations are counted by season: a year reached in both Gu and Deyr counts as two (a bimodal year)
+_by_season = {}
+for (_river, _season), a in per_window.items():
+    _by_season.setdefault(_season, set()).update(a)
+_n_fires = sum(len(v) for v in _by_season.values())
 data["envelope"] = {
     "n_years_in_span": len(span),
-    "n_fires": len(union),
-    "rp": round((len(span) + 1) / len(union), 1) if union else None,
+    "n_fires": _n_fires,
+    "n_distinct_years": len(union),
+    "rp": round((len(span) + 1) / _n_fires, 1) if _n_fires else None,
     "years": sorted(union),
     "multi_window_years": sorted(y for y, n in counts.items() if n >= 2),
 }
@@ -361,7 +377,10 @@ data["station_scores"] = station_scores
 print("searching the envelope frontier ...")
 _opts = envelope_search.window_options(dd, bench)
 _any_flood, _severe = envelope_search.benchmark_years_from_gauges(lv)
-_keys, _best = envelope_search.search(_opts, _any_flood, _severe)
+# severe coverage is counted by season (decided 2026-12-08), the way activations are: the search and
+# every envelope score take the (season, year) pairs
+_, _severe_seasons = envelope_search.benchmark_seasons_from_gauges(lv)
+_keys, _best = envelope_search.search(_opts, _any_flood, _severe_seasons)
 frontier = []
 for _k in sorted(_best):
     _, _combo, _r = _best[_k]
@@ -370,12 +389,23 @@ for _k in sorted(_best):
                          "severe_caught": _r["severe_caught"],
                          "no_flood_years": _r["no_flood_years"]})
 _stored = tuple((TRIGGER_CONFIG[k]["rp"], TRIGGER_CONFIG[k]["n_req"]) for k in _keys)
-adopted = envelope_search.evaluate(_opts, _stored, _keys, _any_flood, _severe)
+adopted = envelope_search.evaluate(_opts, _stored, _keys, _any_flood, _severe_seasons)
 data["severe_years"] = sorted(_severe)
+# severe coverage is counted by season (decided 2026-12-08), the way activations are: a year severe
+# in both Gu and Deyr is two severe seasons
+_sev_pairs = {(s_, y_) for (r_, s_) in TRIGGER_CONFIG for y_ in severe_window_years(r_, s_) if y_ in span}
+assert {y_ for _, y_ in _sev_pairs} == set(_severe), "severe seasons and severe years disagree"
+_act_pairs = {(s_, y_) for (r_, s_), ys_ in per_window.items() for y_ in ys_}
+assert len(_act_pairs) == adopted["fires"], (len(_act_pairs), adopted["fires"])
+SEV_SEASONS = (len(_sev_pairs & _act_pairs), len(_sev_pairs))
+assert _sev_pairs == _severe_seasons and SEV_SEASONS == (adopted["severe_caught"], adopted["n_severe"]), (SEV_SEASONS, adopted)
+SEV_REACH_TXT = f"all {SEV_SEASONS[1]}" if SEV_SEASONS[0] == SEV_SEASONS[1] else f"{SEV_SEASONS[0]} of the {SEV_SEASONS[1]}"
+data["severe_seasons"] = sorted(f"{s_} {y_}" for s_, y_ in _sev_pairs)
+data["severe_seasons_reached"] = SEV_SEASONS[0]
 data["frontier"] = frontier
 data["adopted"] = adopted
 print(f"  adopted configuration: 1-in-{adopted['env_rp']} | "
-      f"severe {adopted['severe_caught']}/{len(_severe)} | "
+      f"severe seasons {adopted['severe_caught']}/{len(_severe_seasons)} | "
       f"no-flood years {adopted['no_flood_years']}")
 
 # ---- four selections, evidence never mixed, Google in or out of each
@@ -388,14 +418,14 @@ fc_daily, fc_spans = forecast_daily()
 variants = {}
 FIELDS = [
     ("reanalysis", MODELS, dd, span),
-    ("forecast", ["google_grrr", "glofas_v4"], fc_daily, None),
+    ("forecast", ["google_grrr_2026_11", "glofas_v4"], fc_daily, None),
 ]
 for basis, field, frame, basis_span in FIELDS:
     if frame is None:
         continue
     for with_google in (True, False):
         off_target = False
-        models_here = [m for m in field if with_google or m != "google_grrr"]
+        models_here = [m for m in field if with_google or m != "google_grrr_2026_11"]
         if not models_here:
             continue
         if basis == "forecast":
@@ -413,8 +443,9 @@ for basis, field, frame, basis_span in FIELDS:
         # 1-in-3 is the floor for a gauge threshold (directive 2026-08-27), and
         # the ceiling stays a quarter of the record. A field that cannot support
         # a 1-in-3 threshold is reported as such rather than dropped to 1-in-2.
-        rp_cap = len(use_span) // 4
-        rps_here = [r for r in [3, 4, 5, 6] if r <= rp_cap]
+        # 2026-12-04: on a record of 20 years or more the search runs to 1-in-10
+        rp_cap = 10 if len(use_span) >= 20 else len(use_span) // 4
+        rps_here = [r for r in range(3, 11) if r <= rp_cap]
         if not rps_here:
             variants[(basis, with_google)] = {
                 "error": (f"{len(use_span)} years of overlapping record "
@@ -445,12 +476,12 @@ for basis, field, frame, basis_span in FIELDS:
                 combo.append(match[0])
             best = None if combo is None else (
                 None, tuple(combo),
-                model_selection.evaluate(tuple(combo), _any_flood, _severe,
+                model_selection.evaluate(tuple(combo), _any_flood, _severe_seasons,
                                          span=use_span),
             )
         else:
             keys, best, _frontier = model_selection.choose(
-                cands, _any_flood, _severe, span=use_span
+                cands, _any_flood, _severe_seasons, span=use_span, min_rp=float(ENVELOPE_TARGET_RP)
             )
             # nothing on target is a finding, not a dead end: show the closest
             # rate this evidence can actually support, labelled as such
@@ -556,7 +587,7 @@ figs = summary_figures.build(
         "window_model": WINDOW_MODEL,
         "frontier": frontier,
         "adopted_point": adopted,
-        "n_severe": len(_severe),
+        "n_severe": len(_severe_seasons),
         "target_rp": ENVELOPE_TARGET_RP,
         "reforecast": load_reforecast,
         "exposure": load_exposure,
@@ -586,16 +617,16 @@ _cands = {
     (river, season): model_selection.window_candidates(dd, lv, river, season)
     for river, season in TRIGGER_CONFIG
 }
-_score, _assigns = model_selection.ties(_cands, _any_flood, _severe)
+_score, _assigns = model_selection.ties(_cands, _any_flood, _severe_seasons, min_rp=float(ENVELOPE_TARGET_RP))
 n_tied = len(_assigns)
 data["n_tied_assignments"] = n_tied
 
 # what the trigger looks like with Google off the table: same search, smaller
 # field. Google is one provider with a 7-day horizon and a 2016-2023 reforecast,
 # so the cost of dropping it is worth stating.
-_no_google = {k: [c for c in v if c["model"] != "google_grrr"]
+_no_google = {k: [c for c in v if c["model"] != "google_grrr_2026_11"]
               for k, v in _cands.items()}
-_ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe)
+_ng_keys, _ng_best, _ = model_selection.choose(_no_google, _any_flood, _severe_seasons, min_rp=float(ENVELOPE_TARGET_RP))
 no_google = None
 if _ng_best is not None:
     _, _ng_combo, _ng_r = _ng_best
@@ -609,8 +640,11 @@ if _ng_best is not None:
         ],
     }
     print(f"  without Google: 1-in-{_ng_r['env_rp']} | "
-          f"severe {_ng_r['severe_caught']}/{len(_severe)}")
+          f"severe seasons {_ng_r['severe_caught']}/{len(_severe_seasons)}")
 data["no_google"] = no_google
+NG_SEV_SEASONS = (len(_sev_pairs & {(w["season"], y_) for w in no_google["windows"] for y_ in w["years"]})
+                  if no_google else None)
+assert no_google is None or NG_SEV_SEASONS == no_google["envelope"]["severe_caught"], (NG_SEV_SEASONS, no_google["envelope"])
 print(f"  model assignments tying the adopted result: {n_tied}")
 
 # ---- the four selections, as tabs
@@ -676,11 +710,11 @@ for i, (key, lab) in enumerate(TAB_LABELS.items()):
         f"{body}\n"
         f'        <p><strong>Envelope: 1-in-{e["env_rp"]}</strong>'
         f'{" (the closest this evidence supports; nothing lands on the target)" if v.get("off_target") else ""} '
-        f'({e["fires"]} of {v["n_years"]} years), catching '
-        f'{e["severe_caught"]} of the {e["n_severe"]} severe years, on {srcs}. '
+        f'({e["fires"]} of {v["n_years"]} years), reaching '
+        f'{e["severe_caught"]} of the {e["n_severe"]} severe seasons, on {srcs}. '
         f'Activated with no recorded flood: '
         f'{", ".join(str(y) for y in e["no_flood_years"]) or "never"}. '
-        f'Severe years missed: '
+        f'Severe seasons not reached: '
         f'{", ".join(str(y) for y in e["severe_missed"]) or "none"}.</p>\n'
         f"      </div>"
     )
@@ -729,10 +763,10 @@ if no_google:
     ng = no_google["envelope"]
     ng_delta = ng["severe_caught"] - adopted["severe_caught"]
     ng_verdict = (
-        "the same severe-year coverage" if ng_delta == 0 else
-        f"{abs(ng_delta)} fewer severe year{'s' if abs(ng_delta) != 1 else ''}"
+        "the same severe-season coverage" if ng_delta == 0 else
+        f"{abs(ng_delta)} fewer severe season{'s' if abs(ng_delta) != 1 else ''}"
         if ng_delta < 0 else
-        f"{ng_delta} more severe year{'s' if ng_delta != 1 else ''}"
+        f"{ng_delta} more severe season{'s' if ng_delta != 1 else ''}"
     )
     ng_sources = ", ".join(
         sorted({NICE.get(w["source"], w["source"]) for w in no_google["windows"]})
@@ -760,7 +794,13 @@ if no_google:
     ng_caveats = "; ".join(_ng_notes)
 else:
     ng_html, ng, ng_verdict, ng_sources = "", None, "", ""
+# the sentence under the configuration table states these figures
+assert TRIGGER_CONFIG[("juba", "gu")]["rp"] == 5 and TRIGGER_CONFIG[("shabelle", "gu")]["rp"] == 6
+assert len(set(per_window[("juba", "gu")]) | set(per_window[("shabelle", "gu")])) == 4 and len(span) == 25
 # the whole section, so it simply disappears if the variant cannot be built
+takeaway_ng = (f"The search does not single out one source per window. Without Google it reaches "
+               f"1-in-{ng['env_rp']} with {NG_SEV_SEASONS} of the {SEV_SEASONS[1]} severe seasons, against {SEV_SEASONS[0]} of {SEV_SEASONS[1]} with Google."
+               if ng else "")
 no_google_html = ""
 if no_google:
     no_google_html = f"""    <h2><span class="num">6</span>Without Google</h2>
@@ -768,8 +808,8 @@ if no_google:
       in 2016, so it is worth knowing what the trigger looks like if it is set aside. The
       same search, over the remaining products only:</p>
 {ng_html}
-    <p>That envelope is <strong>1-in-{ng['env_rp']}</strong>, catching
-      {ng['severe_caught']} of the {len(data['severe_years'])} severe years, which is
+    <p>That envelope is <strong>1-in-{ng['env_rp']}</strong>, reaching
+      {ng['severe_caught']} of the {SEV_SEASONS[1]} severe seasons, which is
       {ng_verdict} than the adopted design, on {ng_sources}. So dropping Google costs
       nothing measurable in the backtest, which is the same lesson as the tie count
       above: the activation years do not separate the products. The cost is
@@ -784,7 +824,7 @@ n_v5_ahead, n_gauges = 0, 0
 if not _sc.empty:
     for st in _sc.station.unique():
         a = _sc[(_sc.station == st) & (_sc.source == "glofas_v5")]
-        b = _sc[(_sc.station == st) & (_sc.source == "google_grrr")]
+        b = _sc[(_sc.station == st) & (_sc.source == "google_grrr_2026_11")]
         if a.empty or b.empty:
             continue
         n_gauges += 1
@@ -794,6 +834,14 @@ if not _sc.empty:
             n_v5_ahead += 1
 
 n_juba, n_shab = len(TRIGGER_STATIONS["juba"]), len(TRIGGER_STATIONS["shabelle"])
+# gauges whose record ends before the others': stated on the page with the date of the last reading
+_last = lv.dropna(subset=["level_m"]).groupby("station").date.max()
+_last = _last[[s for r_ in ("juba", "shabelle") for s in TRIGGER_STATIONS[r_]]]
+_stopped = _last[_last < _last.max()].sort_values()
+assert list(_stopped.index) == ["bardheere", "bualle"], _stopped      # the map caption names these two
+STOPPED_TXT = " and ".join(
+    (f"{STATIONS[s].name} has not reported since " if i == 0 else f"{STATIONS[s].name} since ") + f"{d.day} {d:%B %Y}"
+    for i, (s, d) in enumerate(_stopped.items()))
 models_used = sorted({w["source"] for w in win_rows})
 model_tile = " + ".join(NICE.get(m, m) for m in models_used)
 env = data["envelope"]
@@ -806,12 +854,12 @@ tiles = [
         "",
     ),
     (
-        f"{adopted['severe_caught']} of {len(data['severe_years'])}",
-        f"severe years caught (1-in-{SEVERE_RP} or rarer at the gauge)",
+        f"{SEV_SEASONS[0]} of {SEV_SEASONS[1]}",
+        f"severe seasons reached (1-in-{SEVERE_RP} or rarer at the gauge)",
         "",
     ),
     (f"{n_juba} + {n_shab}", "gauges monitored: Juba and Shabelle", ""),
-    ("7 days", f"lead time | sources: {model_tile}", ""),
+    ("5 to 7 days", "lead time: Google 5 days (Gu), GloFAS 7 days (Deyr)", ""),
 ]
 tiles_html = "\n".join(
     f'      <div class="stat{" " + c if c else ""}"><span class="v">{esc(v)}</span>\n'
@@ -930,7 +978,7 @@ basis_panels = (
     "      </div>\n"
     '      <div class="panel" id="basis-fc">\n'
     "        <p>The same gauge events, but each product scored on its own forecast "
-    "archive: the ensemble median at leads 1 to 7, with thresholds fitted on that "
+    "archive: the ensemble median at leads 1 to 7 (1 to 5 for Google, the days its live feed serves), with thresholds fitted on that "
     "forecast series rather than inherited from a retrospective. Only two products can "
     "be tested this way. GloFAS v5 publishes no reforecast, and GEOGloWS's forecasts "
     "run below its own retrospective, so a retrospective-fitted threshold would not "
@@ -952,7 +1000,7 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Somalia floods: data-source review &mdash; Somalia Riverine Flood Trigger</title>
+<title>Somalia floods: data-source review | Somalia Riverine Flood Trigger</title>
 <meta name="description" content="Review of the data sources behind the Somalia riverine flood trigger: the SWALIM gauge record, how each model performs against it, the stations selected, and the resulting configuration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -983,15 +1031,12 @@ HTML = f"""<!DOCTYPE html>
     <h2><span class="num">1</span>Key takeaways</h2>
     <ul class="takeaways">
       <li><strong>Model performance differs by river and season.</strong> Google
-        carries the two Gu windows and GloFAS v5 the two Deyr windows. GloFAS v5 alone
-        cannot reach the 1-in-3 activation rate (its nearest configuration fires once
-        every 2.9 years), which is what puts Google in the mechanism.</li>
+        carries the two Gu windows and GloFAS v5 the two Deyr windows. {takeaway_ng}</li>
       <li><strong>Accuracy holds from one to seven days ahead,</strong> so a one-week
         action window is defensible. Models still miss a share of floods, so SWALIM
         guidance belongs in the trigger design.</li>
-      <li><strong>The gauge record is the reference,</strong> and only the reporting
-        gauges can serve a live trigger: {n_juba} on the Juba, {n_shab} on the
-        Shabelle. Thresholds are fitted on post-2000 data, because flooding has been
+      <li><strong>The gauge record is the reference:</strong> {n_juba} gauges on the Juba
+        and {n_shab} on the Shabelle. {STOPPED_TXT}. Thresholds are fitted on post-2000 data, because flooding has been
         recorded far more often in recent decades.</li>
       <li><strong>A flood is defined by the computed 1-in-3-year level at the
         gauge,</strong> not by an official SWALIM mark: it is frequency-calibrated, so
@@ -1044,7 +1089,7 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">6</span>Reanalysis performance</h2>
     <p>Each model's 1-in-3-year signal against the events recorded at the gauges, 2002
-      to 2023, within a 7-day window. POD is the share of events caught; FAR the share
+      to 2023, within a 7-day window. POD is the share of events matched by a model signal; FAR the share
       of alarms that were false.</p>
 {figure("skill")}
 {scores_html}
@@ -1057,7 +1102,7 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">8</span>Forecast correlation</h2>
     <p>The same test on the forecasts rather than the hindsight simulations, leads 1 to
-      7.</p>
+      7 (1 to 5 for Google).</p>
 {figure("forecast")}
 
     <h2><span class="num">9</span>Selected stations</h2>
@@ -1073,11 +1118,12 @@ HTML = f"""<!DOCTYPE html>
 
     <h2><span class="num">11</span>Best configuration</h2>
 {trigger_html}
+    <p>The Gu return periods are those used with the earlier Google model: Juba 1-in-5 and Shabelle 1-in-6. The levels are refitted on the new model. Both models give four Gu seasons in 1999 to 2023, a return period of 6.5 years.</p>
     <p>The full amount is released whenever the trigger is reached along either river in
       either season, so the combined rate across all four windows is what the budget must
-      be sized on. As configured it would have released in {adopted['fires']} of
-      {env['n_years_in_span']} years, once every {adopted['env_rp']} years, catching
-      {adopted['severe_caught']} of the {len(data['severe_years'])} severe years.</p>
+      be sized on. As configured it would have released {adopted['fires']} times in
+      {env['n_years_in_span']} years, once every {adopted['env_rp']} years, reaching
+      {SEV_REACH_TXT} severe seasons. {NOT_SEVERE_NOTE}</p>
     <div class="callout warn">
       <strong>GEOGloWS is excluded from the adopted design.</strong> Its forecasts run
       below its own retrospective, so thresholds would have to be refitted on its

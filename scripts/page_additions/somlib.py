@@ -12,9 +12,13 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
+from src.constants import NOT_SEVERE, NOT_SEVERE_NOTE  # noqa: E402
 from src.constants import (REFERENCE_GAUGE, SEASONS, SEVERE_RP, TRIGGER_CONFIG,  # noqa: E402
                            TRIGGER_STATIONS, TRIGGER_YEARS)
 from src.utils import weibull_level, weibull_threshold  # noqa: E402
+
+sys.path.insert(0, str(REPO / "scripts"))
+import google_archive  # noqa: E402
 
 # code comes from this checkout, data does not: a git worktree has no data/processed.
 # point SOM_DATA_REPO at the checkout that holds it when running from a worktree.
@@ -23,8 +27,8 @@ P = DATA_REPO / "data" / "processed"
 Y0, Y1 = TRIGGER_YEARS
 SPAN = list(range(Y0, Y1 + 1))
 WINDOWS = [("juba", "deyr"), ("shabelle", "deyr"), ("juba", "gu"), ("shabelle", "gu")]
-MODELS = ["google_grrr", "glofas_v5", "glofas_v4"]
-NICE = {"google_grrr": "Google", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
+MODELS = ["google_grrr_2026_11", "glofas_v5", "glofas_v4"]
+NICE = {"google_grrr_2026_11": "Google", "glofas_v5": "GloFAS v5", "glofas_v4": "GloFAS v4"}
 NAME = {"belet_weyne": "Belet Weyne", "bulo_burti": "Bulo Burti", "jowhar": "Jowhar", "dollow": "Dollow",
         "luuq": "Luuq", "bardheere": "Bardheere", "bualle": "Bualle"}
 BENCH_GAUGES = 2
@@ -59,6 +63,8 @@ def reforecast(model):
     rf = pd.read_parquet(P / f"reforecast_{model}.parquet")
     rf["issued_time"] = pd.to_datetime(rf["issued_time"])
     rf["valid_time"] = pd.to_datetime(rf["valid_time"])
+    if model == google_archive.GOOGLE_ARCHIVE:
+        rf = google_archive.as_live(rf)      # days 1 to 5 after the day of issue, as the live feed serves them
     return rf
 
 
@@ -176,10 +182,18 @@ def assessable_years(river, season, span=SPAN, min_days=30):
     return set(ok[ok >= BENCH_GAUGES].index) & set(span)
 
 
+def severe_onsets(river, season, span=SPAN):
+    """Year -> day the second gauge reached its 1-in-5 level, for the seasons counted as severe.
+    gauge_crossings(river, season, 5) keeps every season the gauges put at that level; the seasons in
+    src.constants.NOT_SEVERE are left out here."""
+    out = gauge_crossings(river, season, SEVERE_RP, span=span)
+    return {y: d for y, d in out.items() if (river, season, y) not in NOT_SEVERE}
+
+
 def benchmark(river, season, span=SPAN):
     """(flood years at two-gauge RP3, severe years at two-gauge RP5, assessable years)."""
     flood = set(gauge_crossings(river, season, 3, span=span))
-    severe = set(gauge_crossings(river, season, SEVERE_RP, span=span))
+    severe = set(severe_onsets(river, season, span=span))
     return flood, severe, assessable_years(river, season, span)
 
 
