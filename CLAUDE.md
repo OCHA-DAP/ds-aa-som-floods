@@ -57,35 +57,39 @@ in `pyproject.toml`, geoglows → hydrostats, do not build on a clean 3.12 runne
 
 ### The GloFAS version guard — read before touching thresholds
 
-The analysis fitted the Deyr levels on the **GloFAS v5** reanalysis assuming v5 was live. As of
-2026-09-14 the operational forecast is **v4** (v4.5, April 2026; v5 pre-operational on EWDS).
-`GLOFAS_OPERATIONAL` (repo variable; default in `src/monitoring/config.py`) selects the climatology; both v4 and v5 levels
-(plus the v4 readiness-band levels) are frozen in `src/monitoring/thresholds.json` by
-`scripts/build_monitoring_thresholds.py`. `check_forecasts.py` fails (no email) when EWDS lists a
-`version_4*` entry under Legacy Versions or the GRIB process ids
-(`GLOFAS_EXPECTED_PROCESS_BY_VERSION`) change — that is the day to switch (runbook below), rebuild
-`pages/glofas-version/` (`scripts/build_glofas_version_page.py`) and re-check the design.
+The analysis fitted the Deyr levels on the **GloFAS v5** reanalysis. Until 2026-12-09 the
+operational forecast on EWDS was **v4** and the pipeline read v4 forecasts against v4 levels.
+On 2026-12-10 EWDS made v5 the operational forecast (first issue 2026-12-09) and moved v4 to
+"Legacy versions"; the pipeline reads **v5 forecasts against v5 levels** since.
+`GLOFAS_OPERATIONAL` (repo variable; default in `src/monitoring/config.py`, `glofas_v5`) selects
+both the system version requested from EWDS and the climatology; v4 and v5 levels (plus the v4
+readiness-band levels) are frozen in `src/monitoring/thresholds.json` by
+`scripts/build_monitoring_thresholds.py`. `check_forecasts.py` fails (no email) when EWDS lists
+the configured version under Legacy versions or the GRIB process ids
+(`GLOFAS_EXPECTED_PROCESS_BY_VERSION`; v5: 42 / 147) change.
 v4 runs ~2–2.5× v5 here; on v4 the adopted Deyr rules over-activate (envelope 1-in-1.9 vs 1-in-3.2)
-and never register Deyr 2006/2023 on the Shabelle — see the page.
+and never register Deyr 2006/2023 on the Shabelle — see `pages/glofas-version/`.
 
-### Switching GloFAS version (v4 to v5)
+### Switching GloFAS version
 
-The pipeline is version-agnostic; the version is the repo variable `GLOFAS_OPERATIONAL`
-(`glofas_v4` or `glofas_v5`), read by `src/monitoring/config.py` and passed by `monitoring.yml`.
-The v5 reanalysis levels for both seasons are already in `src/monitoring/thresholds.json`.
-
-1. **Signal.** The daily run fails with "EWDS now lists a version_4 entry under Legacy
-   Versions" (or "GRIB process identifiers differ") the day ECMWF promotes v5. Check the
-   [CEMS versioning page](https://confluence.ecmwf.int/display/CEMS/GloFAS+versioning+system).
-2. **Switch.** Set the repo variable `GLOFAS_OPERATIONAL` to `glofas_v5`
-   (`gh variable set GLOFAS_OPERATIONAL --body glofas_v5`) and re-run the workflow for the
-   day. Levels, readiness, chart, page and emails all follow the variable; nothing else changes.
-3. **Pin.** The first v5 run prints "process ids are not pinned ... pin {...}". Put those ids
-   under `glofas_v5` in `GLOFAS_EXPECTED_PROCESS_BY_VERSION` so later version changes fail
-   loudly again, and set the default in `config.py` to `glofas_v5`.
-4. **Afterwards.** `pages/glofas-version/` becomes history; the replay build
-   (`scripts/build_monitoring_replay_page.py`) refuses to run on v5 until its guard is updated.
-   There is no v5 reforecast, so lead-time bias on v5 cannot be measured.
+1. **Signal.** The daily run fails with "EWDS now lists version_X under Legacy versions" (or
+   "GRIB process identifiers differ") the day ECMWF promotes a new version. Check the
+   [CEMS versioning page](https://confluence.ecmwf.int/display/CEMS/GloFAS+versioning+system)
+   and the EWDS form: a release can change the request keys (2026-12-10: `system_version` named
+   instead of `operational`, `forcing` and `timespan` required, `hydrological_model` removed,
+   variable renamed, leads cut to 15 days), so `etl.glofas_request` may need editing.
+2. **Switch.** The new version needs its own levels in `thresholds.json`, its entry in
+   `GLOFAS_REANALYSIS_VERSION`, and the repo variable (or the default) `GLOFAS_OPERATIONAL`.
+   Levels, readiness, chart, page and emails all follow it.
+3. **Pin.** Put the GRIB process ids of the first issue under the new version in
+   `GLOFAS_EXPECTED_PROCESS_BY_VERSION` (while `None` the run prints the ids it sees instead of
+   checking them).
+4. **State after the v4 to v5 switch of 2026-12-10.** `pages/glofas-version/` describes the v4
+   period. The stored days up to 2026-12-09 are v4 rows read against v4 levels (`model_version`
+   in each day's parquet). The replay build (`scripts/build_monitoring_replay_page.py`) reads the
+   v4 archive and refuses to run on v5 until its guard is updated. EWDS serves a v5 reforecast
+   since 2026-12-10 (hindcast years 2005 to 2025, leads 1 to 46 days); the lead-time bias on v5
+   has not been measured. EWDS had no v4 forecast after the issue of 2026-12-08 on 2026-12-10.
 
 ### Live-feed caveats
 

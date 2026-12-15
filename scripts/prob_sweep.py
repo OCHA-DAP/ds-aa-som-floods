@@ -56,7 +56,7 @@ def windows(leg):
         out[f"{river}_{season}"] = {
             "river": river, "season": season, "stations": TRIGGER_STATIONS[river],
             "rp": rule["rp"], "n_req": rule["n_req"],
-            "levels": thr.lookup(lv, cfg.GLOFAS_OPERATIONAL, season, rule["rp"],
+            "levels": thr.lookup(lv, "glofas_v4", season, rule["rp"],
                                  TRIGGER_STATIONS[river]),
         }
     return out

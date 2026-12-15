@@ -476,7 +476,7 @@ html { scroll-behavior:smooth; }
       <li><strong>GloFAS v5 is the closest to the observations:</strong> 1.12 to 1.25 at
         Belet Weyne, 1.24 to 1.42 at Bulo Burti, 0.83 to 0.87 at Luuq. Its predecessor v4
         ran 1.7 to 3.8 times too high, and v5 improves the daily rank correlation at the
-        same time (Belet Weyne 0.65 to 0.77), so the gain is not just a rescaling. v4 is not a candidate for the action leg. It appears as the readiness leg's reforecast, the sole archive covering the 8-to-12-day readiness leads (the archive covers leads 8 to 12), and in the skill scores and the forecast-issue comparisons, because it is the model that runs live.</li>
+        same time (Belet Weyne 0.65 to 0.77), so the gain is not just a rescaling. v4 is not a candidate for the action leg. It appears as the readiness leg's reforecast, the sole archive covering the 8-to-12-day readiness leads (the archive covers leads 8 to 12), and in the skill scores and the forecast-issue comparisons, because it is the model that ran live until 9 December 2026.</li>
 <!-- begin tail-google -->
       <li><strong>Google GRRR</strong> reads 1.12 to 1.38 times observed at Belet Weyne,
         1.50 to 1.60 at Bulo Burti and 0.79 to 0.83 at Luuq.</li>
@@ -503,8 +503,8 @@ html { scroll-behavior:smooth; }
         models are run at the same settings.</figcaption>
     </figure>
     <p>The same test on the forecasts the trigger would actually run on, at action
-      leads of 1 to 7 days. GloFAS v5 has no reforecast, so GloFAS is represented by the
-      v4 ensemble median, its only lead-time archive; GEOGloWS has no archive before
+      leads of 1 to 7 days. The GloFAS v5 reforecast, on EWDS since 10 December 2026, is checked on the <a href="../glofas-version/#v5-forecast">GloFAS version page</a> and not in this test, so GloFAS is represented here by the
+      v4 ensemble median; GEOGloWS has no archive before
       July 2024 and cannot be scored:</p>
     <figure>
       <img src="figs/j_window_scores_fc.png?v=202612040000" alt="The window swap test on the forecast archives">
@@ -954,27 +954,28 @@ html { scroll-behavior:smooth; }
     <p>The calibration record is reanalysis, a model's afterwards-view of its own past.
        The operational test replays the historical forecasts. A forecast has two dates: the issue date, when it was published, and the valid day, the day it describes. Per point and valid day, the most alarming signal at leads 1 to 7 (max over issue dates). Google windows
        use their own reforecast (2016 to 2025); GloFAS v5 windows the v4 reforecast (2003 to 2023,
-       ensemble median, thresholds refit on v4's own climatology, since <strong>no v5
-       reforecast exists</strong>); GEOGloWS windows the retrospective as a lead-0 stand-in (hindsight, flagged per window). That forecast skill barely decays from lead 1 to 7 on these slow rivers, where the flow is driven by initial conditions, is P. Wairimu's
+       ensemble median, thresholds refit on v4's own climatology, since <strong>the v5 reforecast, on EWDS since 10 December 2026, is checked on the GloFAS version page and not here</strong>); GEOGloWS windows the retrospective as a lead-0 stand-in (hindsight, flagged per window). That forecast skill barely decays from lead 1 to 7 on these slow rivers, where the flow is driven by initial conditions, is P. Wairimu's
        <a href="https://github.com/OCHA-DAP/ds-aa-som-floods/blob/main/analysis/03_leadtime_forecast_skill.ipynb">notebook 03</a>
        finding, and is what makes both lead bands viable at all.</p>
 
     <div class="tablewrap">
 <table class="data">
 <thead><tr><th>window</th><th>calibrated on</th><th>run on</th><th>reproduces its calibration years?</th></tr></thead>
-<tbody><tr><td>Juba Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1 to 5</td><td>yes, same archive</td></tr><tr><td>Juba Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v4 operationally, levels refit on v4's climatology, until a v5 forecast exists; lead-time evidence from GloFAS v4</td><td>cannot be shown directly: no reforecast for this version</td></tr><tr><td>Shabelle Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1 to 5</td><td>yes, same archive</td></tr><tr><td>Shabelle Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v4 operationally, levels refit on v4's climatology, until a v5 forecast exists; lead-time evidence from GloFAS v4</td><td>cannot be shown directly: no reforecast for this version</td></tr></tbody>
+<tbody><tr><td>Juba Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1 to 5</td><td>yes, same archive</td></tr><tr><td>Juba Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v5 since 10 December 2026; GloFAS v4, with levels refit on v4's climatology, until 9 December 2026; lead-time evidence from GloFAS v4</td><td>not shown here: the v5 reforecast is compared with the v5 reanalysis on the GloFAS version page</td></tr><tr><td>Shabelle Gu</td><td>Google GRRR reanalysis</td><td>Google GRRR forecasts, leads 1 to 5</td><td>yes, same archive</td></tr><tr><td>Shabelle Deyr</td><td>GloFAS v5 reanalysis</td><td>GloFAS v5 since 10 December 2026; GloFAS v4, with levels refit on v4's climatology, until 9 December 2026; lead-time evidence from GloFAS v4</td><td>not shown here: the v5 reforecast is compared with the v5 reanalysis on the GloFAS version page</td></tr></tbody>
 </table>
 </div><div class="callout warn">
       <strong>The caveat that matters most.</strong> At leads of 1 to 7 days the GloFAS v4
-      reforecast misses Deyr 2023 on the Shabelle, the largest flood in the record, even though the v5 reanalysis flags it clearly. The operational forecast is still v4: no
-      v5 forecast exists yet. Until one does, the Deyr windows run on v4 with levels refit
-      on v4's own climatology at the same return periods, and the v5 reanalysis skill this
-      trigger is calibrated on is not yet available in live monitoring. Switching the Deyr
-      legs to the v5 forecast, and re-verifying them, the moment it is published is the most important follow-up.
+      reforecast misses Deyr 2023 on the Shabelle, the largest flood in the record, even though the v5 reanalysis flags it clearly. The operational forecast was v4 until 9 December 2026: until then the Deyr windows ran on v4
+      with levels refit on v4's own climatology at the same return periods, and the Deyr Juba activation of
+      15 October 2026 was reached on that v4 forecast. Since 10 December 2026 the operational forecast is v5
+      and the Deyr windows read it against the v5 levels this trigger is calibrated on. In the v5 reforecast
+      for 2006 to 2023, the forecast at leads of 1 to 7 days meets the Deyr Shabelle rule in the same years as the v5
+      reanalysis (2006, 2014, 2019, 2023), and the Deyr Juba rule in 2006, 2019 and 2023 against 2006 and 2023 in the
+      reanalysis: see the <a href="../glofas-version/#v5-forecast">GloFAS version page</a>.
     </div>
 
     <div class="callout warn">
-<strong>What the calibration cannot settle.</strong> Google's reforecast starts in 2016, so a Google window cannot be calibrated on its own forecasts at a 1-in-3 threshold, which needs about 12 years: it is calibrated on the retrospective and only checked at lead time. GloFAS v5 has no reforecast at all, so its window inherits its lead-time evidence from v4. Readiness is not tuned to precede activation, so an action trigger may activate with no readiness phase ahead of it.
+<strong>What the calibration cannot settle.</strong> Google's reforecast starts in 2016, so a Google window cannot be calibrated on its own forecasts at a 1-in-3 threshold, which needs about 12 years: it is calibrated on the retrospective and only checked at lead time. The GloFAS v5 reforecast, on EWDS since 10 December 2026, is checked on the <a href="../glofas-version/#v5-forecast">GloFAS version page</a>; the lead-time evidence on this page is from v4. Readiness is not tuned to precede activation, so an action trigger may activate with no readiness phase ahead of it.
 </div>
 
 

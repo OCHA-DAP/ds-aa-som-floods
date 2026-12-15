@@ -13,30 +13,30 @@ PROJECT_PREFIX = "ds-aa-som-floods"
 BLOB_STAGE = "dev"
 
 # ------------------------------------------------------------ GloFAS version
-# The trigger analysis fitted the Deyr thresholds on the GloFAS v5 reanalysis
-# on the assumption that v5 was the live system. Checked 2026-09-14: EWDS
-# still labels version_4_0 "Operational" and version_5_0 "Pre-operational",
-# ECMWF's release wiki lists v4.5 (16 Apr 2026) as the latest operational
-# release, and the forecast dataset offers no legacy v4 stream (only 2.1 and
-# 3.1), so the `operational` forecast IS v4. Thresholds must come from the
-# climatology of the model that produces the forecast they are applied to,
-# so this is the one switch, flipped to "glofas_v5" the day EWDS lists a
-# version_4_x entry under Legacy Versions (see etl.check_glofas_version).
+# The trigger analysis fitted the Deyr thresholds on the GloFAS v5 reanalysis.
+# Until 2026-12-09 the operational forecast on EWDS was v4, so the pipeline read
+# v4 forecasts against v4 levels. On 2026-12-10 EWDS made version_5_0 the
+# operational forecast (first issue 2026-12-09) and moved version_4_0 to
+# "Legacy versions"; the pipeline reads v5 forecasts against v5 levels since.
+# Thresholds must come from the climatology of the model that produces the
+# forecast they are applied to, so this is the one switch: it selects both the
+# system version requested from EWDS and the levels in thresholds.json.
 # It is read from the environment so the switch is the repo variable
 # GLOFAS_OPERATIONAL (monitoring.yml passes it through); the default here is
 # what runs when the variable is unset. The switch runbook is in CLAUDE.md.
 GLOFAS_REANALYSIS_VERSION = {"glofas_v4": "version_4_0", "glofas_v5": "version_5_0"}
-GLOFAS_OPERATIONAL = os.getenv("GLOFAS_OPERATIONAL", "").strip() or "glofas_v4"
+# the forecast dataset names its system versions the same way since 2026-12-10
+GLOFAS_SYSTEM_VERSION = GLOFAS_REANALYSIS_VERSION
+GLOFAS_OPERATIONAL = os.getenv("GLOFAS_OPERATIONAL", "").strip() or "glofas_v5"
 if GLOFAS_OPERATIONAL not in GLOFAS_REANALYSIS_VERSION:
     raise ValueError(f"GLOFAS_OPERATIONAL={GLOFAS_OPERATIONAL!r}; expected one of {sorted(GLOFAS_REANALYSIS_VERSION)}")
 # Process identifiers stamped in the operational GRIB, per version. A change
 # means the system version changed; the run then fails loudly. v4: read on
-# 2026-09-13 (v4.5). v5: not pinned until the first v5 issue is downloaded;
-# while None the run records the ids it sees instead of checking them.
+# 2026-09-13 (v4.5). v5: read on 2026-12-10 from the issue of 2026-12-09.
 GLOFAS_PROCESS_KEYS = ("generatingProcessIdentifier", "backgroundProcess")
 GLOFAS_EXPECTED_PROCESS_BY_VERSION = {
     "glofas_v4": {"generatingProcessIdentifier": 5, "backgroundProcess": 21},
-    "glofas_v5": None,
+    "glofas_v5": {"generatingProcessIdentifier": 42, "backgroundProcess": 147},
 }
 GLOFAS_EXPECTED_PROCESS = GLOFAS_EXPECTED_PROCESS_BY_VERSION[GLOFAS_OPERATIONAL]
 GLOFAS_LEADS = list(range(1, 13))  # days 1..12, GloFAS labelling

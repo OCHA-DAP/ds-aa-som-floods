@@ -289,7 +289,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GloFAS version switch &mdash; Somalia Riverine Flood Trigger</title>
-<meta name="description" content="The Deyr thresholds were fitted on GloFAS v5, but the operational forecast is still v4. Thresholds on each version's own climatology, how far apart they sit, and what the Deyr windows and the envelope look like on the v4 record.">
+<meta name="description" content="The Deyr thresholds were fitted on GloFAS v5. The operational forecast was v4 until 9 December 2026 and is v5 since 10 December 2026. Thresholds on each version's own climatology, how far apart they sit, and what the Deyr windows and the envelope look like on the v4 record.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -323,12 +323,13 @@ table.data tr.pick td {{ background:var(--b05); }} .muted {{ color:#6b7683; font
     <div class="inner">
       <p class="crumb"><a href="../">Somalia Riverine Flood Trigger</a> / operational note</p>
       <h1>The GloFAS version switch</h1>
-      <p>The Deyr windows were designed on the GloFAS version 5 reanalysis, on the understanding that
-         version 5 was the live forecast. It is not yet: the operational system is version 4 (4.5 since
-         16 April 2026) and version 5 is pre-operational. A threshold belongs to the climatology of the
-         model that produces the forecast it is applied to, so the live monitoring runs on levels fitted
-         to the version 4 record. This note gives both sets of levels, how far apart they sit, and what
-         the trigger looks like on each version's own record. September 2026.</p>
+      <p>The Deyr windows were designed on the GloFAS version 5 reanalysis. Until 9 December 2026 the operational
+         forecast was version 4 (4.5 since 16 April 2026), and the monitoring, which started in September 2026,
+         ran on levels fitted to the version 4 record. On 10 December 2026 version 5 became the operational
+         forecast, and the monitoring has read it against the version 5 levels since. A threshold belongs to the
+         climatology of the model that produces the forecast it is applied to. This note gives both sets of
+         levels, how far apart they sit, and what the trigger looks like on each version's own record.
+         September 2026, updated 10 December 2026.</p>
     </div>
   </header>
 
@@ -340,7 +341,52 @@ table.data tr.pick td {{ background:var(--b05); }} .muted {{ color:#6b7683; font
       <div class="stat"><div class="v">{len(env['glofas_v5']['severe_caught'])} &rarr; {len(env['glofas_v4']['severe_caught'])} of {len(severe_all)}</div><div class="l">severe years caught, design &rarr; live</div></div>
     </div>
 
-    <h2>What is live</h2>
+    <div class="callout warn"><strong>Update, 10 December 2026.</strong>
+      <ul style="margin:8px 0 0;padding-left:20px">
+        <li>GloFAS version 5 is the operational forecast on EWDS since 10 December 2026; its first issue is dated
+            9 December 2026. Version 4 is now listed as a legacy version.</li>
+        <li>Since the run of 10 December 2026 the monitoring reads version 5 forecasts against the version 5 levels:
+            the columns marked &ldquo;design&rdquo; below.</li>
+        <li>From September to 9 December 2026 the monitoring read version 4 forecasts against the version 4 levels:
+            the columns marked &ldquo;live&rdquo; below.</li>
+        <li>The Deyr Juba activation trigger was reached on 15 October 2026, on the version 4 forecast of that day:
+            all four Juba stations were forecast over their version 4 levels on 16 October, with the highest values between
+            108.6% and 109.1% of the level. It stays reached for the Deyr 2026 season.</li>
+        <li>Added 14 December 2026: the next two sections compare the version 5 forecast with the version 5 record
+            and read Deyr 2026 on each version's record.</li>
+        <li>The sections after those are as written in September 2026, apart from the sentences that name the live version.</li>
+      </ul>
+    </div>
+
+    <h2 id="v5-forecast">Version 5 forecast against the version 5 record</h2>
+    <p>Added 14 December 2026. The version 5 thresholds are fitted on the version 5 reanalysis, and the monitoring
+       compares the version 5 forecast with them. This section compares the forecast with the reanalysis directly,
+       using the version 5 reforecast: forecasts re-run for past dates, one issue every 4 days, 11 members,
+       Deyr seasons 2005 to 2023.</p>
+    <figure><img src="figs/v5_forecast_by_lead.png" alt="version 5 forecast as a percentage of the version 5 reanalysis, by days ahead"><figcaption>Forecast (ensemble median) as a percentage of the reanalysis for the same day, by days ahead. Deyr, October to December, days when the reanalysis was at or over half the station's threshold.</figcaption></figure>
+    <p>On the Shabelle the forecast stays within 1% of the reanalysis at every lead from 1 to 15 days. On the Juba it
+       falls below the reanalysis as the lead grows, upstream stations first: at 7 days ahead Dollow and Luuq are at 88%,
+       Bardheere at 96% and Bualle at 100%; at 12 days ahead the four stations are between 74% and 85%.</p>
+    <p>Years in which the Deyr rule is met with the version 5 thresholds, 2006 to 2023. A rule is met when enough stations
+       are at or over their thresholds on the same day.</p>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Window</th><th>Reanalysis</th><th>Forecast, activation (1 to 7 days ahead)</th><th>Forecast, readiness (8 to 12 days ahead)</th></tr></thead>
+    <tbody><tr><td>Deyr Juba, 3 of 4 stations</td><td>2006, 2023</td><td>2006, 2019, 2023</td><td>2006, 2019, 2023</td></tr>
+    <tr><td>Deyr Shabelle, 2 of 3 stations</td><td>2006, 2014, 2019, 2023</td><td>2006, 2014, 2019, 2023</td><td>2006, 2013, 2014, 2019, 2023</td></tr></tbody></table></div>
+    <p>In each year reached by both, the first forecast issue that reaches the activation rule is dated 4 to 5 days before
+       the first day the reanalysis reaches it. In Deyr 2019 on the Juba three stations are over their thresholds on the
+       same day in the forecast of 21 October; in the reanalysis the most on one day is two.</p>
+
+    <h2 id="deyr-2026">Deyr 2026 on each version's record</h2>
+    <p>The activation trigger of 15 October 2026 was reached using the version 4 forecast. There is no version 5 forecast
+       for that date: the first version 5 issue is dated 9 December 2026. The table reads each version's reanalysis
+       for Deyr 2026 (near-real-time product, 1 September to 7 December 2026) against that version's own thresholds.</p>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Deyr Juba 2026, reanalysis</th><th>Version 4</th><th>Version 5</th></tr></thead>
+    <tbody><tr><td>Days the rule is met (3 of 4 stations on the same day)</td><td>10 (16 to 25 October)</td><td>0</td></tr>
+    <tr><td>Most stations over their thresholds on one day</td><td>4</td><td>1 (Dollow)</td></tr>
+    <tr><td>Highest value at each station, % of its threshold</td><td>Dollow 128%, Luuq 128%, Bardheere 128%, Bualle 127%</td><td>Dollow 148%, Luuq 95%, Bardheere 92%, Bualle 93%</td></tr></tbody></table></div>
+    <p>On the Shabelle the highest value in the same period is 40% of the threshold on version 4 and 35% on version 5.</p>
+
+    <h2>What was live in September 2026</h2>
     <p>Checked on 14 September 2026. The EWDS forecast dataset offers one <code>operational</code> system version plus legacy
        versions 2.1 and 3.1; there is no legacy version 4 stream, which there would be if version 4 had been retired. The
        EWDS reanalysis dataset labels version 4.0 <em>Operational</em> and version 5.0 <em>Pre-operational</em>. ECMWF's
@@ -348,10 +394,9 @@ table.data tr.pick td {{ background:var(--b05); }} .muted {{ color:#6b7683; font
        v4.5 (16 April 2026), and CEMS has announced that v5.0 will become operational after pre-operational testing with
        v4 run in parallel for a period. The operational GRIB carries no version string, only process identifiers
        (generatingProcessIdentifier 5, backgroundProcess 21), which the pipeline records with every row.</p>
-    <div class="callout">The monitoring pipeline therefore uses the <strong>{VERSIONS[cfg.GLOFAS_OPERATIONAL]}</strong> levels below.
-      It checks the EWDS catalogue every day and fails, rather than emailing, the day a version 4 entry appears under
-      Legacy Versions or the GRIB process identifiers change. Switching is one constant
-      (<code>GLOFAS_OPERATIONAL</code> in <code>src/monitoring/config.py</code>); both level sets are frozen in
+    <div class="callout">The monitoring pipeline therefore used the <strong>GloFAS v4</strong> levels below until 9 December 2026.
+      It checked the EWDS catalogue every day and stopped, without emailing, on 10 December 2026, the day version 4
+      appeared under legacy versions. Both level sets are frozen in
       <code>src/monitoring/thresholds.json</code>.</div>
 
     <h2>The two climatologies</h2>
@@ -419,9 +464,8 @@ table.data tr.pick td {{ background:var(--b05); }} .muted {{ color:#6b7683; font
           days after it, so the action leg reads Google at leads 1&ndash;5, not 1&ndash;7 as in the archive.</li>
       <li><strong>Readiness</strong> reads the same version 4 reanalysis levels as the action leg, at the window's return
           period capped at 1-in-5, so the version switch applies to both legs alike.</li>
-      <li><strong>When version 5 goes live</strong>, flip the constant, regenerate this page and the design comparison
-          holds in reverse: the v5 columns above become the live ones. The v5 reanalysis extends to mid-2026 on EWDS, so
-          the levels can also be refitted on a longer record at that point.</li>
+      <li><strong>Version 5 went live on 10 December 2026.</strong> The columns marked &ldquo;design&rdquo; above are the ones the monitoring reads since.
+          The v5 reanalysis extends into 2026 on EWDS, so the levels can also be refitted on a longer record.</li>
     </ul>
   </article>
 

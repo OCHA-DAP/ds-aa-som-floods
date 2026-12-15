@@ -159,7 +159,7 @@ def season_check(river, season, year):
     if cfg.ACTION_RULES[(river, season)]["source"] == "glofas":
         legs.insert(0, ("action", cfg.ACTION_LEADS, cfg.ACTION_RULES[(river, season)]))
     for leg, (lo, hi), rule in legs:
-        levels = thr.lookup(lv, cfg.GLOFAS_OPERATIONAL, season, rule["rp"], stations)
+        levels = thr.lookup(lv, "glofas_v4", season, rule["rp"], stations)  # the archives read here are v4
         print(f"\n--- {leg} (leads {lo}-{hi}), {rule['n_req']} of {len(stations)} over 1-in-{rule['rp']}: "
               + ", ".join(f"{ST[s]} {levels[s]:,.0f}" for s in stations))
         med, share = {}, {}

@@ -446,9 +446,9 @@ def about_html(seasons, n_members):
         f"<strong>Reanalysis.</strong> {SOURCES['reanalysis']['about']}",
         f"<strong>Archived forecasts.</strong> {SOURCES['reforecast']['about'].format(n=n_members)}"
         + (f" Google's archive does not cover {', '.join(no_google)}." if no_google else ""),
-        "<strong>Thresholds are today's.</strong> On the reanalysis they are the GloFAS version "
+        "<strong>Thresholds.</strong> On the reanalysis they are the GloFAS version "
         f"{REANALYSIS_VERSION.rsplit('_v', 1)[1]} levels the Deyr windows were set on. On the archived forecasts they "
-        f"are the GloFAS version {VERSION_WORD} levels the live pipeline reads, because GloFAS version "
+        f"are the GloFAS version {VERSION_WORD} levels the monitoring used until 9 December 2026, because GloFAS version "
         f"{REANALYSIS_VERSION.rsplit('_v', 1)[1]} has no forecast archive. Google's levels are those of its current model "
         f"in both. All are fitted on {TRIGGER_YEARS[0]} to {TRIGGER_YEARS[1]}, so each season replayed is part of the "
         "record it is judged against.",

@@ -34,10 +34,9 @@ from src.monitoring.flags import env_flag  # noqa: E402
 
 VERSIONS = {"glofas_v4": "version_4_0", "glofas_v5": "version_5_0"}
 # EWDS product per version: "intermediate" is the near-real-time stream. v4 serves it a day or
-# two behind (checked 2026-10-08: ~90 s per request, data to two days before today). v5 is a
-# fixed 1980-2025 reanalysis release with no near-real-time stream yet: EWDS rejects both
-# products for 2026 (checked 2026-10-08). The request is still made daily so v5 appears on the
-# page by itself the day ECMWF extends it; until then it fails fast and the page says so.
+# two behind (checked 2026-10-08: ~90 s per request, data to two days before today). v5 had no
+# near-real-time stream on 2026-10-08; on 2026-12-10 EWDS listed its "intermediate" product from
+# 2026-06-01 to three days before, and the store holds v5 from 2026-11-19.
 PRODUCT = {"glofas_v4": "intermediate", "glofas_v5": "intermediate"}
 # days fetched each run; REANALYSIS_DAYS_BACK overrides it for a one-off backfill of the season
 DAYS_BACK = int(os.environ.get("REANALYSIS_DAYS_BACK", "21"))

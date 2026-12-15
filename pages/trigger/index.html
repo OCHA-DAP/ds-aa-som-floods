@@ -486,8 +486,8 @@ body.variant span.stdonly, body.variant a.stdonly { display:none; }
         essentially self-consistent at action leads: rank ρ ≥ 0.99, ratio about 1.00, which is what licenses calibrating their thresholds on reanalysis. GloFAS drifts to ~0.90×
         by lead 12 (readiness band, shaded), so its 8–12-day thresholds should anticipate that. <strong>GEOGloWS runs 0.85–0.91× its own retrospective even at lead 1</strong>
         (ρ ~0.82), on only about two years of archive (2024 to 2026), so retrospective-fitted thresholds will activate less often than intended on its live forecasts until refit on forecast climatology.
-        <strong>No GloFAS v5 reforecast exists</strong>, so the operational v5 forecast's
-        own consistency is untestable, which is the largest remaining gap.</figcaption>
+        <strong>The GloFAS v5 reforecast, on EWDS since 10 December 2026, is not in this figure</strong>: the v5 forecast is
+        compared with the v5 reanalysis on the <a href="../glofas-version/#v5-forecast">GloFAS version page</a>.</figcaption>
     </figure>
 
     <h2>Would it have worked operationally?</h2>
@@ -495,8 +495,7 @@ body.variant span.stdonly, body.variant a.stdonly { display:none; }
        The operational test replays the historical forecasts: per pair and valid day, the
        most alarming ≤ 6-day signal (max over issue dates; with mixed providers in one window, a monitoring day combines each provider's latest forecast). Google pairs
        use their own reforecast (2016–2023); GloFAS v5 pairs the v4 reforecast (2003–2023,
-       ensemble median, thresholds refit on v4's own climatology, since <strong>no v5
-       reforecast exists</strong>); GEOGloWS pairs the retrospective as a lead-0 stand-in
+       ensemble median, thresholds refit on v4's own climatology, since <strong>the v5 reforecast, on EWDS since 10 December 2026, is checked on the GloFAS version page and not here</strong>); GEOGloWS pairs the retrospective as a lead-0 stand-in
        (hindsight, flagged per window). That forecast skill barely decays from lead 1 to 7 on these slow rivers, where the flow is driven by initial conditions, is P. Wairimu's
        <a href="https://github.com/OCHA-DAP/ds-aa-som-floods/blob/main/analysis/03_leadtime_forecast_skill.ipynb">notebook 03</a>
        finding, and is what makes both lead bands viable at all.</p>

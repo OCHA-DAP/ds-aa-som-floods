@@ -41,7 +41,7 @@ PAIRS = [
     ("v4 is not shown as a candidate anywhere on this page. It appears only as the readiness leg's reforecast, the sole archive covering the 8-to-12-day readiness leads (its band is cut at 7 to 12 days).",
      "v4 is not a candidate for the action leg. It appears as the readiness leg's reforecast, the "
      "sole archive covering the 8-to-12-day readiness leads (its band is cut at 7 to 12 days), and "
-     "in the skill scores and the forecast-issue comparisons, because it is the model that runs live."),
+     "in the skill scores and the forecast-issue comparisons, because it is the model that ran live until 9 December 2026."),
     # the envelope, defined where the reader first meets the four windows
     ("All seven reporting-era points are monitored: four on the Juba (Luuq, Dollow, Bardheere, Bualle) and three on the Shabelle (Belet Weyne, Bulo Burti, Jowhar). No threshold, on either leg, sits below 1-in-3.",
      "All seven reporting-era points are monitored: four on the Juba (Luuq, Dollow, Bardheere, "
