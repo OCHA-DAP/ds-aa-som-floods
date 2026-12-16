@@ -40,6 +40,12 @@ class Station:
 
     swalim_code links to the SNRFA gauge where identified; None where the
     point has no confirmed gauge (its observed levels cannot be joined).
+
+    2026-12-15, the seven trigger stations are read at the gauge. lat/lon is
+    the GloFAS 0.05deg cell that contains the SWALIM gauge (SNRFA station list)
+    wherever that cell is on the GloFAS river: this moved Luuq from 3.725 to
+    3.775N, Bardheere from 42.225 to 42.275E and Bulo Burti from 3.825 to
+    3.875N.
     """
 
     name: str
@@ -60,7 +66,7 @@ STATIONS = {
         "sh001"
     ),
     "bulo_burti": Station(
-        "Bulo Burti", "shabelle", 3.825, 45.575, 110858761, "hybas_1121047660",
+        "Bulo Burti", "shabelle", 3.875, 45.575, 110858761, "hybas_1121047660",
         "sh002"
     ),
     "jowhar": Station(
@@ -97,10 +103,10 @@ STATIONS = {
     ),
     # ---- Juba, upstream to downstream (canonical set of 8) ----
     "luuq": Station(
-        "Luuq", "juba", 3.725, 42.525, 110835148, "hybas_1121048920", "jb001"
+        "Luuq", "juba", 3.775, 42.525, 110835148, "hybas_1121048920", "jb001"
     ),
     "bardheere": Station(
-        "Bardheere", "juba", 2.325, 42.225, 110673811, "hybas_1121086680",
+        "Bardheere", "juba", 2.325, 42.275, 110673811, "hybas_1121086680",
         "jb002"
     ),
     "bualle": Station(

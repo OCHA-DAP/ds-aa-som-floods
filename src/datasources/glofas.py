@@ -46,7 +46,7 @@ def _snap(v):
 # plain snaps — the download box (+/-0.1deg) covers neighboring cells either
 # way, so the exact river cell can still be picked at load time.
 _VERIFIED = {
-    "luuq": {"lat": 3.725, "lon": 42.525},
+    "luuq": {"lat": 3.775, "lon": 42.525},  # cell containing the SWALIM gauge (2026-12-15)
     "belet_weyne": {"lat": 4.725, "lon": 45.225},
 }
 STATIONS = {
