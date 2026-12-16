@@ -128,11 +128,22 @@ def load(path=JSON_PATH):
     return pd.DataFrame(json.loads(path.read_text())["rows"])
 
 
-def lookup(df, source, season, rp, stations, basis="reanalysis"):
-    """station -> threshold for one (source, season, rp)."""
+# The trigger reads every level rounded up to the next LEVEL_STEP m3/s (decided 2026-12-16). The
+# fitted values stay in thresholds.json; rounding removes Shabelle Deyr 2013 (one day at 100.1% of the
+# fitted 1-in-5 levels at the cells containing the gauges) and changes no other season, on the
+# record 1999-2023 or on the forecasts, in any window.
+LEVEL_STEP = 10
+
+
+def lookup(df, source, season, rp, stations, basis="reanalysis", step=LEVEL_STEP):
+    """station -> threshold for one (source, season, rp), rounded up to the next `step` m3/s
+    (step=None returns the fitted value)."""
     sub = df[(df.basis == basis) & (df.source == source) & (df.season == season) & (df.rp == rp)]
     out = sub.set_index("station")["threshold"].reindex(stations)
     missing = out[out.isna()].index.tolist()
     if missing:
         raise KeyError(f"no {basis} threshold for {source} {season} RP{rp} at {missing}")
-    return out.astype(float).to_dict()
+    out = out.astype(float)
+    if step:
+        out = np.ceil(out / step) * step
+    return out.to_dict()

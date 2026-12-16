@@ -99,6 +99,8 @@ table.data td.over { color:#B34036; font-weight:600; } table.data td.none { colo
 
 <script>
 const OPEN = {deyr: [9, 10, 11, 12, 1], gu: [2, 3, 4, 5, 6]};
+// only valid days in the season months count towards the rule; the other open months are drawn, not counted
+const SEASON = {deyr: [10, 11, 12], gu: [3, 4, 5]};
 const LEADS = [1, 7];
 const COL = {dollow: "#065A82", luuq: "#1C7293", bardheere: "#2A78D6", bualle: "#8E5FA8", belet_weyne: "#065A82", bulo_burti: "#0E8A7B", jowhar: "#EB6834"};
 const n0 = x => x == null ? "" : Math.round(x).toLocaleString("en");
@@ -119,6 +121,7 @@ function readWindow(s, key) {
       if (lead < LEADS[0] || lead > LEADS[1] || !months.includes(m)) return;
       const v = ser.value[i]; pts.push({lead, d, v, pct: 100 * v / lvl});
       maxLead = Math.max(maxLead, lead);
+      if (!SEASON[w.season].includes(m)) return;
       if (best == null || v > best.v) best = {v, d};
       if (v >= lvl) votes[d] = (votes[d] || 0) + 1;
     });
@@ -167,12 +170,12 @@ function table(r, titles) {
     const gl = r.glofas && r.glofas[st];
     const gcell = gl ? (gl.pct_of_threshold == null ? '<td class="none">no forecast day yet</td>' : `<td><span class="bar g" style="width:${Math.max(2, Math.min(gl.pct_of_threshold, 250) * 0.6)}px"></span>${(gl.pct_of_threshold / 100).toFixed(2)}×</td>`) : "<td></td>";
     if (!v.reporting) return `<tr><td>${titles.station[st]}</td><td class="none" colspan="3">not in the live feed</td><td class="n">${n0(v.threshold)}</td>${gcell}</tr>`;
-    if (v.max_value == null) return `<tr><td>${titles.station[st]}</td><td class="none" colspan="3">no forecast day inside the window yet</td><td class="n">${n0(v.threshold)}</td>${gcell}</tr>`;
+    if (v.max_value == null) return `<tr><td>${titles.station[st]}</td><td class="none" colspan="3">no forecast day inside the season months</td><td class="n">${n0(v.threshold)}</td>${gcell}</tr>`;
     return `<tr><td>${titles.station[st]}</td><td class="n ${v.exceeds ? "over" : ""}">${n0(v.max_value)}</td><td>${fmtDate(v.max_date)}</td>
       <td><span class="bar ${v.exceeds ? "over" : ""}" style="width:${Math.max(2, Math.min(v.pct, 250) * 0.6)}px"></span>${(v.pct / 100).toFixed(2)}×</td><td class="n">${n0(v.threshold)}</td>${gcell}</tr>`;
   }).join("");
   return `<h3 style="font-size:15px;margin:22px 0 2px;font-family:Merriweather,Georgia,serif">${r.w.title}</h3>
-    <p style="margin:0 0 6px;font-size:12.5px;color:var(--n7)">Google Flood Hub, ${LEADS[0]} to ${LEADS[1]} days ahead, valid days inside the window · rule ${r.nReq} of ${r.nOf} over their levels · highest count on one day ${r.maxVotes} of ${r.nOf}${r.maxDate ? ` on ${fmtDate(r.maxDate)}` : ""}</p>
+    <p style="margin:0 0 6px;font-size:12.5px;color:var(--n7)">Google Flood Hub, ${LEADS[0]} to ${LEADS[1]} days ahead, valid days inside the season months · rule ${r.nReq} of ${r.nOf} over their levels · highest count on one day ${r.maxVotes} of ${r.nOf}${r.maxDate ? ` on ${fmtDate(r.maxDate)}` : ""}</p>
     <div class="tablewrap"><table class="data"><thead><tr><th>Station</th><th class="n">Google peak (m³/s)</th><th>Day of peak</th><th>Peak / Google level</th><th class="n">Google 1-in-${r.rp} level (m³/s)</th><th>GloFAS peak / its level (the trigger)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
@@ -276,7 +279,7 @@ fetch("../monitoring/status.json?v=" + Date.now(), {cache: "no-store"}).then(r =
       ? `<div class="callout warn">The trigger for ${seasonNow} is read on Google Flood Hub. The trigger status and the emails come from the <a href="../monitoring/">live monitoring page</a>; this page sends no email.</div>`
       : `<div class="callout warn">Informational only. The trigger for Deyr is read on GloFAS; a station count on this page does not reach any trigger and sends no email.</div>`);
   document.getElementById("charts").innerHTML = reads.map(r => chart(r, s.titles)).join("");
-  document.getElementById("tables-intro").textContent = "For each window, Google Flood Hub's peak at each station within 1 to 7 days ahead and inside the window months, against the station's Google level. The last column repeats the trigger's own GloFAS reading from the monitoring page.";
+  document.getElementById("tables-intro").textContent = "For each window, Google Flood Hub's peak at each station within 1 to 7 days ahead and inside the season months, against the station's Google level. The last column repeats the trigger's own GloFAS reading from the monitoring page.";
   document.getElementById("tables").innerHTML = reads.map(r => table(r, s.titles)).join("");
   const hinds = keys.map(k => hindRead(s, k)).filter(r => r), gh = s.google_hindsight;
   document.getElementById("hind-intro").textContent = hinds.length

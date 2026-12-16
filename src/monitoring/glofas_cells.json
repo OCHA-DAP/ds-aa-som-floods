@@ -1,17 +1,17 @@
 {
- "_note": "GloFAS 0.05deg river cells for the seven trigger points, frozen from data/glofas/channel_cells.json (src.datasources.glofas.channel_cells, v4 network; v5 shares it). The runner has no reanalysis to recompute them.",
+ "_note": "GloFAS 0.05deg river cells for the seven trigger points, frozen from data/glofas/channel_cells.json (src.datasources.glofas.channel_cells, v4 network; v5 shares it). The runner has no reanalysis to recompute them. 2026-12-15: every cell is the cell that contains the SWALIM gauge (SNRFA station list); Luuq, Bardheere and Bulo Burti moved one cell (to 3.775/42.525, 2.325/42.275, 3.875/45.575). v4 and v5 share these cells.",
  "cells": {
   "dollow": {
    "lat": 4.175,
    "lon": 42.075
   },
   "luuq": {
-   "lat": 3.725,
+   "lat": 3.775,
    "lon": 42.525
   },
   "bardheere": {
    "lat": 2.325,
-   "lon": 42.225
+   "lon": 42.275
   },
   "bualle": {
    "lat": 1.225,
@@ -22,7 +22,7 @@
    "lon": 45.225
   },
   "bulo_burti": {
-   "lat": 3.825,
+   "lat": 3.875,
    "lon": 45.575
   },
   "jowhar": {

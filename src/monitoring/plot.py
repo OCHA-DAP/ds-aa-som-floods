@@ -90,6 +90,21 @@ def _panel(ax, df, product, river, season, levels, result_window, role):
         xmax = r1
     else:
         xmax = a1
+    if issue is not None:
+        # forecast days outside the season months do not count towards the rule: greyed
+        off0 = -1 if product == "glofas" else 0
+        out = [d for d in range(1, xmax + 1) if (issue + pd.Timedelta(days=d + off0)).month not in SEASONS[season]]
+        runs = []
+        for d in out:
+            if runs and d == runs[-1][1] + 1:
+                runs[-1][1] = d
+            else:
+                runs.append([d, d])
+        for first, last in runs:
+            ax.axvspan(first - 0.5, last + 0.5, color="#D9DDDF", alpha=0.75, zorder=1, lw=0)
+        if runs:
+            ax.text((runs[0][0] + runs[0][1]) / 2, 0.80 if product == "glofas" else 0.90, "outside the season\nmonths: not counted",
+                    transform=ax.get_xaxis_transform(), fontsize=7.5, color=BODY, ha="center", va="top", zorder=5)
     for st in stations:
         s = sub[sub.station == st].sort_values("leadtime_days")
         lvl = levels.get(st)
