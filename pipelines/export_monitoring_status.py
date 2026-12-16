@@ -95,7 +95,10 @@ def announced_glofas(announced):
     a season (v4 to v5 on 2026-12-10), so the page states which version an announced trigger was
     reached on. A leg reached on Google only, or a day with no stored evaluation, is left out."""
     out = {}
-    for leg, day in announced.items():
+    for leg in etl.NOTIFIED_LEGS:
+        day = announced.get(leg)
+        if not day:
+            continue
         try:
             st = etl.load_status(day)
         except Exception as exc:  # a banner detail must not stop the status page
@@ -107,6 +110,18 @@ def announced_glofas(announced):
         hit = st.get(f"{key}_windows", [])
         if any(st["windows"][k][key]["source"] == "glofas" for k in hit):
             out[leg] = st["glofas_version"].split(" ")[0]
+    return out
+
+
+def announced_rivers_for_page(announced):
+    """{leg: {river: day}} for the banner. A river is named only when the record, or the stored
+    evaluation of the day an older record points to, names it; otherwise the banner gives the date alone."""
+    out = {}
+    try:  # activation only: readiness is announced once per season, not by river
+        out["action"] = etl.announced_rivers(announced, "action", fallback=False)
+    except Exception as exc:  # a banner detail must not stop the status page
+        print(f"  warning: rivers of the activation announcement not read ({type(exc).__name__})")
+        out["action"] = {}
     return out
 
 
@@ -141,8 +156,8 @@ def main():
         (OUT_DIR / "latest.png").write_bytes(chart)
     elif not (OUT_DIR / "latest.png").exists():
         print("  warning: no chart in blob and no previous latest.png")
-    # What has already been announced this season (the once-per-season email record,
-    # src.monitoring.etl.notified_blob): the page banner keeps "reached" for the rest of the
+    # What has already been announced this season (the email record, src.monitoring.etl.notified_blob,
+    # activation once per river, readiness once per season): the page banner keeps "reached" for the rest of the
     # season once a trigger has been announced, while the day's own reading stays in `status`.
     season = {}
     if result["open_windows"]:
@@ -150,6 +165,7 @@ def main():
         year = etl.season_year(latest, name)
         announced = etl.load_notified(name, year)
         season = {"name": name, "year": year, "title": cfg.SEASON_TITLE[name], "announced": announced,
+                  "announced_rivers": announced_rivers_for_page(announced),
                   "announced_glofas": announced_glofas(announced)}
     status = {
         **result,

@@ -138,7 +138,7 @@ details.howto p.muted { color:var(--n7); font-size:12.5px; padding-bottom:10px; 
     </details>
 
     <h2>Forecast peak at each station</h2>
-    <p id="tables-intro">For each window of the season being monitored, the forecast peak at each station within the leg's lead band and inside the window months, against the station's threshold. A ratio of 1.00× or more means the peak reaches the threshold and the station votes.</p>
+    <p id="tables-intro">For each window of the season being monitored, the forecast peak at each station within the leg's lead band and inside the season months, against the station's threshold. A ratio of 1.00× or more means the peak reaches the threshold and the station votes.</p>
     <div id="tables"></div>
 
     <h2>How to read this page</h2>
@@ -146,7 +146,7 @@ details.howto p.muted { color:var(--n7); font-size:12.5px; padding-bottom:10px; 
       <li><strong>Four windows, one source each.</strong> Gu (window February to June) runs on Google Flood Hub, Deyr (window September to January) on GloFAS. A window's trigger is reached when, on a single forecast day, enough of the river's stations are forecast at or above their own return-period threshold: Juba needs 3 of 4 stations, Shabelle 2 of 3. Any one window reaching its trigger releases the allocation.</li>
       <li><strong>Activation</strong> reads leads 1 to 7 days on the window's source. <strong>Readiness</strong> reads GloFAS at leads 8 to 12 days for every window, against discharge return level thresholds fitted on the same reanalysis record as the action leg, and releases only the mobilisation share.</li>
       <li><strong>SWALIM.</strong> The framework also allows the readiness trigger to be reached on a SWALIM moderate flood risk alert for either river. Bulletins are not read by this pipeline. Check the <a href="https://frrims.faoswalim.org/rivers/levels">SWALIM river levels</a> alongside it.</li>
-      <li><strong>A window is open</strong> by calendar month: Deyr from September to January, Gu from February to June. Every forecast day inside the window counts, so monitoring for Deyr starts in September and for Gu in February. The thresholds and return periods are fitted on the three season months only (Gu March to May, Deyr October to December); the months either side are a surveillance buffer. In July and August the pipeline still runs and this page still updates, but no email is sent.</li>
+      <li><strong>A window is open</strong> by calendar month: Deyr from September to January, Gu from February to June, so monitoring for Deyr starts in September and for Gu in February. Only forecast days inside the three season months count towards the trigger (Deyr October to December, Gu March to May): the thresholds and return periods are fitted on these months. The months either side are a surveillance buffer: forecasts are shown here, but a forecast day in them cannot reach the trigger. In July and August the pipeline still runs and this page still updates, but no email is sent.</li>
       <li>Full design and evidence: the <a href="../trigger-single-model/summary.html">trigger summary</a> and the <a href="../trigger-single-model/">analysis page</a>. Which GloFAS version is live, and what it does to the thresholds: <a href="../glofas-version/">GloFAS version switch</a>.</li>
     </ul>
     <h2 id="contact">Contact</h2>
@@ -183,7 +183,7 @@ function windowCard(key, w) {
 function pointTable(w, leg, legName, titles) {
   const rows = Object.entries(leg.stations).map(([st, v]) => {
     if (!v.reporting) return `<tr><td>${titles.station[st]}</td><td class="none" colspan="3">not in the live feed</td><td class="n">${n0(v.threshold)}</td></tr>`;
-    if (v.max_value == null) return `<tr><td>${titles.station[st]}</td><td class="none" colspan="3">no forecast day inside the window yet</td><td class="n">${n0(v.threshold)}</td></tr>`;
+    if (v.max_value == null) return `<tr><td>${titles.station[st]}</td><td class="none" colspan="3">no forecast day inside the season months</td><td class="n">${n0(v.threshold)}</td></tr>`;
     const pct = Math.min(v.pct_of_threshold, 250);
     return `<tr><td>${titles.station[st]}</td>
       <td class="n ${v.exceeds ? "over" : ""}">${n0(v.max_value)}</td>
@@ -193,15 +193,15 @@ function pointTable(w, leg, legName, titles) {
   }).join("");
   const src = leg.source === "google" ? "Google Flood Hub" : "GloFAS ensemble median";
   return `<h3 style="font-size:15px;margin:22px 0 2px;font-family:Merriweather,Georgia,serif">${w.title}: ${legName}</h3>
-    <p style="margin:0 0 6px;font-size:12.5px;color:var(--n7)">${src}, leads ${leg.leads[0]} to ${leg.leads[1]} days, valid days inside the window · rule ${leg.n_req} of ${leg.n_of} over their levels · highest count on one day ${leg.max_votes} of ${leg.n_of}${leg.max_votes_date ? ` on ${fmtDate(leg.max_votes_date)}` : ""}</p>
+    <p style="margin:0 0 6px;font-size:12.5px;color:var(--n7)">${src}, leads ${leg.leads[0]} to ${leg.leads[1]} days, valid days inside the season months · rule ${leg.n_req} of ${leg.n_of} over their levels · highest count on one day ${leg.max_votes} of ${leg.n_of}${leg.max_votes_date ? ` on ${fmtDate(leg.max_votes_date)}` : ""}</p>
     <div class="tablewrap"><table class="data stations"><colgroup><col style="width:20%"><col style="width:17%"><col style="width:19%"><col style="width:27%"><col style="width:17%"></colgroup><thead><tr><th>Station</th><th class="n">Forecast peak (m³/s)</th><th>Day of peak</th><th>Peak / threshold</th><th class="n">Threshold (m³/s)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.json(); }).then(s => {
   const b = document.getElementById("banner");
   // once a trigger has been announced this season it stays on the banner for the rest of the
-  // season (s.season.announced, the once-per-season email record); the day's own reading
-  // (s.status) is shown underneath
+  // season (s.season.announced, the email record; s.season.announced_rivers names each river
+  // and its day); the day's own reading (s.status) is shown underneath
   const ann = (s.season && s.season.announced) || {};
   const held = ann.action ? "action" : ann.readiness ? "readiness" : null;
   const cls = (s.action || held === "action") ? "error" : (s.readiness || held === "readiness") ? "warn" : s.open_windows.length ? "" : "off";
@@ -213,8 +213,14 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
   const annV = held && s.season.announced_glofas && s.season.announced_glofas[held];
   const onVersion = annV && annV !== s.glofas_operational
     ? `, using GloFAS version ${annV.replace("glofas_v", "")}` : "";
+  // each river whose trigger has been announced, earliest first; absent in a status written before 14 December 2026
+  const annR = held && s.season.announced_rivers && s.season.announced_rivers[held];
+  const byRiver = annR ? Object.entries(annR).sort(([, a], [, b]) => a.localeCompare(b)) : [];
+  const heldWhen = !held ? "" : byRiver.length > 1
+    ? byRiver.map(([r, d], i) => `on the ${s.titles.river[r]} on <b>${fmtDate(d)}</b>${i === 0 && onVersion ? ` (${onVersion.slice(2)})` : ""}`).join(" and ") + `, ${cap(s.season.name)} ${s.season.year}`
+    : `${byRiver.length ? `on the ${s.titles.river[byRiver[0][0]]} ` : ""}on <b>${fmtDate(byRiver.length ? byRiver[0][1] : ann[held])}</b>, ${cap(s.season.name)} ${s.season.year}${onVersion}`;
   const heldLine = held
-    ? `${held === "action" ? "Activation" : "Readiness"} trigger reached on <b>${fmtDate(ann[held])}</b>, ${cap(s.season.name)} ${s.season.year}${onVersion}; it stays reached for the season. Today's forecast on its own: <b>${s.status.toLowerCase()}</b>.<br>`
+    ? `${held === "action" ? "Activation" : "Readiness"} trigger reached ${heldWhen}; it stays reached for the season. Today's forecast on its own: <b>${s.status.toLowerCase()}</b>.<br>`
     : "";
   b.innerHTML = `<span class="status">${headline}</span>
     <span class="meta">${heldLine}${s.open_windows.some(k => s.windows[k].action.source === "google")
@@ -237,8 +243,8 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
   if (s.chart) { document.getElementById("chart").src = s.chart + "?v=" + encodeURIComponent(s.generated_at); document.getElementById("chartfig").hidden = false; }
   const shown = s.open_windows.length ? s.open_windows : Object.keys(s.windows);
   document.getElementById("tables-intro").textContent = s.open_windows.length
-    ? "For each window of the season being monitored, the forecast peak at each station within the leg's lead band and inside the window months, against the station's threshold. A ratio of 1.00× or more means the peak reaches the threshold and the station votes."
-    : "No window is open. Shown for every window: the forecast peak at each station within the lead band, against the threshold, counting only valid days inside the window months (so most cells are empty).";
+    ? "For each window of the season being monitored, the forecast peak at each station within the leg's lead band and inside the season months, against the station's threshold. A ratio of 1.00× or more means the peak reaches the threshold and the station votes."
+    : "No window is open. Shown for every window: the forecast peak at each station within the lead band, against the threshold, counting only valid days inside the season months (so most cells are empty).";
   document.getElementById("tables").innerHTML = shown.map(k => pointTable(s.windows[k], s.windows[k].readiness, "readiness", s.titles) + pointTable(s.windows[k], s.windows[k].action, "activation", s.titles)).join("");
 }).catch(err => {
   document.getElementById("banner").innerHTML = `<span class="status">No status yet</span><span class="meta">Could not load status.json (${err.message}). The monitoring pipeline writes it after its first run.</span>`;
@@ -247,9 +253,9 @@ fetch("status.json?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
 <script>
 (function () {
   const STATIONS = {
-    dollow: {name: "Dollow", river: "juba", lat: 4.175, lon: 42.075}, luuq: {name: "Luuq", river: "juba", lat: 3.725, lon: 42.525},
-    bardheere: {name: "Bardheere", river: "juba", lat: 2.325, lon: 42.225}, bualle: {name: "Bualle", river: "juba", lat: 1.225, lon: 42.575},
-    belet_weyne: {name: "Belet Weyne", river: "shabelle", lat: 4.725, lon: 45.225}, bulo_burti: {name: "Bulo Burti", river: "shabelle", lat: 3.825, lon: 45.575},
+    dollow: {name: "Dollow", river: "juba", lat: 4.175, lon: 42.075}, luuq: {name: "Luuq", river: "juba", lat: 3.775, lon: 42.525},
+    bardheere: {name: "Bardheere", river: "juba", lat: 2.325, lon: 42.275}, bualle: {name: "Bualle", river: "juba", lat: 1.225, lon: 42.575},
+    belet_weyne: {name: "Belet Weyne", river: "shabelle", lat: 4.725, lon: 45.225}, bulo_burti: {name: "Bulo Burti", river: "shabelle", lat: 3.875, lon: 45.575},
     jowhar: {name: "Jowhar", river: "shabelle", lat: 2.775, lon: 45.525},
   };
   const AA = {SO2605: "juba", SO2606: "juba", SO2602: "juba", SO2703: "juba", SO2701: "juba", SO2702: "juba",

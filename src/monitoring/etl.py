@@ -65,7 +65,13 @@ def season_year(monitoring_date, season):
 
 
 def notified_blob(season, year):
-    """What has already been emailed this season, so a trigger is announced once."""
+    """What has already been emailed this season: activation once per river, readiness once.
+
+    {"action": "2026-10-15", "rivers": {"juba": {"action": "2026-10-15"}}, "readiness": "..."}:
+    the top-level date of a leg is the first day it was announced in the season (the page banner
+    reads it; for readiness it is the whole record); "rivers" holds the day each river's
+    activation was announced (since 2026-12-14). A record written before that has only the date:
+    announced_rivers reads the rivers from the stored evaluation of the day."""
     return f"{cfg.PROJECT_PREFIX}/monitoring/notified/{season}_{year}.json"
 
 
@@ -79,9 +85,46 @@ def load_notified(season, year):
     return json.loads(raw)
 
 
-def record_notified(season, year, leg, monitoring_date):
-    state = load_notified(season, year)
-    state[leg] = str(monitoring_date)
+NOTIFIED_LEGS = ("action", "readiness")
+
+
+def announced_rivers(state, leg, status_loader=None, fallback=True):
+    """{river: day} of the rivers whose `leg` (activation; readiness is not kept by river) has been announced this season.
+
+    A record written before the per-river record has only the season's date for the leg: the
+    rivers are then those whose leg was reached in the stored evaluation of that day. If that
+    evaluation is missing or names no river, every river counts as announced (fallback=True, the
+    email step: an email is never sent twice) or none is named (fallback=False: the page, and
+    what is written back to the record). An error reading the evaluation is raised."""
+    from src.constants import TRIGGER_STATIONS
+
+    rivers = {r: v[leg] for r, v in state.get("rivers", {}).items() if v.get(leg)}
+    if rivers or not state.get(leg):
+        return rivers
+    day = state[leg]
+    st = (status_loader or load_status)(day)
+    hit = [st["windows"][k]["river"] for k in st.get(f"{leg}_windows", [])] if st else []
+    if not hit:
+        print(f"  warning: the stored evaluation of {day} names no river for the {leg} announced that day")
+    return {r: day for r in (hit or (TRIGGER_STATIONS if fallback else []))}
+
+
+def with_rivers(state, status_loader=None):
+    """The record in its per-river form (a copy). An older record gets the rivers its stored
+    evaluation names; a leg whose rivers cannot be read stays as it is, with its date only."""
+    out = {k: v for k, v in state.items() if k != "rivers"}
+    out["rivers"] = {r: dict(v) for r, v in state.get("rivers", {}).items()}
+    for river, day in announced_rivers(state, "action", status_loader, fallback=False).items():
+        out["rivers"].setdefault(river, {})["action"] = day
+    return out
+
+
+def record_notified(season, year, leg, monitoring_date, rivers=()):
+    """Record that `leg` was announced on the monitoring day; for activation, for `rivers`."""
+    state = with_rivers(load_notified(season, year))
+    state.setdefault(leg, str(monitoring_date))
+    for river in rivers:
+        state["rivers"].setdefault(river, {}).setdefault(leg, str(monitoring_date))
     _container(write=True).upload_blob(notified_blob(season, year),
                                        json.dumps(state, indent=1).encode(), overwrite=True)
     return state

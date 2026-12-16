@@ -30,9 +30,16 @@ Daily GHA `monitoring.yml` at 10:00 UTC (13:00 EAT); step 1 waits for the day's 
    `TEST_EMAIL` → id 103 as well (Pauline only). List 126 (task team) is for dry runs on
    request. The old tagged lists 122/123/124 (`som:info`/`som:trigger`/`som:test`) are unused.
    Cadence: while a window is open, Monday informational + immediate on readiness/action.
+   Activation is announced once per river and season (record on blob
+   `monitoring/notified/{season}_{year}.json`, per river since 2026-12-14): a second river reaching
+   its activation trigger gets its own email. Readiness is announced once per season, and not at all
+   once an activation has been announced for either river; on the day itself an activation email for
+   one river and the readiness email for the other can both go out.
    **When no window is open nothing is sent** (the pipeline still runs and the page still updates).
    Windows are open by calendar month (`config.MONITORING_OPEN_MONTHS`): Deyr September to
-   January, Gu February to June; every forecast day inside the window counts, so Deyr monitoring starts in September.
+   January, Gu February to June, so Deyr monitoring starts in September. Only forecast days in the
+   fitted season months count towards the rule (`src.constants.SEASONS`: Deyr October to December,
+   Gu March to May); the buffer months are shown but cannot reach the trigger (since 2026-12-14).
 4. `pipelines/export_monitoring_status.py` — `status.json` + `latest.png` to the orphan
    `monitoring-status` branch under `pages/monitoring/`; `deploy-pages.yml` (runs on `workflow_run` when the monitoring workflow completes)
    overlays them so <https://ocha-dap.github.io/ds-aa-som-floods/monitoring/> reads them.

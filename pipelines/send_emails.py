@@ -2,7 +2,14 @@
 
 Cadence: while at least one window is open, an informational email every
 Monday and an immediate email the day a readiness or activation trigger is
-reached. When no window is open nothing is sent. Campaigns render inside the Listmonk
+reached. Activation is announced once per river and season (since 2026-12-14;
+before that only the first river to reach it was announced): a second river
+reaching its activation trigger later in the season gets its own email, which
+also states when the first was reached. Readiness is announced once per
+season, whichever river reaches it first, and not at all once an activation
+has been announced for either river; on the day itself, an activation email
+for one river and the readiness email for the other can both go out. When no
+window is open nothing is sent. Campaigns render inside the Listmonk
 instance's base_campaign template (branding, footer, unsubscribe); the Jinja
 templates here are the content fragment, and the chart is hosted in the
 Listmonk media library.
@@ -89,7 +96,48 @@ def _days_from(valid, issue):
     return f"{n} day" + ("" if n == 1 else "s")
 
 
-def render(result, template_name, chart_url):
+def announcements(result, notified, status_loader=None):
+    """What is new today.
+
+    action: the windows whose activation is reached and whose river has not had it announced this
+    season. readiness: the windows whose readiness is reached, if neither readiness nor an
+    activation (on either river) has been announced this season, leaving out a river whose
+    activation is reached today: the activation email supersedes it.
+
+    Returns {"action": [window keys], "readiness": [window keys]} and, for the email text,
+    "announced": {"action": {river: day}, "readiness": day or None} as recorded before today."""
+    done = etl.announced_rivers(notified, "action", status_loader)
+    river = lambda k: result["windows"][k]["river"]  # noqa: E731
+    action_today = {river(k) for k in result["action_windows"]}
+    return {
+        "action": [k for k in result["action_windows"] if river(k) not in done],
+        "readiness": [] if (notified.get("readiness") or notified.get("action") or done) else
+                     [k for k in result["readiness_windows"] if river(k) not in action_today],
+        "announced": {"action": done, "readiness": notified.get("readiness")},
+    }
+
+
+def names_rivers(result, new, leg):
+    """Whether a trigger email names its river in the opening sentence and the subject: when the
+    other river's activation has been announced this season, or (readiness) is reached today.
+    A season's first announcement keeps the wording it has always had."""
+    mine = {result["windows"][k]["river"] for k in new[leg]}
+    others = set(new["announced"]["action"])
+    if leg == "readiness":
+        others |= {result["windows"][k]["river"] for k in result["action_windows"]}
+    return bool(others - mine)
+
+
+def render(result, template_name, chart_url, new=None):
+    """`new` (announcements()) names the windows a trigger email is about and what was announced
+    before; without it the email is about every window reached today, as on a season's first."""
+    new = new or {"action": result["action_windows"], "readiness": result["readiness_windows"],
+                  "announced": {"action": {}, "readiness": None}}
+    announced = new["announced"]
+    # rivers whose activation has been reached this season, with the day: announced earlier, or today
+    action_reached = dict(announced["action"])
+    for k in result["action_windows"]:
+        action_reached.setdefault(result["windows"][k]["river"], result["monitoring_date"])
     env = Environment(loader=FileSystemLoader(TEMPLATES))
     env.filters["longdate"] = _long_date
     env.filters["daysfrom"] = _days_from
@@ -111,12 +159,20 @@ def render(result, template_name, chart_url):
         action_titles=[result["windows"][k]["title"] for k in result["action_windows"]],
         readiness_windows=result["readiness_windows"],
         readiness_titles=[result["windows"][k]["title"] for k in result["readiness_windows"]],
+        # the windows this email announces, and what was announced earlier in the season
+        new_action_windows=new["action"], new_readiness_windows=new["readiness"],
+        earlier_action=announced["action"],
+        action_reached=action_reached,
+        name_rivers=names_rivers(result, new, template_name) if template_name in etl.NOTIFIED_LEGS else False,
         source_title=cfg.SOURCE_TITLE, river_title=cfg.RIVER_TITLE, station_title=cfg.STATION_TITLE,
         open_sources=open_sources, source_url=SOURCE_URL,
         no_data_titles=[result["windows"][k]["title"] for k in result.get("no_data_windows", [])],
         no_data_lead=missing_lead(result) if result.get("no_data_windows") else None,
         no_data_sources=sorted({cfg.SOURCE_TITLE[result["windows"][k]["action"]["source"]] for k in result.get("no_data_windows", [])}),
-        evaluated_titles=[result["windows"][k]["title"] for k in result["open_windows"] if k not in result.get("no_data_windows", [])],
+        evaluated_titles=[result["windows"][k]["title"] for k in result["open_windows"]
+                          if k not in result.get("no_data_windows", []) and result["windows"][k]["river"] not in action_reached],
+        activation_pending=[cfg.RIVER_TITLE[result["windows"][k]["river"]] for k in result["open_windows"]
+                            if result["windows"][k]["river"] not in action_reached],
         open_season=" and ".join(sorted({result["windows"][k]["season"].capitalize() for k in result["open_windows"]})) or "no season",
         contact_name=cfg.CONTACT_NAME, contact_email=cfg.CONTACT_EMAIL,
         dashboard_url=DASHBOARD_URL, repo_url=cfg.REPO_URL, design_url=DESIGN_URL,
@@ -200,55 +256,79 @@ def main():
         raise notice_error
 
 
+HEADLINE = {"action": "Activation trigger reached", "readiness": "Readiness trigger reached"}
+
+
+def _on_rivers(result, keys):
+    return " and ".join(f"the {cfg.RIVER_TITLE[result['windows'][k]['river']]}" for k in keys)
+
+
 def send_regular(flags, monitoring_date, result):
     """The activation, readiness and Monday informational emails."""
     is_monday = monitoring_date.weekday() == 0
 
-    # each trigger is announced once per season. Readiness is also skipped when activation has
-    # already been reached, whether today or earlier: the activation email supersedes it.
+    # activation is announced once per river and season, readiness once per season
+    # (etl.notified_blob). No readiness email goes out once an activation has been announced for
+    # either river, nor for a river whose activation is reached today. A day can carry an
+    # activation email for one river and the readiness email for the other.
     season = result["windows"][result["open_windows"][0]]["season"]
     year = etl.season_year(monitoring_date, season)
     notified = etl.load_notified(season, year)
-    leg = None
-    if result["action"] and not notified.get("action"):
-        template, email_type, leg = "action", "trigger", "action"
-    elif result["readiness"] and not (notified.get("readiness") or notified.get("action") or result["action"]):
-        # readiness goes to the live consolidated list, like activation (decision 2026-09-28)
-        template, email_type, leg = "readiness", "trigger", "readiness"
-    elif is_monday:
-        template, email_type = "informational", "info"
-    else:
-        for name in ("action", "readiness"):
-            if result[name] and notified.get(name):
-                print(f"{name} already announced this {season} season on {notified[name]}: no email today")
-                return
-        if result["readiness"] and notified.get("action"):
-            print(f"activation already announced on {notified['action']}: no readiness email")
-            return
+    new = announcements(result, notified)
+    emails = [(leg, "trigger", leg) for leg in etl.NOTIFIED_LEGS if new[leg]]
+    if not emails and is_monday:
+        emails = [("informational", "info", None)]
+    if not emails:
+        for k in result["action_windows"]:
+            river = result["windows"][k]["river"]
+            print(f"activation on the {cfg.RIVER_TITLE[river]} already announced this {season} season "
+                  f"on {new['announced']['action'][river]}: no email today")
+        if result["readiness"] and new["announced"]["readiness"]:
+            print(f"readiness already announced this {season} season on {new['announced']['readiness']}: no email today")
+        elif result["readiness"]:
+            print(f"activation already announced this {season} season: no readiness email")
         print("no new trigger and not Monday: no email today")
         return
 
     tags = ("[TEST] " if flags["TEST_EMAIL"] else "") + ("[SIM] " if flags["SIMULATE_TRIGGER"] else "")
-    headline = result["status"].capitalize()
+    today = _long_date(datetime.now(timezone.utc).date())
+    client = chart_url = None
+    errors = []
+    for template, email_type, leg in emails:
+        try:
+            client, chart_url = _send_one(flags, monitoring_date, result, new, season, year, tags, today,
+                                          template, email_type, leg, client, chart_url)
+        except Exception as exc:  # the day's other email must still go out; raised below
+            errors.append(exc)
+            print(f"ERROR: the {template} email failed ({type(exc).__name__})")
+    if errors:
+        raise errors[0]
+
+
+def _send_one(flags, monitoring_date, result, new, season, year, tags, today, template, email_type, leg, client, chart_url):
+    # a river that follows the other in the same season is named in the subject
+    headline = (HEADLINE[leg] + (f" on {_on_rivers(result, new[leg])}" if names_rivers(result, new, leg) else "")) if leg \
+        else result["status"].capitalize()
     # the subject carries the day the email goes out; the forecast issue date is in the body
-    subject = f"{tags}{cfg.EMAIL_SUBJECT_PREFIX} - {headline} | {_long_date(datetime.now(timezone.utc).date())}"
+    subject = f"{tags}{cfg.EMAIL_SUBJECT_PREFIX} - {headline} | {today}"
     name = (f"{cfg.LISTMONK_PROJECT_TAG} {template} {monitoring_date} "
             f"{datetime.now(timezone.utc):%Y%m%dT%H%M}"
             + (" [test]" if flags["TEST_EMAIL"] else "") + (" [sim]" if flags["SIMULATE_TRIGGER"] else ""))
 
     if flags["DRY_RUN"]:
-        body = render(result, template, chart_url="chart.png")
+        body = render(result, template, chart_url="chart.png", new=new)
         out = Path("temp"); out.mkdir(exist_ok=True)
         (out / f"email_{template}_{monitoring_date}.html").write_text(body, encoding="utf-8")
         print(f"DRY_RUN: {template} email rendered to temp/, subject {subject!r}; not sent")
-        return
+        return client, chart_url
 
-    client = ListmonkClient.from_env()
-    chart = plot.load_chart(monitoring_date)
-    if chart is None:
-        raise RuntimeError("chart not in blob; run save_plots.py first")
-    chart_url = client.upload_media(chart, f"som_flood_monitoring_{monitoring_date}.png")
-    body = render(result, template, chart_url)
+    if client is None:
+        client = ListmonkClient.from_env()
+        chart = plot.load_chart(monitoring_date)
+        if chart is None:
+            raise RuntimeError("chart not in blob; run save_plots.py first")
+        chart_url = client.upload_media(chart, f"som_flood_monitoring_{monitoring_date}.png")
+    body = render(result, template, chart_url, new=new)
     # the informational email goes to its own list in every mode (decision 2026-09-21);
     # the trigger emails follow TEST_EMAIL
     list_type = "info" if template == "informational" else ("test" if flags["TEST_EMAIL"] else email_type)
@@ -259,8 +339,10 @@ def send_regular(flags, monitoring_date, result):
     client.send_campaign(campaign_id, skip_confirmation=True)
     print(f"sent campaign {campaign_id} ({name}) to list {list_id}")
     if leg and not flags["TEST_EMAIL"] and not flags["SIMULATE_TRIGGER"]:
-        etl.record_notified(season, year, leg, monitoring_date)
-        print(f"recorded {leg} as announced for the {season} {year} season")
+        rivers = [result["windows"][k]["river"] for k in new[leg]] if leg == "action" else []
+        etl.record_notified(season, year, leg, monitoring_date, rivers)
+        print(f"recorded {leg} as announced" + (f" for {', '.join(rivers)}" if rivers else "") + f", {season} {year} season")
+    return client, chart_url
 
 
 if __name__ == "__main__":
